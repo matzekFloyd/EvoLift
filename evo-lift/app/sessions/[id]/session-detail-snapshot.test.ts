@@ -74,6 +74,7 @@ describe("buildSessionSnapshot", () => {
     ]);
     assert.deepEqual(snapshot.exerciseOptions[0], { id: "e1", label: "Back Squat", slug: "back-squat" });
     assert.deepEqual(snapshot.hiddenExerciseIds, ["e2"]);
+    assert.deepEqual(snapshot.planDayExercises, []);
   });
 
   it("falls back to the template name when there is no plan source", () => {

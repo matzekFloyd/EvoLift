@@ -32,10 +32,13 @@ function parsePlanExercise(value: unknown): PlanExerciseInput {
   if (body.notes !== undefined && body.notes !== null && typeof body.notes !== "string") {
     throw new ApiHttpError(400, "notes must be a string or null.");
   }
+  const targetReps = optionalNullableInt(body.target_reps);
+  const targetRepsMax = optionalNullableInt(body.target_reps_max);
   return {
     exerciseId,
     targetSets: optionalNullableInt(body.target_sets),
-    targetReps: optionalNullableInt(body.target_reps),
+    targetReps,
+    targetRepsMax: targetRepsMax ?? targetReps,
     targetWeightKg: optionalNullableNumber(body.target_weight_kg),
     baseWeightKg: optionalNullableNumber(body.base_weight_kg),
     notes: typeof body.notes === "string" ? body.notes : null,

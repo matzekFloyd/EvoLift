@@ -20,6 +20,7 @@ import { StatusNotice } from "@/app/components/status-notice";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import { workoutSessionPageTitle } from "@/lib/page-title";
 import { toExerciseBadge } from "@/lib/exercise-badge";
+import { planRepRangeForExercise } from "@/lib/plan-rep-range";
 import { exerciseOptionsForPicker } from "@/lib/exercise-picker-options";
 import {
   canMarkSessionCompleted,
@@ -134,6 +135,9 @@ function SessionDetailPageContent() {
   const [hiddenExerciseIds, setHiddenExerciseIds] = useState<Set<string>>(
     () => new Set(openedSession?.hiddenExerciseIds ?? []),
   );
+  const [planDayExercises, setPlanDayExercises] = useState(
+    openedSession?.planDayExercises ?? [],
+  );
   const [pendingCompactSetFocusSessionExerciseId, setPendingCompactSetFocusSessionExerciseId] =
     useState<string | null>(null);
   const [performedOnDraft, setPerformedOnDraft] = useState(openedSession?.session.performed_on ?? "");
@@ -162,6 +166,7 @@ function SessionDetailPageContent() {
     setExerciseLabels(new Map(snapshot.exerciseLabels));
     setExerciseOptions(snapshot.exerciseOptions);
     setHiddenExerciseIds(new Set(snapshot.hiddenExerciseIds));
+    setPlanDayExercises(snapshot.planDayExercises ?? []);
     if (!keepDrafts) {
       setPerformedOnDraft(snapshot.session.performed_on);
       setNotesDraft(snapshot.session.notes ?? "");
@@ -445,6 +450,13 @@ function SessionDetailPageContent() {
     targetsSessionExerciseId,
     activeExerciseLabel,
   });
+  const targetsSessionExercise =
+    sessionExercises.find((row) => row.id === targetsSessionExerciseId) ??
+    sessionExercises.find((row) => row.exercise_id === targetsExercise.exerciseId) ??
+    null;
+  const targetsPlanRepRange = targetsSessionExercise
+    ? planRepRangeForExercise(planDayExercises, targetsSessionExercise)
+    : null;
   const desktopAddSetForwardIndex = shouldUseSingleExerciseFlow
     ? -1
     : sessionExercises.findIndex((sessionExercise) => {
@@ -678,6 +690,7 @@ function SessionDetailPageContent() {
                 progressionIncrementKg={
                   progressionIncrementKgByExerciseId.get(sessionExercise.exercise_id) ?? null
                 }
+                planRepRange={planRepRangeForExercise(planDayExercises, sessionExercise)}
                 suggestWarmups={!warmupSuggestionsDisabledExerciseIds.has(sessionExercise.exercise_id)}
                 maxWarmupSets={maxWarmupSetsByExerciseId.get(sessionExercise.exercise_id) ?? null}
                 onAddSet={(sessionExerciseId) => {
@@ -747,6 +760,7 @@ function SessionDetailPageContent() {
           progressionIncrementKg={
             progressionIncrementKgByExerciseId.get(targetsExercise.exerciseId) ?? null
           }
+          planRepRange={targetsPlanRepRange}
           isSavingTargets={isSavingTargets}
           onTargetsSetsChange={setTargetsSets}
           onTargetsRepsChange={setTargetsReps}

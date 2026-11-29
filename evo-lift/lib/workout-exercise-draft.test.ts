@@ -14,6 +14,7 @@ function line(
     base_weight_kg: number | null;
     target_sets: number | null;
     target_reps: number | null;
+    target_reps_max?: number | null;
     target_weight_kg: number | null;
     notes: string | null;
   }> = {},
@@ -43,6 +44,7 @@ describe("workout exercise drafts", () => {
         baseWeightKg: "",
         targetSets: "",
         targetReps: "",
+        targetRepsMax: "",
         targetWeightKg: "",
         notes: "",
       },
@@ -73,6 +75,18 @@ describe("workout exercise drafts", () => {
     assert.equal(rows[1]?.exerciseId, "later");
     assert.equal(rows[1]?.targetSets, "");
     assert.equal(rows[1]?.targetReps, "");
+    assert.equal(rows[1]?.targetRepsMax, "");
     assert.equal(rows[1]?.notes, "");
+  });
+
+  it("fills a missing upper bound from the stored target", () => {
+    const rows = exerciseDraftRowsFromTemplateLines([
+      line(1, { target_reps: 10, target_reps_max: 12 }),
+      line(2, { exercise_id: "fixed", target_reps: 8 }),
+    ]);
+    assert.equal(rows[0]?.targetReps, "10");
+    assert.equal(rows[0]?.targetRepsMax, "12");
+    assert.equal(rows[1]?.targetReps, "8");
+    assert.equal(rows[1]?.targetRepsMax, "8");
   });
 });

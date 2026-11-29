@@ -28,6 +28,19 @@ describe("exercise draft scan", () => {
     assert.equal(scan.details, "3 sets, Target assistance 15 kg, 8 reps");
   });
 
+  it("shows a rep range when the upper bound is higher", () => {
+    const scan = exerciseDraftScan({
+      label: "Barbell Back Squat",
+      baseWeightKg: "",
+      targetSets: "3",
+      targetWeightKg: "",
+      targetReps: "10",
+      targetRepsMax: "12",
+      usesAssistance: false,
+    });
+    assert.equal(scan.details, "3 sets, 10–12 reps");
+  });
+
   it("uses Exercise when no lift is chosen and omits blank targets", () => {
     const scan = exerciseDraftScan({
       label: "  ",

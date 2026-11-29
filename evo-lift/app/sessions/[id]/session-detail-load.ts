@@ -97,6 +97,22 @@ export async function loadSessionSnapshot(input: {
       .select("exercise_id")
       .eq("user_id", authUserId),
   );
+  const planDayId = sessionData.plan_day_id;
+  const planDayExercisesPromise =
+    planDayId == null
+      ? Promise.resolve({ data: [] as Array<{
+          exercise_id: string;
+          position: number;
+          target_reps: number | null;
+          target_reps_max: number | null;
+        }>, error: null })
+      : perf.trackQuery("workout_plan_day_exercises.selectByPlanDayId", () =>
+          supabaseBrowserClient
+            .from("workout_plan_day_exercises")
+            .select("exercise_id, position, target_reps, target_reps_max")
+            .eq("plan_day_id", planDayId)
+            .order("position", { ascending: true }),
+        );
 
   const sessionExerciseResult = await sessionExercisesPromise;
   const sessionExerciseData = (sessionExerciseResult.data ?? []) as SessionExerciseRow[];
@@ -114,13 +130,14 @@ export async function loadSessionSnapshot(input: {
             .order("set_number", { ascending: true }),
         );
 
-  const [priorResult, sameCreatedAtResult, metadataResult, hiddenResult, setsResult] =
+  const [priorResult, sameCreatedAtResult, metadataResult, hiddenResult, setsResult, planDayResult] =
     await Promise.all([
       priorSessionsPromise,
       sameCreatedAtPromise,
       metadataPromise,
       hiddenPromise,
       setsPromise,
+      planDayExercisesPromise,
     ]);
 
   if (!isActive()) {
@@ -162,6 +179,7 @@ export async function loadSessionSnapshot(input: {
       ),
       exerciseMetadata: metadataResult.rows,
       hiddenExerciseRows: hiddenResult.data ?? [],
+      planDayExercises: planDayResult.error ? [] : (planDayResult.data ?? []),
     }),
   };
 }

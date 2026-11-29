@@ -6,6 +6,7 @@ import { ActionButton } from "@/app/components/action-button";
 import { EnterNextForm } from "@/app/components/enter-next-form";
 import { TargetWeightSuggestion } from "@/app/components/target-weight-suggestion";
 import { isAssistanceExercise, targetWeightFieldLabel } from "@/lib/assistance-exercise";
+import type { PlanRepRange } from "@/lib/plan-rep-range";
 import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import { SessionBottomSheet } from "./session-bottom-sheet";
 import { SetTargetsFields } from "./set-targets-fields";
@@ -21,6 +22,7 @@ type SessionTargetsSheetProps = {
   targetSuggestionsDisabledExerciseIds: ReadonlySet<string>;
   exerciseDoubleProgression?: boolean | null;
   progressionIncrementKg?: number | null;
+  planRepRange?: PlanRepRange | null;
   isSavingTargets: boolean;
   onTargetsSetsChange: (value: string) => void;
   onTargetsRepsChange: (value: string) => void;
@@ -41,6 +43,7 @@ export function SessionTargetsSheet({
   targetSuggestionsDisabledExerciseIds,
   exerciseDoubleProgression = null,
   progressionIncrementKg = null,
+  planRepRange = null,
   isSavingTargets,
   onTargetsSetsChange,
   onTargetsRepsChange,
@@ -97,6 +100,8 @@ export function SessionTargetsSheet({
           exerciseId={exerciseId}
           plannedReps={targetsReps}
           currentReps={targetsReps}
+          planRepsMin={planRepRange ? String(planRepRange.min) : undefined}
+          planRepsMax={planRepRange ? String(planRepRange.max) : undefined}
           currentWeightKg={targetsWeightKg}
           excludeSessionId={sessionId ?? null}
           enabled={targetSuggestionsEnabled(!targetSuggestionsDisabledExerciseIds.has(exerciseId))}

@@ -54,6 +54,7 @@ describe("normalizePlanDraft", () => {
       exerciseId: EXERCISE_ID,
       targetSets: 3,
       targetReps: 8,
+      targetRepsMax: 8,
       targetWeightKg: 60,
       baseWeightKg: 20,
       notes: "Pause",
@@ -102,6 +103,62 @@ describe("normalizePlanDraft", () => {
     assert.equal(missingExercise.ok, false);
     if (!missingExercise.ok) {
       assert.equal(missingExercise.message, "Please choose an exercise for each row.");
+    }
+  });
+
+  it("saves an upper bound and fills a blank one from the lower bound", () => {
+    const withMax = normalizePlanDraft({
+      name: "Plan",
+      notes: "",
+      isActive: false,
+      days: [
+        {
+          id: null,
+          name: "Day A",
+          exerciseRows: [row({ exerciseId: EXERCISE_ID, targetReps: "10", targetRepsMax: "12" })],
+        },
+      ],
+    });
+    assert.equal(withMax.ok, true);
+    if (withMax.ok) {
+      assert.equal(withMax.value.days[0]?.exercises[0]?.targetReps, 10);
+      assert.equal(withMax.value.days[0]?.exercises[0]?.targetRepsMax, 12);
+    }
+
+    const filled = normalizePlanDraft({
+      name: "Plan",
+      notes: "",
+      isActive: false,
+      days: [
+        {
+          id: null,
+          name: "Day A",
+          exerciseRows: [row({ exerciseId: EXERCISE_ID, targetReps: "10" })],
+        },
+      ],
+    });
+    assert.equal(filled.ok, true);
+    if (filled.ok) {
+      assert.equal(filled.value.days[0]?.exercises[0]?.targetRepsMax, 10);
+    }
+  });
+
+  it("rejects an upper bound below the target reps", () => {
+    const result = normalizePlanDraft({
+      name: "Plan",
+      notes: "",
+      isActive: false,
+      days: [
+        {
+          id: null,
+          name: "Day A",
+          exerciseRows: [row({ exerciseId: EXERCISE_ID, targetReps: "12", targetRepsMax: "10" })],
+        },
+      ],
+    });
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.equal(result.message, "Upper reps cannot be lower than the target reps.");
     }
   });
 

@@ -1,3 +1,4 @@
+import type { PlanDayExerciseReps } from "@/lib/plan-rep-range";
 import type { Database } from "@/lib/supabase/database.types";
 import { createOpenedPageCache } from "@/lib/user-memory-cache";
 
@@ -10,6 +11,8 @@ export type OpenedSessionSnapshot = {
   exerciseLabels: Array<[string, string]>;
   exerciseOptions: Array<{ id: string; label: string; slug: string }>;
   hiddenExerciseIds: string[];
+  /** Live plan-day bounds for this session. Empty when the session has no plan day. */
+  planDayExercises: PlanDayExerciseReps[];
 };
 
 const cache = createOpenedPageCache<OpenedSessionSnapshot>();

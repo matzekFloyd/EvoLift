@@ -55,6 +55,7 @@ const PLAN_EXERCISE_COLUMNS = [
   "exercise",
   "target_sets",
   "target_reps",
+  "target_reps_max",
   "target_weight_kg",
   "base_weight_kg",
   "notes",
@@ -188,7 +189,11 @@ export function accountTransferToCsvFiles(document: AccountTransfer): Array<{ na
         PLAN_EXERCISE_COLUMNS,
         document.plans.flatMap((plan) =>
           plan.days.flatMap((day) =>
-            day.exercises.map((exercise, index) => [day.ref, String(index + 1), ...exerciseCells(exercise)]),
+            day.exercises.map((exercise, index) => [
+            day.ref,
+            String(index + 1),
+            ...planExerciseCells(exercise),
+          ]),
           ),
         ),
       ),
@@ -503,11 +508,27 @@ function exerciseCells(exercise: TransferExercise): string[] {
   ];
 }
 
+function planExerciseCells(exercise: TransferExercise): string[] {
+  return [
+    exercise.exercise,
+    cell(exercise.targetSets),
+    cell(exercise.targetReps),
+    cell(exercise.targetRepsMax ?? exercise.targetReps),
+    cell(exercise.targetWeightKg),
+    cell(exercise.baseWeightKg),
+    cell(exercise.notes),
+  ];
+}
+
 function exerciseFromRow(row: Record<string, string>) {
+  const targetReps = numberOrNull(row.target_reps);
   return {
     exercise: row.exercise ?? "",
     targetSets: numberOrNull(row.target_sets),
-    targetReps: numberOrNull(row.target_reps),
+    targetReps,
+    ...("target_reps_max" in row
+      ? { targetRepsMax: numberOrNull(row.target_reps_max) ?? targetReps }
+      : {}),
     targetWeightKg: numberOrNull(row.target_weight_kg),
     baseWeightKg: numberOrNull(row.base_weight_kg),
     notes: emptyToNull(row.notes),

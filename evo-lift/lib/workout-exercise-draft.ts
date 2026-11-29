@@ -6,6 +6,7 @@ export type ExerciseDraftRow = {
   baseWeightKg: string;
   targetSets: string;
   targetReps: string;
+  targetRepsMax: string;
   targetWeightKg: string;
   notes: string;
 };
@@ -36,6 +37,7 @@ export function createEmptyExerciseRow(): ExerciseDraftRow {
     baseWeightKg: "",
     targetSets: "",
     targetReps: "",
+    targetRepsMax: "",
     targetWeightKg: "",
     notes: "",
   };
@@ -47,6 +49,7 @@ type TemplateExerciseLike = {
   base_weight_kg: number | null;
   target_sets: number | null;
   target_reps: number | null;
+  target_reps_max?: number | null;
   target_weight_kg: number | null;
   notes: string | null;
 };
@@ -67,6 +70,12 @@ export function exerciseDraftRowsFromTemplateLines(
       line.target_sets != null && line.target_sets > 0 ? String(line.target_sets) : "",
     targetReps:
       line.target_reps != null && line.target_reps > 0 ? String(line.target_reps) : "",
+    targetRepsMax:
+      line.target_reps_max != null && line.target_reps_max > 0
+        ? String(line.target_reps_max)
+        : line.target_reps != null && line.target_reps > 0
+          ? String(line.target_reps)
+          : "",
     targetWeightKg:
       line.target_weight_kg != null && Number.isFinite(Number(line.target_weight_kg))
         ? String(line.target_weight_kg)

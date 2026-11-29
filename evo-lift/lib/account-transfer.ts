@@ -32,6 +32,7 @@ export type TransferExercise = {
   exercise: string;
   targetSets: number | null;
   targetReps: number | null;
+  targetRepsMax?: number | null;
   targetWeightKg: number | null;
   baseWeightKg: number | null;
   notes: string | null;
@@ -159,6 +160,7 @@ export type AccountImportPayload = {
       exercise_id: string;
       target_sets: number | null;
       target_reps: number | null;
+      target_reps_max?: number | null;
       target_weight_kg: number | null;
       base_weight_kg: number | null;
       notes: string | null;
@@ -176,6 +178,7 @@ export type AccountImportPayload = {
         exercise_id: string;
         target_sets: number | null;
         target_reps: number | null;
+        target_reps_max: number | null;
         target_weight_kg: number | null;
         base_weight_kg: number | null;
         notes: string | null;
@@ -194,6 +197,7 @@ export type AccountImportPayload = {
       exercise_id: string;
       target_sets: number | null;
       target_reps: number | null;
+      target_reps_max?: number | null;
       target_weight_kg: number | null;
       base_weight_kg: number | null;
       notes: string | null;
@@ -492,6 +496,7 @@ function prescription(exercise: TransferExercise, exerciseId: string) {
     exercise_id: exerciseId,
     target_sets: exercise.targetSets,
     target_reps: exercise.targetReps,
+    target_reps_max: exercise.targetRepsMax ?? exercise.targetReps,
     target_weight_kg: exercise.targetWeightKg,
     base_weight_kg: exercise.baseWeightKg,
     notes: exercise.notes,
@@ -890,6 +895,11 @@ function parseExercise(row: unknown, where: string): TransferExercise {
     exercise,
     targetSets: optionalPositiveInt(body.targetSets, `target sets for ${exercise}`),
     targetReps: optionalPositiveInt(body.targetReps, `target reps for ${exercise}`),
+    ...(body.targetRepsMax === undefined
+      ? {}
+      : {
+          targetRepsMax: optionalPositiveInt(body.targetRepsMax, `upper reps for ${exercise}`),
+        }),
     targetWeightKg: optionalKg(body.targetWeightKg, `target weight for ${exercise}`),
     baseWeightKg: optionalKg(body.baseWeightKg, `base weight for ${exercise}`),
     notes: optionalText(body.notes, `Notes for ${exercise}`),

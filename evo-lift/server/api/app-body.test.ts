@@ -59,6 +59,29 @@ describe("plan request body", () => {
     assert.equal(plan.name, "Push");
     assert.equal(plan.isActive, true);
     assert.equal(plan.days[0]?.exercises[0]?.targetSets, 3);
+    assert.equal(plan.days[0]?.exercises[0]?.targetReps, 5);
+    assert.equal(plan.days[0]?.exercises[0]?.targetRepsMax, 5);
+  });
+
+  it("keeps an explicit upper bound on a plan exercise", () => {
+    const plan = parsePlanSaveBody({
+      name: "Push",
+      days: [
+        {
+          name: "Day A",
+          exercises: [
+            {
+              exercise_id: EXERCISE_ID,
+              target_sets: 3,
+              target_reps: 10,
+              target_reps_max: 12,
+            },
+          ],
+        },
+      ],
+    });
+    assert.equal(plan.days[0]?.exercises[0]?.targetReps, 10);
+    assert.equal(plan.days[0]?.exercises[0]?.targetRepsMax, 12);
   });
 });
 

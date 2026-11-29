@@ -26,6 +26,7 @@ import {
   type TargetWeightSuggestion as TargetWeightSuggestionResult,
 } from "@/lib/target-weight-suggestion";
 import { parsePlannedReps } from "@/app/components/planned-reps";
+import { resolvePlanRepRange } from "@/lib/plan-rep-range";
 import { getTodayYyyyMmDd } from "@/lib/session-date";
 
 const DIRECTION_LABEL: Record<SuggestionDirection, string> = {
@@ -94,6 +95,10 @@ function SuggestionValues({
 type TargetWeightSuggestionProps = {
   exerciseId: string;
   plannedReps: string;
+  /** Plan lower bound. Missing keeps the 2-rep double-progression step. */
+  planRepsMin?: string;
+  /** Plan upper bound. Missing uses the lower bound. */
+  planRepsMax?: string;
   currentWeightKg: string;
   currentReps?: string;
   excludeSessionId?: string | null;
@@ -111,6 +116,8 @@ type TargetWeightSuggestionProps = {
 export function TargetWeightSuggestion({
   exerciseId,
   plannedReps,
+  planRepsMin,
+  planRepsMax,
   currentWeightKg,
   currentReps = "",
   excludeSessionId = null,
@@ -170,6 +177,7 @@ export function TargetWeightSuggestion({
       }),
       assistance,
       progressionIncrementKg,
+      repRange: resolvePlanRepRange(parsePlannedReps(planRepsMin ?? ""), parsePlannedReps(planRepsMax ?? "")),
     });
   }, [
     assistance,
@@ -177,6 +185,8 @@ export function TargetWeightSuggestion({
     exerciseDoubleProgression,
     exerciseId,
     history,
+    planRepsMax,
+    planRepsMin,
     plannedReps,
     progressionIncrementKg,
   ]);
@@ -212,7 +222,8 @@ export function TargetWeightSuggestion({
     suggestedWeightKg: suggestion.weightKg,
     suggestedReps: suggestion.reps,
     planWeightKg: parsePlanWeightKg(currentWeightKg),
-    planReps: parsePlannedReps(plannedReps),
+    planReps: parsePlannedReps(planRepsMin ?? "") ?? parsePlannedReps(plannedReps),
+    planRepsMax: parsePlannedReps(planRepsMax ?? ""),
   });
 
   return (

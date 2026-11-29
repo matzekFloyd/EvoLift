@@ -9,6 +9,7 @@ import { panelInsetClass } from "@/app/components/panel-inset";
 import { TargetWeightSuggestion } from "@/app/components/target-weight-suggestion";
 import { WarmupSuggestion } from "@/app/components/warmup-suggestion";
 import { isAssistanceExercise, targetWeightFieldLabel } from "@/lib/assistance-exercise";
+import { formatSessionRepTargetChip, type PlanRepRange } from "@/lib/plan-rep-range";
 import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import { warmupSuggestionsEnabled } from "@/lib/warmup-suggestion";
 import { appPath } from "@/lib/app-paths";
@@ -74,6 +75,8 @@ type SessionExerciseBlockProps = {
   exerciseDoubleProgression?: boolean | null;
   /** Null and missing keep the load-based weight step. */
   progressionIncrementKg?: number | null;
+  /** Plan min/max for this exercise. Missing keeps a single session target. */
+  planRepRange?: PlanRepRange | null;
   /** Account preference for this exercise. Missing stays on. */
   suggestWarmups?: boolean;
   /** Account cap. Null keeps the full ladder. */
@@ -129,6 +132,7 @@ export function SessionExerciseBlock({
   suggestTarget = true,
   exerciseDoubleProgression = null,
   progressionIncrementKg = null,
+  planRepRange = null,
   suggestWarmups = true,
   maxWarmupSets = null,
   onAddSet,
@@ -153,7 +157,11 @@ export function SessionExerciseBlock({
   const targetParts = [
     sessionExercise.target_sets ? `${sessionExercise.target_sets} working sets` : null,
     sessionExercise.target_weight_kg != null ? `${sessionExercise.target_weight_kg} kg` : null,
-    sessionExercise.target_reps ? `${sessionExercise.target_reps} reps` : null,
+    formatSessionRepTargetChip({
+      targetReps: sessionExercise.target_reps,
+      planMin: planRepRange?.min ?? null,
+      planMax: planRepRange?.max ?? null,
+    }),
   ].filter(Boolean) as string[];
   const workingSetCount = sets.filter((set) => !set.is_warmup).length;
   const loggedTargetSets =
@@ -309,6 +317,8 @@ export function SessionExerciseBlock({
             exerciseId={sessionExercise.exercise_id}
             plannedReps={targetsReps}
             currentReps={targetsReps}
+            planRepsMin={planRepRange ? String(planRepRange.min) : undefined}
+            planRepsMax={planRepRange ? String(planRepRange.max) : undefined}
             currentWeightKg={targetsWeightKg}
             excludeSessionId={sessionId}
             enabled={targetSuggestionsEnabled(suggestTarget)}

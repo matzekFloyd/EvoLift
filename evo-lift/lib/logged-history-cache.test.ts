@@ -52,6 +52,7 @@ describe("invalidateLoggedHistoryCaches", () => {
       exerciseLabels: [],
       exerciseOptions: [],
       hiddenExerciseIds: [],
+      planDayExercises: [],
     });
     assert.ok(peekHomeSessionSummaries("user-1"));
     assert.ok(peekInsightsHistory("user-1", { from: "2026-10-01", to: "2026-10-31" }));

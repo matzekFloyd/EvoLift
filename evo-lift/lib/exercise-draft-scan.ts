@@ -4,6 +4,7 @@ export type ExerciseDraftScanInput = {
   targetSets: string;
   targetWeightKg: string;
   targetReps: string;
+  targetRepsMax?: string;
   usesAssistance: boolean;
 };
 
@@ -36,7 +37,10 @@ export function exerciseDraftScan(input: ExerciseDraftScanInput): ExerciseDraftS
     );
   }
   const reps = present(input.targetReps);
-  if (reps) {
+  const repsMax = present(input.targetRepsMax ?? "");
+  if (reps && repsMax && repsMax !== reps) {
+    parts.push(`${reps}–${repsMax} reps`);
+  } else if (reps) {
     parts.push(`${reps} reps`);
   }
   return { name, details: parts.join(", ") };
