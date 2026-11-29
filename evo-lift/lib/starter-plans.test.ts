@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "vitest";
-import { STARTER_PLAN_NOTES, STARTER_PLANS, starterPlanSeedSqlRows } from "./starter-plans";
+import {
+  STARTER_PLAN_NOTES,
+  STARTER_PLANS,
+  starterPlanRepsMax,
+  starterPlanSeedSqlRows,
+} from "./starter-plans";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -92,8 +97,15 @@ describe("starter plans", () => {
     for (const plank of planks) {
       assert.equal(plank.sets, 3);
       assert.equal(plank.reps, 20);
+      assert.equal(starterPlanRepsMax(plank), 20);
       assert.equal(plank.notes, "20 sec");
     }
+  });
+
+  it("opens a two-rep window on working sets", () => {
+    assert.equal(starterPlanRepsMax({ slug: "back-squat", reps: 5 }), 7);
+    assert.equal(starterPlanRepsMax({ slug: "lat-pulldown", reps: 10 }), 12);
+    assert.equal(starterPlanRepsMax({ slug: "plank", reps: 20 }), 20);
   });
 
   it("uses catalog slugs and the same rows as the signup migration", () => {
@@ -119,5 +131,18 @@ describe("starter plans", () => {
     assert.equal(migration.includes(STARTER_PLAN_NOTES), true);
     assert.equal(migration.includes("is_active"), true);
     assert.equal(migration.includes("target_weight_kg"), true);
+  });
+
+  it("widens starter plans and Six Lift in the range migration", () => {
+    const migration = readFileSync(
+      path.join(repoRoot, "supabase/migrations/20261129141000_starter_plan_rep_ranges.sql"),
+      "utf8",
+    ).replace(/\r\n/g, "\n");
+    assert.match(migration, /'Six Lift'/);
+    assert.match(migration, /ex\.slug <> 'plank'/);
+    assert.match(migration, /target_reps_max = e\.target_reps \+ 2/);
+    assert.match(migration, /when seed\.slug = 'plank' then seed\.target_reps/);
+    assert.match(migration, /else seed\.target_reps \+ 2/);
+    assert.doesNotMatch(migration, /handle_new_auth_user/);
   });
 });

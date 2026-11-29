@@ -474,6 +474,7 @@ export function PlanEditorClient(props: Props) {
                   <div className="mt-6 pl-7">
                       <WorkoutExerciseDraftList
                         heading="field"
+                        showRepRange
                         exerciseRows={day.exerciseRows}
                         setExerciseRows={(updater) => {
                           setDays((prev) =>

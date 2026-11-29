@@ -20,6 +20,7 @@ export type PlanExerciseInput = {
   exerciseId: string;
   targetSets: number | null;
   targetReps: number | null;
+  targetRepsMax: number | null;
   targetWeightKg: number | null;
   baseWeightKg: number | null;
   notes: string | null;
@@ -57,6 +58,7 @@ function isBlankExerciseRow(row: ExerciseDraftRow): boolean {
     !row.baseWeightKg.trim() &&
     !row.targetSets.trim() &&
     !row.targetReps.trim() &&
+    !row.targetRepsMax.trim() &&
     !row.targetWeightKg.trim() &&
     !row.notes.trim()
   );
@@ -121,6 +123,19 @@ export function parsePlanExerciseDrafts(
     if (targetReps && typeof targetReps === "object") {
       return targetReps;
     }
+    const targetRepsMax = parseOptionalPositiveInt(
+      row.targetRepsMax,
+      "Please enter a valid upper reps value.",
+    );
+    if (targetRepsMax && typeof targetRepsMax === "object") {
+      return targetRepsMax;
+    }
+    if (targetRepsMax != null && targetReps == null) {
+      return fail("Please enter a valid target reps value.");
+    }
+    if (targetReps != null && targetRepsMax != null && targetRepsMax < targetReps) {
+      return fail("Upper reps cannot be lower than the target reps.");
+    }
     const targetWeightKg = parseOptionalNonNegative(
       row.targetWeightKg,
       "Please enter a valid target weight.",
@@ -147,6 +162,7 @@ export function parsePlanExerciseDrafts(
       exerciseId: row.exerciseId,
       targetSets,
       targetReps,
+      targetRepsMax: targetRepsMax ?? targetReps,
       targetWeightKg,
       baseWeightKg,
       notes: notes.length > 0 ? notes : null,
@@ -208,6 +224,22 @@ export function validatePlanSave(input: PlanSaveInput): string | null {
         (!Number.isInteger(exercise.targetReps) || exercise.targetReps <= 0)
       ) {
         return "Please enter a valid target reps value.";
+      }
+      if (
+        exercise.targetRepsMax != null &&
+        (!Number.isInteger(exercise.targetRepsMax) || exercise.targetRepsMax <= 0)
+      ) {
+        return "Please enter a valid upper reps value.";
+      }
+      if (exercise.targetRepsMax != null && exercise.targetReps == null) {
+        return "Please enter a valid target reps value.";
+      }
+      if (
+        exercise.targetReps != null &&
+        exercise.targetRepsMax != null &&
+        exercise.targetRepsMax < exercise.targetReps
+      ) {
+        return "Upper reps cannot be lower than the target reps.";
       }
       if (
         exercise.targetWeightKg != null &&

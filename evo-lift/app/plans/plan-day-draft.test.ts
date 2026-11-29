@@ -38,6 +38,7 @@ describe("plan day drafts", () => {
               base_weight_kg: 20,
               target_sets: 3,
               target_reps: 5,
+              target_reps_max: 5,
               target_weight_kg: 100,
               notes: null,
             },
@@ -51,6 +52,8 @@ describe("plan day drafts", () => {
     );
     assert.equal(days[0]?.id, "day-a");
     assert.equal(days[0]?.exerciseRows[0]?.exerciseId, "ex-1");
+    assert.equal(days[0]?.exerciseRows[0]?.targetReps, "5");
+    assert.equal(days[0]?.exerciseRows[0]?.targetRepsMax, "5");
     assert.equal(days[0]?.exerciseRows[0]?.targetWeightKg, "100");
     assert.equal(days[1]?.exerciseRows[0]?.exerciseId, "");
     assert.notEqual(days[0]?.key, days[1]?.key);
@@ -93,6 +96,7 @@ describe("plan day drafts", () => {
               baseWeightKg: "20",
               targetSets: "4",
               targetReps: "5",
+              targetRepsMax: "5",
               targetWeightKg: "80",
               notes: "",
             },
@@ -110,6 +114,7 @@ describe("plan day drafts", () => {
           baseWeightKg: "20",
           targetSets: "4",
           targetReps: "5",
+          targetRepsMax: "5",
           targetWeightKg: "80",
           notes: "  ",
         },
@@ -125,6 +130,18 @@ describe("plan day drafts", () => {
         days: saved.days.map((day, index) =>
           index === 0 ? { ...day, name: "Deadlift Row" } : day,
         ),
+      }),
+      true,
+    );
+    assert.equal(
+      planDraftChanged(saved, {
+        ...saved,
+        days: [
+          {
+            ...saved.days[0]!,
+            exerciseRows: [{ ...saved.days[0]!.exerciseRows[0]!, targetRepsMax: "8" }],
+          },
+        ],
       }),
       true,
     );

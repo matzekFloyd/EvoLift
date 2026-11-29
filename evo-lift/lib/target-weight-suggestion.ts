@@ -1,5 +1,11 @@
 import { estimateEpley1Rm } from "@/lib/exercise-progress-insights";
 import { formatKgAmount, formatRepCount, roundKg } from "@/lib/milestone-progress";
+import {
+  formatPlanRepRange,
+  nextRepsAfterHit,
+  resolvePlanRepRange,
+  type PlanRepRange,
+} from "@/lib/plan-rep-range";
 
 /** Smallest and largest weight step. The step also rounds to this 0.5 kg size. */
 const MIN_STEP_KG = 0.5;
@@ -384,13 +390,15 @@ function doubleProgressionBottom(sessions: ProgressionSession[], load: number, p
 /**
  * Next session's target when double progression is on. Not the next set.
  *
- * The range is one step of 2 reps. The bottom is the lowest rep target hit at
- * the same Loaded (kg) in the recent streak, and never more than 2 reps under
- * the latest target. The top is that bottom plus 2.
+ * A plan range is the window. Double progression adds 1 rep toward the upper
+ * bound at the same weight. When every working set reaches that upper bound,
+ * the next suggestion adds weight and resets to the lower bound.
  *
- * When every working set hits the latest rep target:
- * - short of the top, suggest the top at the same weight
- * - at the top, suggest one harder step and reset reps to the bottom
+ * With no plan range, the window is one step of 2 reps. The bottom is the
+ * lowest rep target hit at the same Loaded (kg) in the recent streak, and
+ * never more than 2 reps under the latest target. The top is that bottom plus 2.
+ * A hit short of that top jumps to the top.
+ *
  * A saved progression increment replaces the load-based step. Missing keeps that step.
  *
  * A miss of 1 rep holds the weight and the rep target. A miss of 2 or more
@@ -407,6 +415,8 @@ function suggestDoubleProgression(input: {
   assistance?: boolean;
   /** Kilograms for the load change. Null and omitted keep the load-based step. */
   progressionIncrementKg?: number | null;
+  /** Plan min/max. Missing keeps the 2-rep window from recent history. */
+  repRange?: PlanRepRange | null;
 }): TargetWeightSuggestion {
   const progress = loadProgress(input.assistance);
   const excludeSessionId = input.excludeSessionId ?? null;
@@ -480,8 +490,9 @@ function suggestDoubleProgression(input: {
   }
 
   const achieved = latest.sets.reduce((min, set) => Math.min(min, set.reps), latest.sets[0].reps);
-  const bottom = doubleProgressionBottom(sessions, load, plannedReps);
-  const top = bottom + DOUBLE_PROGRESSION_REP_STEP;
+  const range = resolvePlanRepRange(input.repRange?.min ?? null, input.repRange?.max ?? null);
+  const bottom = range?.min ?? doubleProgressionBottom(sessions, load, plannedReps);
+  const top = range?.max ?? bottom + DOUBLE_PROGRESSION_REP_STEP;
   const fieldReps =
     input.plannedReps != null && Number.isFinite(input.plannedReps) && input.plannedReps > 0
       ? input.plannedReps
@@ -550,7 +561,7 @@ function suggestDoubleProgression(input: {
     return suggestion(nextWeight, hitText, comparedTo, bottom);
   }
 
-  return suggestion(load, hitText, comparedTo, top);
+  return suggestion(load, hitText, comparedTo, range ? nextRepsAfterHit(plannedReps, range) : top);
 }
 
 /**
@@ -571,6 +582,8 @@ export function suggestTargetWeight(input: {
   assistance?: boolean;
   /** Used only while double progression is on. Null keeps the load-based step. */
   progressionIncrementKg?: number | null;
+  /** Plan min/max. Used only while double progression is on. Missing keeps the 2-rep step. */
+  repRange?: PlanRepRange | null;
 }): TargetWeightSuggestion {
   if (input.doubleProgression) {
     return suggestDoubleProgression(input);
@@ -817,6 +830,7 @@ export function formatPlanTargetNote(input: {
   suggestedReps?: number | null;
   planWeightKg: number | null;
   planReps: number | null;
+  planRepsMax?: number | null;
 }): string | null {
   const parts: string[] = [];
   if (
@@ -826,13 +840,14 @@ export function formatPlanTargetNote(input: {
   ) {
     parts.push(formatKgAmount(input.planWeightKg));
   }
-  if (
-    input.planReps != null &&
-    Number.isFinite(input.planReps) &&
-    input.planReps > 0 &&
-    (input.suggestedReps == null || input.planReps !== input.suggestedReps)
-  ) {
-    parts.push(formatRepCount(input.planReps));
+  const range = resolvePlanRepRange(input.planReps, input.planRepsMax ?? input.planReps);
+  if (range) {
+    const suggestedReps = input.suggestedReps;
+    const matchesSingle =
+      range.min === range.max && suggestedReps != null && range.min === suggestedReps;
+    if (!matchesSingle) {
+      parts.push(formatPlanRepRange(range));
+    }
   }
   if (parts.length === 0) {
     return null;

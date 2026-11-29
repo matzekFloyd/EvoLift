@@ -59,6 +59,7 @@ describe("signed-in memory", () => {
       exerciseLabels: [],
       exerciseOptions: [],
       hiddenExerciseIds: [],
+      planDayExercises: [],
     });
     rememberOpenedExerciseHistory("user-1", "deadlift", { label: "Deadlift", rows: [] });
     rememberOverallLevelCache(

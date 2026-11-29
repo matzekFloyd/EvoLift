@@ -1605,6 +1605,59 @@ describe("double progression", () => {
     assert.match(definition, /adds assistance when a working set is under the lower reps/);
   });
 
+  it("steps one rep toward a plan range and adds weight after the upper bound", () => {
+    const range = { min: 10, max: 12 };
+    const atTen = suggestTargetWeight({
+      sets: workingSets("latest", 3, [10, 10, 10], 10),
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      repRange: range,
+    });
+    const atEleven = suggestTargetWeight({
+      sets: workingSets("latest", 3, [11, 11, 11], 11),
+      plannedReps: 11,
+      today: TODAY,
+      doubleProgression: true,
+      repRange: range,
+    });
+    const atTwelve = suggestTargetWeight({
+      sets: workingSets("latest", 3, [12, 12, 12], 12),
+      plannedReps: 12,
+      today: TODAY,
+      doubleProgression: true,
+      repRange: range,
+    });
+    const equalBounds = suggestTargetWeight({
+      sets: workingSets("latest", 3, [10, 10, 10], 10),
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      repRange: { min: 10, max: 10 },
+    });
+
+    assert.equal(atTen.status, "suggestion");
+    assert.equal(atEleven.status, "suggestion");
+    assert.equal(atTwelve.status, "suggestion");
+    assert.equal(equalBounds.status, "suggestion");
+    if (
+      atTen.status !== "suggestion" ||
+      atEleven.status !== "suggestion" ||
+      atTwelve.status !== "suggestion" ||
+      equalBounds.status !== "suggestion"
+    ) {
+      return;
+    }
+    assert.equal(atTen.weightKg, 60);
+    assert.equal(atTen.reps, 11);
+    assert.equal(atEleven.weightKg, 60);
+    assert.equal(atEleven.reps, 12);
+    assert.equal(atTwelve.weightKg, 63);
+    assert.equal(atTwelve.reps, 10);
+    assert.equal(equalBounds.weightKg, 63);
+    assert.equal(equalBounds.reps, 10);
+  });
+
   it("still asks for a logged working set when history is empty", () => {
     const result = suggest([], 10, null, true);
     assert.deepEqual(result, { status: "message", message: LOG_WORKING_SET_MESSAGE });
@@ -1651,6 +1704,19 @@ describe("formatPlanTargetNote", () => {
         planReps: 10,
       }),
       "Plan 10 reps",
+    );
+  });
+
+  it("shows the plan range when the suggestion sits inside it", () => {
+    assert.equal(
+      formatPlanTargetNote({
+        suggestedWeightKg: 60,
+        suggestedReps: 11,
+        planWeightKg: 60,
+        planReps: 10,
+        planRepsMax: 12,
+      }),
+      "Plan 10–12",
     );
   });
 

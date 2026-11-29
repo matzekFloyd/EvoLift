@@ -20,7 +20,7 @@ import { GET as getHistory } from "@/app/api/exercises/[slug]/history/route";
 import { GET as listGoals, POST as createGoal } from "@/app/api/goals/route";
 import { DELETE as deleteGoal } from "@/app/api/goals/[id]/route";
 import { GET as getInsights } from "@/app/api/insights/route";
-import { STARTER_PLAN_NOTES, STARTER_PLANS } from "@/lib/starter-plans";
+import { STARTER_PLAN_NOTES, STARTER_PLANS, starterPlanRepsMax } from "@/lib/starter-plans";
 import { GET as listPlans, POST as createPlan } from "@/app/api/plans/route";
 import { DELETE as deletePlan, GET as getPlan } from "@/app/api/plans/[id]/route";
 import { POST as setActive } from "@/app/api/plans/[id]/active/route";
@@ -203,6 +203,7 @@ describe("app API on local Supabase", () => {
               position: number;
               target_sets: number;
               target_reps: number;
+              target_reps_max: number;
               target_weight_kg: number | null;
               base_weight_kg: number | null;
               notes: string | null;
@@ -228,6 +229,7 @@ describe("app API on local Supabase", () => {
           assert.equal(row.position, exerciseIndex + 1);
           assert.equal(row.target_sets, exercise.sets);
           assert.equal(row.target_reps, exercise.reps);
+          assert.equal(row.target_reps_max, starterPlanRepsMax(exercise));
           assert.equal(row.notes, exercise.notes);
           assert.equal(row.target_weight_kg, null);
           assert.equal(row.base_weight_kg, null);

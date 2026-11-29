@@ -73,6 +73,7 @@ function sample(): AccountTransfer {
                 exercise: "back-squat",
                 targetSets: 3,
                 targetReps: 5,
+                targetRepsMax: 5,
                 targetWeightKg: 100,
                 baseWeightKg: 20,
                 notes: null,
@@ -175,6 +176,11 @@ describe("account transfer", () => {
 
     const files = accountTransferToCsvFiles(document);
     assert.equal(files.length, 13);
+    const planExercisesCsv = files.find((file) => file.name === "plan-exercises.csv");
+    assert.match(
+      planExercisesCsv?.text ?? "",
+      /plan_day_ref,position,exercise,target_sets,target_reps,target_reps_max,target_weight_kg,base_weight_kg,notes/,
+    );
     const parsed = accountTransferFromCsvFiles(new Map(files.map((file) => [file.name, file.text])), TODAY);
     assert.deepEqual(parsed, document);
 

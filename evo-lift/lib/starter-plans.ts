@@ -6,6 +6,9 @@
 
 export const STARTER_PLAN_NOTES = "Do the days in order, then start again.";
 
+/** Matches the old global double-progression step. */
+export const STARTER_PLAN_REP_STEP = 2;
+
 export type StarterPlanExercise = {
   slug: string;
   sets: number;
@@ -13,6 +16,11 @@ export type StarterPlanExercise = {
   /** Hold length for a timed exercise. Plan rows store this on the exercise notes. */
   notes: string | null;
 };
+
+/** Upper bound for a starter-plan row. Plank stays a fixed hold. */
+export function starterPlanRepsMax(row: Pick<StarterPlanExercise, "slug" | "reps">): number {
+  return row.slug === "plank" ? row.reps : row.reps + STARTER_PLAN_REP_STEP;
+}
 
 export type StarterPlanDay = {
   name: string;

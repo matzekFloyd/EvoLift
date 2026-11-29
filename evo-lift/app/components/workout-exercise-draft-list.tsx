@@ -60,6 +60,8 @@ export type WorkoutExerciseDraftListProps = {
   onClearDraft?: () => void;
   /** Session planning only. Template editing leaves this off. */
   showTargetWeightSuggestion?: boolean;
+  /** Plan editor only. Templates and new sessions keep a single rep target. */
+  showRepRange?: boolean;
   /** `field` matches a nearby field label. `section` is the page heading. */
   heading?: "section" | "field";
 };
@@ -73,6 +75,7 @@ export function WorkoutExerciseDraftList({
   maxNotesLength = 500,
   onClearDraft,
   showTargetWeightSuggestion = false,
+  showRepRange = false,
   heading = "section",
 }: WorkoutExerciseDraftListProps) {
   const [expandedExerciseNotes, setExpandedExerciseNotes] = useState<Set<number>>(new Set());
@@ -143,6 +146,7 @@ export function WorkoutExerciseDraftList({
       | "baseWeightKg"
       | "targetSets"
       | "targetReps"
+      | "targetRepsMax"
       | "targetWeightKg"
       | "notes",
     value: string,
@@ -247,6 +251,8 @@ export function WorkoutExerciseDraftList({
         exerciseId={row.exerciseId}
         plannedReps={row.targetReps}
         currentReps={row.targetReps}
+        planRepsMin={showRepRange ? row.targetReps : undefined}
+        planRepsMax={showRepRange ? row.targetRepsMax : undefined}
         currentWeightKg={row.targetWeightKg}
         exerciseDoubleProgression={
           exerciseDefaultsById.get(row.exerciseId)?.double_progression
@@ -369,6 +375,7 @@ export function WorkoutExerciseDraftList({
           targetSets: row.targetSets,
           targetWeightKg: row.targetWeightKg,
           targetReps: row.targetReps,
+          targetRepsMax: showRepRange ? row.targetRepsMax : undefined,
           usesAssistance: rowUsesAssistance,
         });
         const exerciseCollapsed = collapsedExercises.has(row.rowId);
@@ -495,12 +502,13 @@ export function WorkoutExerciseDraftList({
                     className="[&>button]:h-5 [&>button]:w-5 [&>button]:text-zinc-500"
                   >
                     <p>
-                      Sets, weight, and reps here are targets for your working sets. Warmup sets are
-                      tracked separately when you log the session.
+                      {showRepRange
+                        ? "Sets, weight, and reps here are targets for your working sets. Reps is the lower bound. Upper reps is the top of the range. Double progression moves from the lower bound to the upper bound, then adds weight. A blank upper reps keeps both the same. Warmup sets are tracked separately when you log the session."
+                        : "Sets, weight, and reps here are targets for your working sets. Warmup sets are tracked separately when you log the session."}
                     </p>
                   </InfoPopover>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className={showRepRange ? "grid grid-cols-2 gap-2" : "grid grid-cols-3 gap-2"}>
                   <label className="col-span-1 block text-xs font-medium">
                     Sets
                     <TextField
@@ -546,6 +554,22 @@ export function WorkoutExerciseDraftList({
                       placeholder="e.g. 8"
                     />
                   </label>
+                  {showRepRange ? (
+                    <label className="col-span-1 block text-xs font-medium">
+                      Upper reps
+                      <TextField
+                        type="number"
+                        min={1}
+                        value={row.targetRepsMax}
+                        onChange={(event) =>
+                          updateExerciseRow(index, "targetRepsMax", event.target.value)
+                        }
+                        size="compact"
+                        className="mt-1 w-full"
+                        placeholder="e.g. 12"
+                      />
+                    </label>
+                  ) : null}
                 </div>
                 {renderTargetWeightSuggestion(row, index)}
               </div>
@@ -693,8 +717,9 @@ export function WorkoutExerciseDraftList({
                     <p className="text-sm font-semibold text-zinc-800">Targets</p>
                     <InfoPopover label="How targets work" className="[&>button]:text-zinc-500">
                       <p>
-                        Sets, weight, and reps here are targets for your working sets. Warmup sets
-                        are tracked separately when you log the session.
+                        {showRepRange
+                          ? "Sets, weight, and reps here are targets for your working sets. Reps is the lower bound. Upper reps is the top of the range. Double progression moves from the lower bound to the upper bound, then adds weight. A blank upper reps keeps both the same. Warmup sets are tracked separately when you log the session."
+                          : "Sets, weight, and reps here are targets for your working sets. Warmup sets are tracked separately when you log the session."}
                       </p>
                     </InfoPopover>
                   </div>
@@ -702,7 +727,7 @@ export function WorkoutExerciseDraftList({
               </div>
               <div className="mt-3">
                 <div className="grid grid-cols-12 items-end gap-2">
-                  <label className="col-span-4 block text-sm font-medium">
+                  <label className={`${showRepRange ? "col-span-3" : "col-span-4"} block text-sm font-medium`}>
                     Sets
                     <TextField
                       type="number"
@@ -715,7 +740,7 @@ export function WorkoutExerciseDraftList({
                       placeholder="e.g. 3"
                     />
                   </label>
-                  <label className="col-span-4 block text-sm font-medium">
+                  <label className={`${showRepRange ? "col-span-3" : "col-span-4"} block text-sm font-medium`}>
                     {targetWeightFieldLabel(
                       row.exerciseId ? exerciseSlugById.get(row.exerciseId) : undefined,
                     )}
@@ -731,7 +756,7 @@ export function WorkoutExerciseDraftList({
                       placeholder="e.g. 60"
                     />
                   </label>
-                  <label className="col-span-4 block text-sm font-medium">
+                  <label className={`${showRepRange ? "col-span-3" : "col-span-4"} block text-sm font-medium`}>
                     Reps
                     <TextField
                       type="number"
@@ -744,6 +769,21 @@ export function WorkoutExerciseDraftList({
                       placeholder="e.g. 8"
                     />
                   </label>
+                  {showRepRange ? (
+                    <label className="col-span-3 block text-sm font-medium">
+                      Upper reps
+                      <TextField
+                        type="number"
+                        min={1}
+                        value={row.targetRepsMax}
+                        onChange={(event) =>
+                          updateExerciseRow(index, "targetRepsMax", event.target.value)
+                        }
+                        className="mt-1 w-full"
+                        placeholder="e.g. 12"
+                      />
+                    </label>
+                  ) : null}
                 </div>
                 {renderTargetWeightSuggestion(row, index)}
               </div>

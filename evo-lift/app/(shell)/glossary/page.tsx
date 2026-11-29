@@ -52,7 +52,7 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "Double progression",
     definition:
-      "An optional target suggestion for the next session. The account setting is the default, and Exercise defaults can turn it on or off for one exercise. It stays off until one of those is on. When every working set hits the rep target, the next suggestion adds 2 reps at the same weight. After that higher target is hit, the next suggestion adds weight and goes back to the lower reps. Exercise defaults can set how many kilograms that step uses. Without that, the step stays a share of the load. When the lowest working set reaches the lower reps, the next suggestion uses those reps at the same weight. When a working set is under the lower reps, the next suggestion drops the weight and uses the lower reps. On Assisted Dip and Assisted Pull-Up, that weight step removes assistance after the higher target, and adds assistance when a working set is under the lower reps.",
+      "An optional target suggestion for the next session. The account setting is the default, and Exercise defaults can turn it on or off for one exercise. It stays off until one of those is on. When the plan has a rep range, a hit adds 1 rep toward the upper reps at the same weight. After every working set reaches the upper reps, the next suggestion adds weight and goes back to the lower reps. When the plan has no range, a hit adds 2 reps at the same weight, then adds weight and goes back to the lower reps. Exercise defaults can set how many kilograms that step uses. Without that, the step stays a share of the load. When the lowest working set reaches the lower reps, the next suggestion uses those reps at the same weight. When a working set is under the lower reps, the next suggestion drops the weight and uses the lower reps. On Assisted Dip and Assisted Pull-Up, that weight step removes assistance after the higher target, and adds assistance when a working set is under the lower reps.",
   },
   {
     term: "Evolution",
@@ -179,7 +179,7 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "Target reps",
     definition:
-      "How many reps you plan on each working set, written as 8 reps. Warmup sets do not count.",
+      "How many reps you plan on each working set, written as 8 reps. In a plan this is the lower bound of the range. Warmup sets do not count.",
   },
   {
     term: "Target sets",
@@ -204,6 +204,11 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
     term: "Upcoming session",
     definition:
       "A workout session dated after today. On Home it is the date on its plan day, and it does not block the next day. A session that is not part of the active plan is listed under the plan. You cannot log sets until that day. Move to today on the session to log it now.",
+  },
+  {
+    term: "Upper reps",
+    definition:
+      "The top of a plan rep range, such as 12 in 10–12. Double progression moves from the target reps up to this number, then adds weight. Equal to the target reps when the plan uses a fixed target.",
   },
   {
     term: "Warmup",

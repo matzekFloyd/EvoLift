@@ -51,6 +51,7 @@ describe("new session drafts", () => {
     assert.equal(parsed?.updatedAt, undefined);
     assert.equal(parsed?.exerciseRows.length, 1);
     assert.equal(parsed?.exerciseRows[0]?.exerciseId, "squat");
+    assert.equal(parsed?.exerciseRows[0]?.targetRepsMax, "");
     assert.equal(parsed?.exerciseRows[0]?.notes, "");
   });
 

@@ -363,7 +363,7 @@ async function loadPlans(
   const dayExercises = await fetchInChunks(dayRows.map((day) => day.id), (ids, from, to) =>
     client
       .from("workout_plan_day_exercises")
-      .select("plan_day_id, exercise_id, position, target_sets, target_reps, target_weight_kg, base_weight_kg, notes")
+      .select("plan_day_id, exercise_id, position, target_sets, target_reps, target_reps_max, target_weight_kg, base_weight_kg, notes")
       .in("plan_day_id", ids)
       .order("position", { ascending: true })
       .range(from, to),
@@ -534,6 +534,7 @@ function prescription(
   row: {
     target_sets: number | null;
     target_reps: number | null;
+    target_reps_max?: number | null;
     target_weight_kg: number | null;
     base_weight_kg: number | null;
     notes: string | null;
@@ -543,6 +544,7 @@ function prescription(
     exercise,
     targetSets: row.target_sets,
     targetReps: row.target_reps,
+    targetRepsMax: row.target_reps_max ?? row.target_reps,
     targetWeightKg: kg(row.target_weight_kg),
     baseWeightKg: kg(row.base_weight_kg),
     notes: row.notes,

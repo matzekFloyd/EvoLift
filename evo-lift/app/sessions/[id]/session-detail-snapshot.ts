@@ -39,6 +39,7 @@ export function buildSessionSnapshot(input: {
   sessionNumber: number | null;
   exerciseMetadata: SessionExerciseMetadata[];
   hiddenExerciseRows: Array<{ exercise_id: string }>;
+  planDayExercises?: OpenedSessionSnapshot["planDayExercises"];
 }): OpenedSessionSnapshot {
   const { sessionRow, joined } = input;
   const labels = new Map<string, string>();
@@ -78,5 +79,6 @@ export function buildSessionSnapshot(input: {
       slug: item.slug,
     })),
     hiddenExerciseIds: [...hiddenSet],
+    planDayExercises: input.planDayExercises ?? [],
   };
 }
