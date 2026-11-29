@@ -4,6 +4,8 @@ import { formatKgAmount, formatRepCount, roundKg } from "@/lib/milestone-progres
 /** Smallest and largest weight step. The step also rounds to this 0.5 kg size. */
 const MIN_STEP_KG = 0.5;
 const MAX_STEP_KG = 5;
+/** Default plate size when rounding a 1RM-converted suggestion. */
+export const DEFAULT_LOADABLE_INCREMENT_KG = 2.5;
 const LOAD_TOLERANCE_KG = 0.25;
 /** Sessions older than this are outside the history window. */
 const HISTORY_DAYS = 56;
@@ -265,16 +267,30 @@ function sameRepTarget(
   return Math.abs(plannedReps - session.reps) <= REP_GAP + 1e-9;
 }
 
+/**
+ * Snap a weight to a loadable increment.
+ * A saved progression increment wins. Missing uses 2.5 kg.
+ */
+export function roundToLoadableKg(value: number, incrementKg?: number | null): number {
+  const parsed = incrementKg == null ? null : Number(incrementKg);
+  const step =
+    parsed != null && Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_LOADABLE_INCREMENT_KG;
+  return roundKg(Math.round(value / step) * step);
+}
+
 /** Load for `nextReps` with the same Epley estimate the progress charts use. */
-function weightForNewRepTarget(loadKg: number, performedReps: number, nextReps: number): number | null {
+function weightForNewRepTarget(
+  loadKg: number,
+  performedReps: number,
+  nextReps: number,
+  incrementKg?: number | null,
+): number | null {
   const estimate = estimateEpley1Rm(loadKg, performedReps);
   if (estimate == null || !Number.isFinite(nextReps) || nextReps < 1) {
     return null;
   }
-  if (nextReps === 1) {
-    return roundKg(estimate);
-  }
-  return roundKg(estimate / (1 + nextReps / 30));
+  const raw = nextReps === 1 ? estimate : estimate / (1 + nextReps / 30);
+  return roundToLoadableKg(raw, incrementKg);
 }
 
 function repTargetChangeRationale(
@@ -458,18 +474,31 @@ function suggestDoubleProgression(input: {
   if (load == null) {
     return message(MIXED_LOAD_MESSAGE);
   }
+  const plannedReps = latest.targetReps;
+  if (plannedReps == null) {
+    return message(MIXED_REPS_MESSAGE);
+  }
+
+  const achieved = latest.sets.reduce((min, set) => Math.min(min, set.reps), latest.sets[0].reps);
+  const bottom = doubleProgressionBottom(sessions, load, plannedReps);
+  const top = bottom + DOUBLE_PROGRESSION_REP_STEP;
   const fieldReps =
     input.plannedReps != null && Number.isFinite(input.plannedReps) && input.plannedReps > 0
       ? input.plannedReps
       : null;
+  // A field inside the current DP window is the next-session target (or Apply), not a plan change.
+  // Only convert via 1RM when the field leaves that window.
   if (
     fieldReps != null &&
     latest.storedTargetReps != null &&
-    latest.storedTargetReps !== fieldReps
+    latest.storedTargetReps !== fieldReps &&
+    (fieldReps + 1e-9 < bottom || fieldReps > top + 1e-9)
   ) {
     const performedReps = latest.sets.reduce((best, set) => Math.max(best, set.reps), 0);
     const comparedTo = { weightKg: load, reps: latest.storedTargetReps };
-    const converted = input.assistance ? null : weightForNewRepTarget(load, performedReps, fieldReps);
+    const converted = input.assistance
+      ? null
+      : weightForNewRepTarget(load, performedReps, fieldReps, input.progressionIncrementKg);
     if (converted == null) {
       return suggestion(load, REP_TARGET_MISMATCH_RATIONALE, comparedTo, fieldReps);
     }
@@ -480,13 +509,6 @@ function suggestDoubleProgression(input: {
       fieldReps,
     );
   }
-  const plannedReps = latest.targetReps;
-  if (plannedReps == null) {
-    return message(MIXED_REPS_MESSAGE);
-  }
-
-  const achieved = latest.sets.reduce((min, set) => Math.min(min, set.reps), latest.sets[0].reps);
-  const bottom = doubleProgressionBottom(sessions, load, plannedReps);
   const comparedTo = { weightKg: load, reps: plannedReps };
   if (achieved + 1e-9 < plannedReps) {
     if (achieved > plannedReps - REP_GAP + 1e-9) {
@@ -513,7 +535,6 @@ function suggestDoubleProgression(input: {
     );
   }
 
-  const top = bottom + DOUBLE_PROGRESSION_REP_STEP;
   const hitText = `Previous session hit ${formatRepCount(achieved)} at ${formatKgAmount(load)}.`;
   if (achieved + 1e-9 >= top) {
     const hardest = hardestLoad(
@@ -622,7 +643,12 @@ export function suggestTargetWeight(input: {
     const comparedTo = { weightKg: reference.loadedKg, reps: reference.comparisonReps };
     const converted =
       reference.storedTargetReps != null && !input.assistance
-        ? weightForNewRepTarget(reference.loadedKg, reference.reps, plannedReps)
+        ? weightForNewRepTarget(
+            reference.loadedKg,
+            reference.reps,
+            plannedReps,
+            input.progressionIncrementKg,
+          )
         : null;
     if (converted == null) {
       return suggestion(reference.loadedKg, REP_TARGET_MISMATCH_RATIONALE, comparedTo);
@@ -780,4 +806,49 @@ export function formatSuggestionRepDelta(
     return null;
   }
   return formatRepCount(Math.abs(suggested - previous));
+}
+
+/**
+ * Plan / session target line when it differs from the suggestion.
+ * Null when the fields already match what is suggested, or when both plan values are empty.
+ */
+export function formatPlanTargetNote(input: {
+  suggestedWeightKg: number;
+  suggestedReps?: number | null;
+  planWeightKg: number | null;
+  planReps: number | null;
+}): string | null {
+  const parts: string[] = [];
+  if (
+    input.planWeightKg != null &&
+    Number.isFinite(input.planWeightKg) &&
+    roundKg(input.planWeightKg) !== roundKg(input.suggestedWeightKg)
+  ) {
+    parts.push(formatKgAmount(input.planWeightKg));
+  }
+  if (
+    input.planReps != null &&
+    Number.isFinite(input.planReps) &&
+    input.planReps > 0 &&
+    (input.suggestedReps == null || input.planReps !== input.suggestedReps)
+  ) {
+    parts.push(formatRepCount(input.planReps));
+  }
+  if (parts.length === 0) {
+    return null;
+  }
+  return `Plan ${parts.join(" · ")}`;
+}
+
+/** Parse a Target weight (kg) field. Empty or invalid stays null. */
+export function parsePlanWeightKg(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return null;
+  }
+  return roundKg(parsed);
 }

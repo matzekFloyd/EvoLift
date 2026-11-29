@@ -10,9 +10,11 @@ import { loadTargetWeightHistory } from "@/lib/target-weight-history";
 import { formatKgAmount, formatRepCount } from "@/lib/milestone-progress";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
 import {
+  formatPlanTargetNote,
   formatSuggestedTargetInput,
   formatSuggestionKgDelta,
   formatSuggestionRepDelta,
+  parsePlanWeightKg,
   suggestionDirection,
   suggestionMatchesTarget,
   suggestedRepsDirection,
@@ -54,32 +56,37 @@ function DirectionMark({ direction, delta }: { direction: SuggestionDirection; d
 
 function SuggestionValues({
   suggestion,
+  planNote,
 }: {
   suggestion: Extract<TargetWeightSuggestionResult, { status: "suggestion" }>;
+  planNote: string | null;
 }) {
   const weightDirection = suggestionDirection(suggestion.weightKg, suggestion.previousWeightKg);
   const repsDirection = suggestedRepsDirection(suggestion);
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-zinc-900">
-        <DirectionMark
-          direction={weightDirection}
-          delta={formatSuggestionKgDelta(suggestion.weightKg, suggestion.previousWeightKg)}
-        />
-        {formatKgAmount(suggestion.weightKg)}
-      </span>
-      <span
-        className={[
-          "inline-flex items-center gap-1 whitespace-nowrap text-sm",
-          suggestion.reps == null ? "text-zinc-600" : "font-medium text-zinc-900",
-        ].join(" ")}
-      >
-        <DirectionMark
-          direction={repsDirection}
-          delta={formatSuggestionRepDelta(suggestion.reps, suggestion.previousReps)}
-        />
-        {suggestion.reps == null ? "reps" : formatRepCount(suggestion.reps)}
-      </span>
+    <div className="min-w-0 space-y-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-zinc-900">
+          <DirectionMark
+            direction={weightDirection}
+            delta={formatSuggestionKgDelta(suggestion.weightKg, suggestion.previousWeightKg)}
+          />
+          {formatKgAmount(suggestion.weightKg)}
+        </span>
+        <span
+          className={[
+            "inline-flex items-center gap-1 whitespace-nowrap text-sm",
+            suggestion.reps == null ? "text-zinc-600" : "font-medium text-zinc-900",
+          ].join(" ")}
+        >
+          <DirectionMark
+            direction={repsDirection}
+            delta={formatSuggestionRepDelta(suggestion.reps, suggestion.previousReps)}
+          />
+          {suggestion.reps == null ? "reps" : formatRepCount(suggestion.reps)}
+        </span>
+      </div>
+      {planNote ? <p className="text-xs text-zinc-600">{planNote}</p> : null}
     </div>
   );
 }
@@ -201,11 +208,18 @@ export function TargetWeightSuggestion({
     return null;
   }
 
+  const planNote = formatPlanTargetNote({
+    suggestedWeightKg: suggestion.weightKg,
+    suggestedReps: suggestion.reps,
+    planWeightKg: parsePlanWeightKg(currentWeightKg),
+    planReps: parsePlannedReps(plannedReps),
+  });
+
   return (
     <PanelInset className="mt-2 flex items-center justify-between gap-3 px-3 py-2">
       <div className="min-w-0 space-y-1">
         <p className="text-xs text-zinc-600">Suggested target</p>
-        <SuggestionValues suggestion={suggestion} />
+        <SuggestionValues suggestion={suggestion} planNote={planNote} />
         <p className="text-xs text-zinc-600">{suggestion.rationale}</p>
       </div>
       <ActionButton
