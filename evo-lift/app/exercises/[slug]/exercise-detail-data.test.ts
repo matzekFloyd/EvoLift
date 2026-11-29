@@ -3,6 +3,7 @@ import { describe, it } from "vitest";
 import {
   buildExerciseSetHistoryRows,
   buildGoalLabelsByAchievedAt,
+  exerciseNoteRowIndexes,
   filterExerciseHistoryRows,
   fullHistoryClearDateRange,
   sortExerciseHistoryTableRows,
@@ -22,6 +23,7 @@ function row(overrides: Partial<ExerciseSetHistoryRow>): ExerciseSetHistoryRow {
     totalKg: 100,
     isWarmup: false,
     goalLabel: null,
+    exerciseNote: null,
     ...overrides,
   };
 }
@@ -96,6 +98,17 @@ describe("buildExerciseSetHistoryRows", () => {
     assert.equal(rows.length, 1);
     assert.equal(rows[0].totalKg, 80);
     assert.equal(rows[0].goalLabel, "100 kg");
+    assert.equal(rows[0].exerciseNote, null);
+  });
+
+  it("keeps a trimmed exercise note on each set from that session exercise", () => {
+    const rows = buildExerciseSetHistoryRows({
+      ...base,
+      sets,
+      assistance: false,
+      notesBySessionExerciseId: new Map([["se1", "  Seat 4  "]]),
+    });
+    assert.equal(rows[0].exerciseNote, "Seat 4");
   });
 
   it("uses loaded weight only for assistance exercises", () => {
@@ -176,6 +189,20 @@ describe("bestSetRowKeyFor", () => {
       row({ sessionId: "less-help", setNumber: 1, reps: 6, weightKg: 7, totalKg: 7 }),
     ];
     assert.equal(bestSetRowKeyFor(rows, { assistance: true }), "less-help-1");
+  });
+});
+
+describe("exerciseNoteRowIndexes", () => {
+  it("shows the note on the first set of a session and skips a blank note", () => {
+    assert.deepEqual(
+      exerciseNoteRowIndexes([
+        { sessionId: "a", exerciseNote: "Seat 4" },
+        { sessionId: "a", exerciseNote: "Seat 4" },
+        { sessionId: "b", exerciseNote: "  " },
+        { sessionId: "c", exerciseNote: "Belt" },
+      ]),
+      [0, 3],
+    );
   });
 });
 

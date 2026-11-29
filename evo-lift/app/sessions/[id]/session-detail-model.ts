@@ -20,6 +20,30 @@ export type MessageTone = "error" | "warning" | "success";
 export const maxSessionNotesLength = 500;
 export const maxExerciseNotesLength = 500;
 
+export const EXERCISE_NOTE_TOO_LONG = `Exercise notes cannot be longer than ${maxExerciseNotesLength} characters.`;
+
+/** Empty and whitespace-only notes clear the saved note. */
+export function exerciseNoteForSave(
+  draft: string,
+): { ok: true; notes: string | null } | { ok: false; message: string } {
+  const trimmed = draft.trim();
+  if (trimmed.length > maxExerciseNotesLength) {
+    return { ok: false, message: EXERCISE_NOTE_TOO_LONG };
+  }
+  return { ok: true, notes: trimmed.length > 0 ? trimmed : null };
+}
+
+/**
+ * Compact logging is one exercise. Session notes stay on the session header
+ * until the lifter opens them, and on the session overview otherwise.
+ */
+export function showSessionNotesPanel(input: {
+  singleExerciseLogging: boolean;
+  editingSessionDetails: boolean;
+}): boolean {
+  return !input.singleExerciseLogging || input.editingSessionDetails;
+}
+
 export const emptySetDraft: SessionSetDraft = {
   reps: "",
   weightKg: "",

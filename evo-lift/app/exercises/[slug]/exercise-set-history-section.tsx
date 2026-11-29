@@ -23,6 +23,7 @@ import type {
   HistorySortDirection,
   HistorySortKey,
 } from "@/app/exercises/[slug]/exercise-detail-data";
+import { exerciseNoteRowIndexes } from "@/app/exercises/[slug]/exercise-detail-data";
 import {
   bestSetHistoryNote,
   historyRowSurfaceClass,
@@ -61,6 +62,14 @@ function BestSetMark() {
       <Medal className="h-3.5 w-3.5 shrink-0 text-sky-700" aria-hidden />
       <span className="sr-only">Best set</span>
     </>
+  );
+}
+
+function ExerciseNoteLine({ note }: { note: string }) {
+  return (
+    <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-zinc-600" title={note}>
+      {note}
+    </p>
   );
 }
 
@@ -125,6 +134,8 @@ export function ExerciseSetHistorySection({
   const router = useRouter();
   const showSetType = !hideWarmups;
   const compactGridClassName = compactHistoryGridClass(!showTotal, showSetType);
+  const compactNoteRows = new Set(exerciseNoteRowIndexes(pagedCompactRows));
+  const tableNoteRows = new Set(exerciseNoteRowIndexes(pagedTableRows));
 
   function renderSortIndicator(nextKey: HistorySortKey) {
     if (sortKey !== nextKey) {
@@ -202,17 +213,22 @@ export function ExerciseSetHistorySection({
                   <div
                     className={`${compactGridClassName} items-center text-zinc-700`}
                   >
-                    <div className="flex min-w-0 items-center gap-1">
-                      <SessionDateLink sessionId={row.sessionId} performedOn={row.performedOn} />
-                      {isBestSetRow ? (
-                        <BestSetMark />
-                      ) : isGoalRow && row.goalLabel ? (
-                        <GoalReachedMark label={row.goalLabel} />
-                      ) : (
-                        <span className="inline-block h-3.5 w-3.5 shrink-0" aria-hidden />
-                      )}
-                      {isBestSetRow && row.goalLabel ? (
-                        <GoalReachedMark label={row.goalLabel} />
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 items-center gap-1">
+                        <SessionDateLink sessionId={row.sessionId} performedOn={row.performedOn} />
+                        {isBestSetRow ? (
+                          <BestSetMark />
+                        ) : isGoalRow && row.goalLabel ? (
+                          <GoalReachedMark label={row.goalLabel} />
+                        ) : (
+                          <span className="inline-block h-3.5 w-3.5 shrink-0" aria-hidden />
+                        )}
+                        {isBestSetRow && row.goalLabel ? (
+                          <GoalReachedMark label={row.goalLabel} />
+                        ) : null}
+                      </div>
+                      {compactNoteRows.has(index) && row.exerciseNote?.trim() ? (
+                        <ExerciseNoteLine note={row.exerciseNote.trim()} />
                       ) : null}
                     </div>
                     {hideWarmups ? null : (
@@ -318,6 +334,9 @@ export function ExerciseSetHistorySection({
                         {isBestSetRow ? <BestSetMark /> : null}
                         {row.goalLabel ? <GoalReachedMark label={row.goalLabel} /> : null}
                       </span>
+                      {tableNoteRows.has(index) && row.exerciseNote?.trim() ? (
+                        <ExerciseNoteLine note={row.exerciseNote.trim()} />
+                      ) : null}
                     </td>
                     {hideWarmups ? null : (
                       <td className={appTableTdClassName}>

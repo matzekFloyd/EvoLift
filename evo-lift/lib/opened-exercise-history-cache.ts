@@ -11,6 +11,7 @@ export type OpenedExerciseHistoryRow = {
   totalKg: number;
   isWarmup: boolean;
   goalLabel: string | null;
+  exerciseNote: string | null;
 };
 
 export type OpenedExerciseHistory = {

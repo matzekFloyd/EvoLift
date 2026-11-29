@@ -17,6 +17,7 @@ export type ExerciseHistorySet = {
   totalKg: number;
   isWarmup: boolean;
   goalLabel: string | null;
+  exerciseNote: string | null;
 };
 
 export async function loadExerciseHistory(
@@ -45,7 +46,7 @@ export async function loadExerciseHistory(
   const { data: sessionExercises, error: sessionExercisesError } = await fetchAllPages((from, to) =>
     client
       .from("workout_session_exercises")
-      .select("id, session_id, base_weight_kg")
+      .select("id, session_id, base_weight_kg, notes")
       .eq("exercise_id", exercise.id)
       .order("id", { ascending: true })
       .range(from, to),
@@ -59,6 +60,9 @@ export async function loadExerciseHistory(
     sessionExercises.map((row) => [row.id, row.base_weight_kg == null ? 0 : Number(row.base_weight_kg)]),
   );
   const sessionIdBySessionExercise = new Map(sessionExercises.map((row) => [row.id, row.session_id]));
+  const noteBySessionExercise = new Map(
+    sessionExercises.map((row) => [row.id, row.notes?.trim() ? row.notes.trim() : null]),
+  );
 
   const sessionsResult =
     sessionIds.length === 0
@@ -149,6 +153,7 @@ export async function loadExerciseHistory(
       totalKg: loadedKg + baseKg,
       isWarmup: setRow.is_warmup,
       goalLabel: goalLabels && goalLabels.length > 0 ? goalLabels.join(", ") : null,
+      exerciseNote: noteBySessionExercise.get(setRow.session_exercise_id) ?? null,
     });
   }
 

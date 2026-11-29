@@ -19,6 +19,8 @@ export type ExerciseSetHistoryRow = {
   isWarmup: boolean;
   /** Set when this row is the set that reached one or more goals. */
   goalLabel: string | null;
+  /** Note saved on this exercise in that session. Null when that session has none. */
+  exerciseNote: string | null;
 };
 
 export type HistorySortKey =
@@ -84,6 +86,7 @@ export function buildExerciseSetHistoryRows(input: {
   baseWeightBySessionExerciseId: ReadonlyMap<string, number>;
   sessionMetaBySessionId: ReadonlyMap<string, { performedOn: string; createdAt: string }>;
   goalLabelsByAchievedAt: ReadonlyMap<number, string[]>;
+  notesBySessionExerciseId?: ReadonlyMap<string, string | null>;
   assistance: boolean;
 }): ExerciseSetHistoryRow[] {
   const history = input.sets
@@ -117,6 +120,7 @@ export function buildExerciseSetHistoryRows(input: {
         totalKg: input.assistance ? loadedKg : loadedKg + baseWeightKg,
         isWarmup: setRow.is_warmup,
         goalLabel: goalLabels && goalLabels.length > 0 ? goalLabels.join(", ") : null,
+        exerciseNote: input.notesBySessionExerciseId?.get(setRow.session_exercise_id)?.trim() || null,
       };
     })
     .filter((row): row is ExerciseSetHistoryRow => row !== null);
@@ -139,6 +143,23 @@ export function fullHistoryClearDateRange(
     }
   }
   return { from: min, to: today };
+}
+
+/** First visible row of each session that has an exercise note. Later sets of that session stay quiet. */
+export function exerciseNoteRowIndexes(
+  rows: readonly { sessionId: string; exerciseNote: string | null }[],
+): number[] {
+  const seen = new Set<string>();
+  const indexes: number[] = [];
+  rows.forEach((row, index) => {
+    const note = row.exerciseNote?.trim();
+    if (!note || seen.has(row.sessionId)) {
+      return;
+    }
+    seen.add(row.sessionId);
+    indexes.push(index);
+  });
+  return indexes;
 }
 
 export function filterExerciseHistoryRows(

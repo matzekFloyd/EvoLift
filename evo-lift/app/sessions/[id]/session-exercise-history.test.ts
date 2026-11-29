@@ -88,6 +88,15 @@ describe("buildShortExerciseHistory", () => {
       ["190 kg, 4 reps", "190 kg, 5 reps"],
     );
     assert.equal(result.sessions[0]?.warmupCount, 1);
+    assert.equal(result.sessions[0]?.exerciseNote, null);
+  });
+
+  it("keeps the exercise note from that session next to its sets", () => {
+    const result = buildShortExerciseHistory([
+      setRow({ sessionId: "earlier", exerciseNote: "  Pin 4  " }),
+      setRow({ sessionId: "earlier", setNumber: 2, exerciseNote: "Pin 4" }),
+    ]);
+    assert.equal(result.sessions[0]?.exerciseNote, "Pin 4");
   });
 
   it("puts the newest session first and stops after the short limit", () => {
