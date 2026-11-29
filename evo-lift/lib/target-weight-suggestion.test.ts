@@ -12,8 +12,10 @@ import {
   THIN_HISTORY_MESSAGE,
   doubleProgressionEnabled,
   exerciseDoubleProgressionEnabled,
+  formatPlanTargetNote,
   formatSuggestionKgDelta,
   formatSuggestionRepDelta,
+  roundToLoadableKg,
   suggestTargetWeight,
   suggestedRepsDirection,
   suggestionDirection,
@@ -311,8 +313,8 @@ describe("suggestTargetWeight", () => {
 
     assert.deepEqual(result, {
       status: "suggestion",
-      weightKg: 105.56,
-      rationale: "Last session was 8 reps at 100 kg. 6 reps is about 105.56 kg.",
+      weightKg: 105,
+      rationale: "Last session was 8 reps at 100 kg. 6 reps is about 105 kg.",
     });
   });
 
@@ -334,8 +336,8 @@ describe("suggestTargetWeight", () => {
 
     assert.deepEqual(result, {
       status: "suggestion",
-      weightKg: 102.78,
-      rationale: "Last session was 7 reps at 100 kg. 6 reps is about 102.78 kg.",
+      weightKg: 102.5,
+      rationale: "Last session was 7 reps at 100 kg. 6 reps is about 102.5 kg.",
     });
   });
 
@@ -1205,11 +1207,64 @@ describe("double progression", () => {
     if (result.status !== "suggestion") {
       return;
     }
-    assert.equal(result.weightKg, 105.56);
+    assert.equal(result.weightKg, 105);
     assert.equal(result.reps, 6);
     assert.equal(result.previousReps, 8);
     assert.equal(result.previousWeightKg, 100);
-    assert.equal(result.rationale, "Last session was 8 reps at 100 kg. 6 reps is about 105.56 kg.");
+    assert.equal(result.rationale, "Last session was 8 reps at 100 kg. 6 reps is about 105 kg.");
+  });
+
+  it("keeps the weight after applying a double-progression rep step", () => {
+    const sets = workingSets("latest", 3, [10, 10, 10], 10);
+    const before = rawSuggest(sets, 10, null, true);
+    assert.equal(before.status, "suggestion");
+    if (before.status !== "suggestion") {
+      return;
+    }
+    assert.equal(before.weightKg, 60);
+    assert.equal(before.reps, 12);
+
+    const afterApply = rawSuggest(sets, 12, null, true);
+    assert.equal(afterApply.status, "suggestion");
+    if (afterApply.status !== "suggestion") {
+      return;
+    }
+    assert.equal(afterApply.weightKg, 60);
+    assert.equal(afterApply.reps, 12);
+    assert.equal(
+      suggestionMatchesTarget({
+        currentWeightKg: "60",
+        suggestedKg: afterApply.weightKg,
+        currentReps: "12",
+        suggestedReps: afterApply.reps,
+      }),
+      true,
+    );
+  });
+
+  it("rounds a 1RM conversion to the exercise increment", () => {
+    const sets = workingSets("latest", 3, [8, 8], 8, 100);
+    const withDefault = suggestTargetWeight({
+      sets,
+      plannedReps: 6,
+      today: TODAY,
+      doubleProgression: true,
+    });
+    const withOneKg = suggestTargetWeight({
+      sets,
+      plannedReps: 6,
+      today: TODAY,
+      doubleProgression: true,
+      progressionIncrementKg: 1,
+    });
+
+    assert.equal(withDefault.status, "suggestion");
+    assert.equal(withOneKg.status, "suggestion");
+    if (withDefault.status !== "suggestion" || withOneKg.status !== "suggestion") {
+      return;
+    }
+    assert.equal(withDefault.weightKg, 105);
+    assert.equal(withOneKg.weightKg, 106);
   });
 
   it("holds assistance when the field rep target differs", () => {
@@ -1558,5 +1613,56 @@ describe("double progression", () => {
   it("ignores sessions older than 8 weeks", () => {
     const result = suggest(workingSets("old", 57, [10, 10], 10), 10, null, true);
     assert.deepEqual(result, { status: "message", message: THIN_HISTORY_MESSAGE });
+  });
+});
+
+describe("roundToLoadableKg", () => {
+  it("snaps to 2.5 kg by default", () => {
+    assert.equal(roundToLoadableKg(57.14), 57.5);
+    assert.equal(roundToLoadableKg(105.56), 105);
+    assert.equal(roundToLoadableKg(102.78), 102.5);
+  });
+
+  it("uses the saved progression increment when set", () => {
+    assert.equal(roundToLoadableKg(105.56, 1), 106);
+    assert.equal(roundToLoadableKg(57.14, 1), 57);
+  });
+});
+
+describe("formatPlanTargetNote", () => {
+  it("returns null when the plan already matches the suggestion", () => {
+    assert.equal(
+      formatPlanTargetNote({
+        suggestedWeightKg: 60,
+        suggestedReps: 10,
+        planWeightKg: 60,
+        planReps: 10,
+      }),
+      null,
+    );
+  });
+
+  it("shows the plan reps when the suggestion adds a double-progression step", () => {
+    assert.equal(
+      formatPlanTargetNote({
+        suggestedWeightKg: 60,
+        suggestedReps: 12,
+        planWeightKg: 60,
+        planReps: 10,
+      }),
+      "Plan 10 reps",
+    );
+  });
+
+  it("shows weight and reps when both differ", () => {
+    assert.equal(
+      formatPlanTargetNote({
+        suggestedWeightKg: 105,
+        suggestedReps: 6,
+        planWeightKg: 100,
+        planReps: 8,
+      }),
+      "Plan 100 kg · 8 reps",
+    );
   });
 });
