@@ -23,6 +23,12 @@ import {
 import { SkipExerciseButton } from "./skip-exercise-button";
 import type { SessionLogPrimary } from "./session-log-primary";
 import { SessionExerciseHistoryDialog } from "./session-exercise-history-dialog";
+import {
+  SessionExerciseNoteActions,
+  SessionExerciseNoteField,
+  useSessionExerciseNote,
+} from "./session-exercise-note-field";
+import { usePreviousExerciseNote } from "./use-previous-exercise-note";
 import { usePreviousSessionWorkingSets } from "./use-last-session-set-comparison";
 import { SetTargetsFields } from "./set-targets-fields";
 import { SessionExerciseSets } from "./session-set-form";
@@ -86,6 +92,7 @@ type SessionExerciseBlockProps = {
   onSaveEdit: (setId: string) => void;
   onCancelEdit: () => void;
   onDeleteSet: (setId: string) => void;
+  onSaveExerciseNote: (sessionExerciseId: string, notes: string | null) => Promise<void>;
   logPrimary: SessionLogPrimary;
   onShowExtraSets: () => void;
   onExpandFullAddSetRow: () => void;
@@ -140,11 +147,22 @@ export function SessionExerciseBlock({
   onSaveEdit,
   onCancelEdit,
   onDeleteSet,
+  onSaveExerciseNote,
   logPrimary,
   onShowExtraSets,
   onExpandFullAddSetRow,
 }: SessionExerciseBlockProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
+  const exerciseNote = useSessionExerciseNote(sessionExercise.notes, (notes) =>
+    onSaveExerciseNote(sessionExercise.id, notes),
+  );
+  const lastExerciseNote = usePreviousExerciseNote(
+    sessionExercise.exercise_id,
+    sessionId,
+    sessionPerformedOn,
+    sessionCreatedAt,
+    !isReadOnly,
+  );
   const previousWorkingSets = usePreviousSessionWorkingSets(
     sessionExercise.exercise_id,
     sessionId,
@@ -223,6 +241,11 @@ export function SessionExerciseBlock({
           </span>
         </span>
       </div>
+      <SessionExerciseNoteField
+        note={exerciseNote}
+        lastNote={lastExerciseNote}
+        readOnly={isReadOnly}
+      />
       {sessionExercise.not_done && !isReadOnly && !shouldUseSingleExerciseFlow ? (
         <div className="mt-1 flex justify-end">
           <SkipExerciseButton
@@ -250,13 +273,28 @@ export function SessionExerciseBlock({
             <span className="inline-flex h-9 items-center text-xs text-zinc-500">none set</span>
           )}
         </div>
-        <div className="flex items-center gap-2 self-start">
+        <div
+          className={
+            isCompactView
+              ? "flex w-full gap-2"
+              : "flex flex-wrap items-center justify-end gap-2 self-start"
+          }
+        >
+          {!isReadOnly ? (
+            <SessionExerciseNoteActions
+              note={exerciseNote}
+              raised={buttonsRaised}
+              stretch={isCompactView}
+            />
+          ) : null}
           {exerciseSlug && !isReadOnly ? (
             <ActionButton
               type="button"
               variant="secondary"
               size="sm"
               raised={buttonsRaised}
+              fullWidth={isCompactView}
+              className={isCompactView ? "min-w-0 flex-1" : ""}
               onClick={() => setHistoryOpen(true)}
               aria-haspopup="dialog"
             >

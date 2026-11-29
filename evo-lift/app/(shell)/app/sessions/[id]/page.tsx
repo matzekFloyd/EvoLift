@@ -47,6 +47,7 @@ import {
   isSessionDetailsDirty,
   isTargetSetsGoalMet,
   resolveTargetsExercise,
+  showSessionNotesPanel,
   stickyNextLabel,
   visibleExerciseEntries,
   type AddExerciseDraft,
@@ -145,6 +146,7 @@ function SessionDetailPageContent() {
   const [sessionDetailsDateError, setSessionDetailsDateError] = useState<string | null>(null);
   const [sessionDetailsNotesError, setSessionDetailsNotesError] = useState<string | null>(null);
   const [isSavingSessionDetails, setIsSavingSessionDetails] = useState(false);
+  const [isSavingExerciseNote, setIsSavingExerciseNote] = useState(false);
   const [isEditingSessionDetails, setIsEditingSessionDetails] = useState(false);
   const [isMarkingCompleted, setIsMarkingCompleted] = useState(false);
   const skipSessionRefreshRef = useRef(false);
@@ -155,6 +157,7 @@ function SessionDetailPageContent() {
     isAddingExercise ||
     isSavingTargets ||
     isSavingSessionDetails ||
+    isSavingExerciseNote ||
     isMarkingCompleted;
 
   function applyOpenedSession(snapshot: OpenedSessionSnapshot, keepDrafts = false) {
@@ -316,6 +319,7 @@ function SessionDetailPageContent() {
     startTargetsEdit,
     cancelTargetsEdit,
     saveTargetsForExercise,
+    saveExerciseNote,
     beginEditingSessionDetails,
     cancelEditingSessionDetails,
     saveSessionDetails,
@@ -363,6 +367,7 @@ function SessionDetailPageContent() {
     setTargetsWeightKg,
     setIsTargetsSheetOpen,
     setIsSavingTargets,
+    setIsSavingExerciseNote,
     setPerformedOnDraft,
     setNotesDraft,
     setSessionDetailsDateError,
@@ -569,8 +574,14 @@ function SessionDetailPageContent() {
         onUndoCompleted={undoSessionCompleted}
         onMarkCompleted={markSessionCompleted}
         onAddExercise={() => setIsAddExerciseSheetOpen(true)}
+        showSessionNotes={shouldUseSingleExerciseFlow && !isEditingSessionDetails}
+        onEditSessionNotes={beginEditingSessionDetails}
       />
       <section className="text-sm">
+        {showSessionNotesPanel({
+          singleExerciseLogging: shouldUseSingleExerciseFlow,
+          editingSessionDetails: isEditingSessionDetails,
+        }) ? (
         <SessionDetailsPanel
           isReadOnly={isReadOnly}
           isCompactView={isCompactView}
@@ -596,6 +607,7 @@ function SessionDetailPageContent() {
           onSave={saveSessionDetails}
           onCancel={cancelEditingSessionDetails}
         />
+        ) : null}
         {isPlannedSession ? (
           <div className={panelInsetClass("mt-3 flex flex-wrap items-center justify-between gap-3 p-3")}>
             <p className="min-w-0 text-sm text-zinc-800">
@@ -704,6 +716,7 @@ function SessionDetailPageContent() {
                 onDeleteSet={(setId) => {
                   void deleteSet(setId);
                 }}
+                onSaveExerciseNote={saveExerciseNote}
                 logPrimary={shownLogPrimary(
                   exercisePrimaries[index] ?? "none",
                   isEditingSessionDetails,

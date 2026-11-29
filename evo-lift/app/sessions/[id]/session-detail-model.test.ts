@@ -4,7 +4,9 @@ import {
   applyAddExerciseSelection,
   CREATED_FROM_BADGE_CLASS,
   emptyAddExerciseDraft,
+  EXERCISE_NOTE_TOO_LONG,
   exerciseLabelForSessionExercise,
+  exerciseNoteForSave,
   isSessionDetailsDirty,
   isTargetSetsGoalMet,
   lastLoggedSet,
@@ -12,6 +14,7 @@ import {
   resolveTargetsExercise,
   sessionLifecycleBadgeClass,
   setsForSessionExercise,
+  showSessionNotesPanel,
   stickyNextLabel,
   visibleExerciseEntries,
 } from "./session-detail-model";
@@ -217,6 +220,36 @@ describe("resolveTargetsExercise", () => {
         targetsSessionExerciseId: "se-1",
       }).label,
       "squat",
+    );
+  });
+});
+
+describe("exercise notes", () => {
+  it("trims a note and clears a blank one", () => {
+    assert.deepEqual(exerciseNoteForSave("  Seat 4  "), { ok: true, notes: "Seat 4" });
+    assert.deepEqual(exerciseNoteForSave("   "), { ok: true, notes: null });
+  });
+
+  it("rejects a note longer than 500 characters", () => {
+    const result = exerciseNoteForSave("a".repeat(501));
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.equal(result.message, EXERCISE_NOTE_TOO_LONG);
+    }
+  });
+
+  it("hides session notes during compact logging until they are opened", () => {
+    assert.equal(
+      showSessionNotesPanel({ singleExerciseLogging: true, editingSessionDetails: false }),
+      false,
+    );
+    assert.equal(
+      showSessionNotesPanel({ singleExerciseLogging: true, editingSessionDetails: true }),
+      true,
+    );
+    assert.equal(
+      showSessionNotesPanel({ singleExerciseLogging: false, editingSessionDetails: false }),
+      true,
     );
   });
 });

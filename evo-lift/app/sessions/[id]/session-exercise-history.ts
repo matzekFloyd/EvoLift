@@ -14,6 +14,8 @@ export type ShortExerciseHistoryInputSet = {
   reps: number;
   loadedKg: number | null;
   isWarmup: boolean;
+  /** Note saved on that session's exercise. Repeated on each set of the session. */
+  exerciseNote?: string | null;
 };
 
 export type ShortExerciseHistorySession = {
@@ -21,7 +23,18 @@ export type ShortExerciseHistorySession = {
   performedOn: string;
   workingSets: Array<{ setNumber: number; line: string }>;
   warmupCount: number;
+  exerciseNote: string | null;
 };
+
+function exerciseNoteFromSets(sets: readonly ShortExerciseHistoryInputSet[]): string | null {
+  for (const set of sets) {
+    const note = set.exerciseNote?.trim();
+    if (note) {
+      return note;
+    }
+  }
+  return null;
+}
 
 export function shortExerciseHistorySetLine(loadedKg: number | null, reps: number): string {
   const loaded = loadedKg == null || !Number.isFinite(loadedKg) ? "-" : String(loadedKg);
@@ -101,6 +114,7 @@ export function buildShortExerciseHistory(
         performedOn: session.performedOn,
         workingSets,
         warmupCount,
+        exerciseNote: exerciseNoteFromSets(session.sets),
       };
     }),
   };

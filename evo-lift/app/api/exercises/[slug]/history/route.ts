@@ -56,6 +56,7 @@ export async function GET(
         total_kg: row.totalKg,
         is_warmup: row.isWarmup,
         goal_label: row.goalLabel,
+        exercise_note: row.exerciseNote,
       })),
     });
   });

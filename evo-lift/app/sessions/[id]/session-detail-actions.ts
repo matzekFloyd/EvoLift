@@ -30,6 +30,7 @@ import {
   emptyAddExerciseDraft,
   emptySetDraft,
   exerciseLabelForSessionExercise,
+  exerciseNoteForSave,
   maxSessionNotesLength,
   resolvedAddDraft,
   setsForSessionExercise,
@@ -94,6 +95,7 @@ export type SessionDetailActionDeps = {
   setTargetsWeightKg: Dispatch<SetStateAction<string>>;
   setIsTargetsSheetOpen: Dispatch<SetStateAction<boolean>>;
   setIsSavingTargets: Dispatch<SetStateAction<boolean>>;
+  setIsSavingExerciseNote: Dispatch<SetStateAction<boolean>>;
   setPerformedOnDraft: Dispatch<SetStateAction<string>>;
   setNotesDraft: Dispatch<SetStateAction<string>>;
   setSessionDetailsDateError: Dispatch<SetStateAction<string | null>>;
@@ -152,6 +154,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     setTargetsWeightKg,
     setIsTargetsSheetOpen,
     setIsSavingTargets,
+    setIsSavingExerciseNote,
     setPerformedOnDraft,
     setNotesDraft,
     setSessionDetailsDateError,
@@ -713,6 +716,37 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     clearMessage();
   }
 
+  async function saveExerciseNote(sessionExerciseId: string, notes: string | null) {
+    if (!sessionId) {
+      return;
+    }
+    const parsed = exerciseNoteForSave(notes ?? "");
+    if (!parsed.ok) {
+      showError(parsed.message);
+      throw new Error(parsed.message);
+    }
+
+    setIsSavingExerciseNote(true);
+    const { data, error } = await supabaseBrowserClient
+      .from("workout_session_exercises")
+      .update({ notes: parsed.notes })
+      .eq("id", sessionExerciseId)
+      .eq("session_id", sessionId)
+      .select("*")
+      .single();
+
+    if (error || !data) {
+      showError(`Could not update the exercise note: ${error?.message ?? "Unknown error"}`);
+      setIsSavingExerciseNote(false);
+      throw new Error(error?.message ?? "Could not update the exercise note.");
+    }
+
+    invalidateLoggedHistoryCaches();
+    setSessionExercises((prev) => prev.map((item) => (item.id === sessionExerciseId ? data : item)));
+    setIsSavingExerciseNote(false);
+    clearMessage();
+  }
+
   function beginEditingSessionDetails() {
     if (!session) {
       return;
@@ -1000,6 +1034,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     startTargetsEdit,
     cancelTargetsEdit,
     saveTargetsForExercise,
+    saveExerciseNote,
     beginEditingSessionDetails,
     cancelEditingSessionDetails,
     saveSessionDetails,

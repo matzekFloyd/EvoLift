@@ -30,6 +30,9 @@ type SessionHeaderProps = {
   onUndoCompleted: () => void | Promise<void>;
   onMarkCompleted: () => void | Promise<void>;
   onAddExercise: () => void;
+  /** Compact logging keeps session notes off the exercise until this opens them. */
+  showSessionNotes?: boolean;
+  onEditSessionNotes?: () => void;
 };
 
 /** Session title, lifecycle badges, and the delete / finish / reopen / add-exercise actions. */
@@ -54,6 +57,8 @@ export function SessionHeader({
   onUndoCompleted,
   onMarkCompleted,
   onAddExercise,
+  showSessionNotes = false,
+  onEditSessionNotes,
 }: SessionHeaderProps) {
   const lifecycleBadge = sessionLifecycleBadgeLabel(lifecycleStatus);
   const lifecycleBadgeClass = sessionLifecycleBadgeClass(lifecycleStatus);
@@ -67,7 +72,7 @@ export function SessionHeader({
           <h1 className="truncate text-lg font-semibold tracking-tight">
             Workout session #{sessionNumber ?? "-"}
           </h1>
-          <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
             <span>{formattedPerformedOn}</span>
             {lifecycleBadge ? (
               <span className={lifecycleBadgeClass}>{lifecycleBadge}</span>
@@ -75,7 +80,18 @@ export function SessionHeader({
             {createdFromLabel ? (
               <span className={createdFromBadgeClass}>Created from: {createdFromLabel}</span>
             ) : null}
-          </p>
+          </div>
+          {showSessionNotes && onEditSessionNotes ? (
+            <ActionButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="mt-1"
+              onClick={onEditSessionNotes}
+            >
+              Session notes
+            </ActionButton>
+          ) : null}
         </div>
       ) : (
         <div>

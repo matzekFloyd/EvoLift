@@ -9,6 +9,7 @@ import { StatusNotice } from "@/app/components/status-notice";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import { appPath } from "@/lib/app-paths";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
+import { loadExerciseNoteHistory } from "@/lib/exercise-note-history";
 import { loadTargetWeightHistory } from "@/lib/target-weight-history";
 import {
   SHORT_EXERCISE_HISTORY_EMPTY,
@@ -43,12 +44,22 @@ export function SessionExerciseHistoryDialog({
   useEffect(() => {
     let cancelled = false;
     setStatus("loading");
-    loadTargetWeightHistory(supabaseBrowserClient, exerciseId)
-      .then((sets) => {
+    Promise.all([
+      loadTargetWeightHistory(supabaseBrowserClient, exerciseId),
+      loadExerciseNoteHistory(supabaseBrowserClient, exerciseId).catch(() => []),
+    ])
+      .then(([sets, notes]) => {
         if (cancelled) {
           return;
         }
-        const history = buildShortExerciseHistory(sets, { excludeSessionId: currentSessionId });
+        const noteBySessionId = new Map(notes.map((row) => [row.sessionId, row.notes]));
+        const history = buildShortExerciseHistory(
+          sets.map((set) => ({
+            ...set,
+            exerciseNote: noteBySessionId.get(set.sessionId) ?? null,
+          })),
+          { excludeSessionId: currentSessionId },
+        );
         setSessions(history.sessions);
         setHasMore(history.hasMore);
         setStatus("ready");
@@ -112,6 +123,11 @@ export function SessionExerciseHistoryDialog({
                     </p>
                   ) : null}
                 </div>
+                {session.exerciseNote ? (
+                  <p className="mt-1 line-clamp-3 text-xs leading-snug text-zinc-600">
+                    {session.exerciseNote}
+                  </p>
+                ) : null}
                 {session.workingSets.length > 0 ? (
                   <>
                     <p className="mt-0.5 text-xs leading-snug text-zinc-700 sm:hidden">

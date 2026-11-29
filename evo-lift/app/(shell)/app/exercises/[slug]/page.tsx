@@ -92,6 +92,7 @@ type SessionExerciseRow = {
   id: string;
   session_id: string;
   base_weight_kg: number | null;
+  notes: string | null;
 };
 
 type WorkoutSetRow = {
@@ -283,7 +284,7 @@ function ExerciseDetailPageContent() {
           fetchAllPages((from, to) =>
             supabaseBrowserClient
               .from("workout_session_exercises")
-              .select("id, session_id, base_weight_kg")
+              .select("id, session_id, base_weight_kg, notes")
               .eq("exercise_id", exercise.id)
               .order("id", { ascending: true })
               .range(from, to),
@@ -303,9 +304,11 @@ function ExerciseDetailPageContent() {
       const sessionExerciseIds = typedSessionExercises.map((row) => row.id);
       const sessionIdBySessionExerciseId = new Map<string, string>();
       const baseWeightBySessionExerciseId = new Map<string, number>();
+      const notesBySessionExerciseId = new Map<string, string | null>();
       for (const row of typedSessionExercises) {
         sessionIdBySessionExerciseId.set(row.id, row.session_id);
         baseWeightBySessionExerciseId.set(row.id, row.base_weight_kg ?? 0);
+        notesBySessionExerciseId.set(row.id, row.notes);
       }
 
       const sessionsPromise =
@@ -389,6 +392,7 @@ function ExerciseDetailPageContent() {
           baseWeightBySessionExerciseId,
           sessionMetaBySessionId,
           goalLabelsByAchievedAt,
+          notesBySessionExerciseId,
           assistance: isAssistanceExercise(slug),
         });
       }
