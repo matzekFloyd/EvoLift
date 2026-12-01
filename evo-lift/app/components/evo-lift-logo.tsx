@@ -1,3 +1,5 @@
+import { STEEL_BLUE } from "@/lib/steel-blue";
+
 type EvoLiftMarkProps = {
   className?: string;
 };
@@ -11,8 +13,8 @@ export function EvoLiftMark({ className }: EvoLiftMarkProps) {
       className={className}
       aria-hidden
     >
-      <rect width="64" height="64" rx="18" fill="#38bdf8" />
-      <g fill="#0c4a6e">
+      <rect width="64" height="64" rx="18" fill={STEEL_BLUE[400]} />
+      <g fill={STEEL_BLUE[950]}>
         <rect x="11.5" y="25.5" width="5" height="13" rx="2" />
         <rect x="18" y="20.5" width="6" height="23" rx="2.4" />
         <rect x="22.5" y="29.5" width="19" height="5" rx="1.5" />

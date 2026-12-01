@@ -209,7 +209,7 @@ export function HeaderActions() {
   }
 
   return (
-    <header className="bg-gradient-to-l from-sky-200 via-sky-100 to-sky-50 pt-[env(safe-area-inset-top,0px)]">
+    <header className="border-b border-zinc-200 bg-white pt-[env(safe-area-inset-top,0px)]">
       <nav
         aria-label="Main"
         className={`mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 ${
@@ -221,10 +221,10 @@ export function HeaderActions() {
           href={APP_HOME_PATH}
           aria-current={isHomePage ? "page" : undefined}
           className={[
-            "inline-flex items-center gap-2 rounded-md px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 focus-visible:ring-offset-sky-100",
+            "inline-flex items-center gap-2 rounded-md px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
             isHomePage
               ? "text-sky-950 underline decoration-2 underline-offset-4 decoration-sky-700"
-              : "text-sky-900",
+              : "text-zinc-900",
           ].join(" ")}
         >
           <EvoLiftMark className="h-8 w-8 shrink-0" />
@@ -281,7 +281,7 @@ export function HeaderActions() {
           role="dialog"
           aria-modal="true"
           aria-label="Navigation menu"
-          className="fixed inset-0 z-[80] flex flex-col bg-gradient-to-b from-sky-100 via-sky-50 to-zinc-100 lg:hidden"
+          className="fixed inset-0 z-[80] flex flex-col bg-white lg:hidden"
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-[calc(4.5rem+env(safe-area-inset-top,0px))] pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
             <div className="grid grid-cols-2 gap-3">

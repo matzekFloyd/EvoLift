@@ -30,7 +30,7 @@ describe("compact menu names and focus", () => {
     assert.match(compactMenuButtonClassName, /focus-visible:ring-sky-700/);
     assert.match(headerNavItemClassName(false), /focus-visible:ring-sky-700/);
     assert.match(headerNavItemClassName(true), /focus-visible:ring-sky-700/);
-    assert.match(headerNavItemClassName(true), /focus-visible:ring-offset-sky-100/);
+    assert.match(headerNavItemClassName(true), /focus-visible:ring-offset-white/);
   });
 
   it("marks the current page with a dark label and an underline on the header", () => {
@@ -41,30 +41,31 @@ describe("compact menu names and focus", () => {
     assert.match(current, /underline/);
     assert.match(current, /decoration-sky-700/);
     assert.match(current, /hover:!text-sky-950/);
-    assert.match(current, /hover:bg-white\/60/);
+    assert.match(current, /hover:bg-zinc-100/);
     assert.doesNotMatch(current, /bg-sky-700/);
     assert.match(other, /text-zinc-900/);
     assert.match(other, /px-1\.5/);
     assert.match(other, /hover:!text-zinc-900/);
-    assert.match(other, /hover:bg-white\/60/);
+    assert.match(other, /hover:bg-zinc-100/);
     assert.doesNotMatch(other, /underline/);
     assert.match(headerLogOutGroupClassName(), /border-s/);
     assert.match(headerLogOutGroupClassName(), /border-zinc-400/);
   });
 
-  it("marks the current page as a filled tile in the compact menu", () => {
+  it("marks the current page with a dark blue outline in the compact menu", () => {
     const current = headerNavTileClassName(true);
     const other = headerNavTileClassName(false);
 
-    assert.match(current, /bg-sky-700/);
-    assert.match(current, /text-white/);
-    assert.match(current, /hover:bg-sky-600/);
-    assert.match(current, /focus-visible:ring-white/);
+    assert.match(current, /border-sky-800/);
+    assert.match(current, /text-sky-800/);
+    assert.match(current, /bg-white/);
+    assert.doesNotMatch(current, /bg-sky-700/);
+    assert.doesNotMatch(current, /text-white/);
     assert.match(other, /bg-white/);
     assert.match(other, /px-3/);
     assert.match(other, /text-zinc-800/);
-    assert.match(other, /hover:bg-sky-50/);
-    assert.match(other, /focus-visible:ring-sky-700/);
+    assert.match(other, /hover:bg-zinc-50/);
+    assert.match(other, /focus-visible:ring-sky-800/);
     assert.doesNotMatch(other, /bg-sky-700/);
     assert.equal(DESKTOP_NAV_MEDIA_QUERY, "(min-width: 64rem)");
     assert.equal(compactMenuShouldClose(true), true);

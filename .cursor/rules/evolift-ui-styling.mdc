@@ -22,7 +22,7 @@ alwaysApply: false
 | Warning    | `amber-*` | Caution                                    |
 | Neutral    | `zinc-*`  | Secondary actions, muted text            |
 
-- **Header branding**: light sky gradient `bg-gradient-to-l from-sky-200 via-sky-100 to-sky-50` (darker on the right), no bottom border (per brand doc).
+- **Header branding**: flat white bar with `border-b border-zinc-200`. No sky gradient. Current page is dark blue text and a dark blue underline. On a narrow screen the current item is a dark blue outline, not a filled tile.
 
 ## Dialogs
 

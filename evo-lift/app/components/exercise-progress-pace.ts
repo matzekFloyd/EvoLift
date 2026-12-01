@@ -5,6 +5,7 @@ import {
 } from "@/lib/exercise-progress-insights";
 import { progressReadBadgeTone } from "@/app/components/insight-rows";
 import type { StatusBadgeTone } from "@/app/components/status-badge";
+import { CHART_PRIMARY } from "@/lib/steel-blue";
 
 /** Same urgency order as the Exercise progress list. */
 const READ_ORDER: readonly ProgressRead[] = ["room", "down", "on-track", "ahead", "early"];
@@ -77,7 +78,7 @@ export function exerciseProgressPaceFill(read: ProgressRead): string {
     case "ahead":
       return "#059669";
     case "on-track":
-      return "#0284c7";
+      return CHART_PRIMARY;
     case "room":
       return "#d97706";
     case "down":

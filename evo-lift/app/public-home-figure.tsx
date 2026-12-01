@@ -7,6 +7,7 @@ import { StatusBadge } from "@/app/components/status-badge";
 import { progressReadLabel } from "@/lib/exercise-progress-insights";
 import { muscleAreaCoverage } from "@/lib/muscle-area-coverage";
 import { STARTER_PLANS } from "@/lib/starter-plans";
+import { STEEL_BLUE } from "@/lib/steel-blue";
 import {
   PUBLIC_HOME_EXAMPLE,
   PUBLIC_HOME_INSIGHTS_LIFTS,
@@ -57,12 +58,12 @@ export function PublicHomeFigure() {
           {PUBLIC_HOME_EXAMPLE.load}
         </text>
         <g className="public-home-plates">
-          <rect x="28" y="104" width="16" height="36" rx="3" fill="#7dd3fc" />
-          <rect x="48" y="94" width="22" height="56" rx="4" fill="#38bdf8" />
-          <rect x="330" y="94" width="22" height="56" rx="4" fill="#38bdf8" />
-          <rect x="356" y="104" width="16" height="36" rx="3" fill="#7dd3fc" />
+          <rect x="28" y="104" width="16" height="36" rx="3" fill={STEEL_BLUE[300]} />
+          <rect x="48" y="94" width="22" height="56" rx="4" fill={STEEL_BLUE[400]} />
+          <rect x="330" y="94" width="22" height="56" rx="4" fill={STEEL_BLUE[400]} />
+          <rect x="356" y="104" width="16" height="36" rx="3" fill={STEEL_BLUE[300]} />
         </g>
-        <rect className="public-home-shaft" x="58" y="116" width="284" height="12" rx="3" fill="#0c4a6e" />
+        <rect className="public-home-shaft" x="58" y="116" width="284" height="12" rx="3" fill={STEEL_BLUE[900]} />
         <text x="20" y="176" fill="#52525b" fontSize="12">
           {PUBLIC_HOME_EXAMPLE.loadLabel}
         </text>
@@ -70,13 +71,13 @@ export function PublicHomeFigure() {
           className="public-home-trace"
           d={tracePath}
           fill="none"
-          stroke="#0369a1"
+          stroke={STEEL_BLUE[700]}
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         {tracePoints.map((point) => (
-          <circle key={`${point.x}-${point.y}`} className="public-home-dot" cx={point.x} cy={point.y} r="5" fill="#0369a1" />
+          <circle key={`${point.x}-${point.y}`} className="public-home-dot" cx={point.x} cy={point.y} r="5" fill={STEEL_BLUE[700]} />
         ))}
         {PUBLIC_HOME_EXAMPLE.earlier.map((point, index) => (
           <g key={point.date}>

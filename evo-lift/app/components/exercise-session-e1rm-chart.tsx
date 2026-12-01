@@ -20,6 +20,7 @@ import {
 import { ChartSeriesLegend, ChartTextAlternative } from "@/app/components/chart-text-alternative";
 import { exerciseE1rmChartText, withChartEventColumn } from "@/app/components/chart-text-data";
 import { formatKgTick } from "@/app/components/exercise-weight-progress-format";
+import { CHART_PRIMARY } from "@/lib/steel-blue";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import {
   buildE1rmChangeSentence,
@@ -165,7 +166,7 @@ export function ExerciseSessionE1rmChart({
               type="monotone"
               dataKey="e1rmValue"
               name="Estimated 1RM"
-              stroke="#0284c7"
+              stroke={CHART_PRIMARY}
               strokeWidth={2}
               dot={{ r: points.length <= 8 ? 3 : 2 }}
               activeDot={{ r: 4 }}

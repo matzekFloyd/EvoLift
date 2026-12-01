@@ -3,6 +3,7 @@
 import { CartesianGrid, Line, LineChart, Tooltip, useXAxisScale, useYAxisScale, XAxis, YAxis, type TooltipContentProps } from "recharts";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { ChartResponsiveContainer } from "@/app/components/chart-responsive-container";
+import { CHART_PRIMARY } from "@/lib/steel-blue";
 import { ChartTextAlternative } from "@/app/components/chart-text-alternative";
 import { LEVEL_FIGURE_VIEW_BOX, levelFigure, markedOverallLevel } from "@/app/components/overall-level-figure";
 import {
@@ -101,7 +102,7 @@ function LevelDot({
   if (payload?.hold || cx == null || cy == null) {
     return <g />;
   }
-  return <circle cx={cx} cy={cy} r={r} fill="#0284c7" stroke="#ffffff" strokeWidth={2} />;
+  return <circle cx={cx} cy={cy} r={r} fill={CHART_PRIMARY} stroke="#ffffff" strokeWidth={2} />;
 }
 
 export function OverallLevelHistoryChart({ model }: OverallLevelHistoryChartProps) {
@@ -160,7 +161,7 @@ export function OverallLevelHistoryChart({ model }: OverallLevelHistoryChartProp
               type="stepAfter"
               dataKey="score"
               name="Evolution"
-              stroke="#0284c7"
+              stroke={CHART_PRIMARY}
               strokeWidth={2}
               dot={<LevelDot />}
               activeDot={<LevelDot r={5} />}

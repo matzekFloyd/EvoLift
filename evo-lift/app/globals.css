@@ -3,10 +3,11 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --accent: #0284c7;
-  --accent-strong: #0369a1;
+  /* Steel blue, hue about 255. Darker than the previous sky. See lib/steel-blue.ts. */
+  --accent: #2e64a6;
+  --accent-strong: #1d4d87;
   --accent-soft: #f4f4f5;
-  /* Form text/number/date controls — hover stays neutral; focus uses sky (BRAND_GUIDELINES) */
+  /* Form text/number/date controls — hover stays neutral; focus uses the dark blue */
   --control-surface: #ffffff;
   --control-hover-bg: #fafafa;
   --control-hover-border: #d4d4d8;
@@ -19,6 +20,37 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-ibm-plex-sans);
   --font-mono: var(--font-ibm-plex-mono);
+  --color-sky-50: #f0f6fd;
+  --color-sky-100: #e6effc;
+  --color-sky-200: #d1dff2;
+  --color-sky-300: #a0badb;
+  --color-sky-400: #6795cf;
+  --color-sky-500: #487cbd;
+  --color-sky-600: #2e64a6;
+  --color-sky-700: #1d4d87;
+  --color-sky-800: #183d6b;
+  --color-sky-900: #153358;
+  --color-sky-950: #0e2440;
+}
+
+/* Same hue on a dark surface. Nothing sets this attribute; the light page stays the product. */
+[data-theme="dark"] {
+  --background: #10171f;
+  --foreground: #e1e9f2;
+  --accent: #95baea;
+  --accent-strong: #b1cdf2;
+  --control-surface: #10171f;
+  --color-sky-50: #10171f;
+  --color-sky-100: #17202b;
+  --color-sky-200: #242f3d;
+  --color-sky-300: #32445a;
+  --color-sky-400: #465f7f;
+  --color-sky-500: #5a7ca9;
+  --color-sky-600: #749bcc;
+  --color-sky-700: #95baea;
+  --color-sky-800: #b1cdf2;
+  --color-sky-900: #d1dff2;
+  --color-sky-950: #e5ecf5;
 }
 
 /*
@@ -44,9 +76,9 @@ input[type="number"] {
 }
 
 ::selection {
-  /* Light sky tint — primary intent, not zinc soft fill */
-  background: #e0f2fe;
-  color: #0c4a6e;
+  /* Light steel tint — primary intent, not zinc soft fill */
+  background: #e6effc;
+  color: #153358;
 }
 
 :focus-visible {

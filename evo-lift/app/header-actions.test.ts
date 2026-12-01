@@ -176,7 +176,10 @@ describe("header and navigation baseline", () => {
     });
     await renderHeader();
 
-    assert.equal(container?.querySelector("header")?.className.includes("from-sky-200"), true);
+    const headerClass = container?.querySelector("header")?.className ?? "";
+    assert.equal(headerClass.includes("bg-white"), true);
+    assert.equal(headerClass.includes("border-b"), true);
+    assert.equal(headerClass.includes("from-sky-200"), false);
     assert.equal(labelsIn(row()).join("|"), DESKTOP_DESTINATIONS.join("|"));
     assert.equal(labelsIn(row()).includes("Home"), false);
     assert.equal(container?.querySelector("[role='dialog']"), null);
@@ -197,7 +200,7 @@ describe("header and navigation baseline", () => {
     assert.equal(mark.textContent?.includes("EvoLift"), true);
     assert.equal(mark.getAttribute("aria-current"), null);
     assert.doesNotMatch(mark.className, /underline/);
-    assert.match(mark.className, /text-sky-900/);
+    assert.match(mark.className, /text-zinc-900/);
 
     const logOut = row().querySelector("button");
     assert.equal(logOut?.textContent?.trim(), "Log out");
@@ -253,14 +256,16 @@ describe("header and navigation baseline", () => {
     assert.ok(current instanceof HTMLElement);
     assert.ok(home instanceof HTMLElement);
     assert.ok(logOut instanceof HTMLButtonElement);
-    assert.match(current.className, /bg-sky-700/);
-    assert.match(current.className, /text-white/);
+    assert.match(current.className, /border-sky-800/);
+    assert.match(current.className, /text-sky-800/);
+    assert.doesNotMatch(current.className, /bg-sky-700/);
+    assert.doesNotMatch(current.className, /text-white/);
     assert.doesNotMatch(current.className, /underline/);
     assert.match(current.querySelector("svg")?.getAttribute("class") ?? "", /h-6/);
-    assert.match(current.querySelector("svg")?.getAttribute("class") ?? "", /text-white/);
+    assert.doesNotMatch(current.querySelector("svg")?.getAttribute("class") ?? "", /text-white/);
     assert.match(home.className, /bg-white/);
     assert.match(home.className, /text-zinc-800/);
-    assert.match(home.querySelector("svg")?.getAttribute("class") ?? "", /text-sky-700/);
+    assert.doesNotMatch(home.querySelector("svg")?.getAttribute("class") ?? "", /text-sky-700/);
     assert.match(logOut.className, /bg-white/);
     assert.equal(logOut.parentElement, grid);
 
