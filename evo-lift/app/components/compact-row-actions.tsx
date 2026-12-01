@@ -47,7 +47,7 @@ export function CompactRowActions({
             variant="danger"
             disabled={disabled}
             onClick={onSecondary}
-            className="!h-8 !w-auto px-2"
+            className="!w-auto px-2"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden />
             {secondaryLabel}
@@ -59,7 +59,7 @@ export function CompactRowActions({
           variant="secondary"
           disabled={disabled}
           onClick={onEdit}
-          className="!h-8 !w-auto px-2"
+          className="!w-auto px-2"
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden />
           {editLabel}

@@ -63,4 +63,18 @@ describe("session logging keyboard and screen-reader graph", () => {
     assert.match(rowActions, /<Check className="h-3\.5 w-3\.5" aria-hidden \/>/);
     assert.match(rowActions, /<Trash2 className="h-3\.5 w-3\.5" aria-hidden \/>/);
   });
+
+  it("keeps logging info and beside-set actions at a thumb-sized target", () => {
+    const infoPopover = readFileSync(join(componentsDir, "info-popover.tsx"), "utf8");
+    const rowActions = readFileSync(join(componentsDir, "compact-row-actions.tsx"), "utf8");
+
+    const draftList = readFileSync(join(componentsDir, "workout-exercise-draft-list.tsx"), "utf8");
+
+    assert.match(infoPopover, /h-10 w-10/);
+    assert.match(infoPopover, /<Info className="h-4 w-4 shrink-0"/);
+    assert.doesNotMatch(infoPopover, /h-8 w-8/);
+    assert.doesNotMatch(draftList, /\[&>button\]:h-5/);
+    assert.doesNotMatch(rowActions, /!h-8/);
+    assert.match(rowActions, /size="sm"/);
+  });
 });
