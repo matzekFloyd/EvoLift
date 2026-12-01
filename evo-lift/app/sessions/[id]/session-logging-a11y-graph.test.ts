@@ -51,6 +51,10 @@ describe("session logging keyboard and screen-reader graph", () => {
     assert.match(setForm, /label=\{`Increase \$\{loadFieldLabel\} by 2\.5`\}/);
     assert.match(setForm, /label="Decrease reps by 1"/);
     assert.match(setForm, /label="Increase reps by 1"/);
+    assert.match(setForm, /<span>\{reps\} reps<\/span>/);
+    assert.doesNotMatch(setForm, /, \{reps\} reps/);
+    assert.match(setForm, /flex items-center justify-between gap-2/);
+    assert.doesNotMatch(setForm, /mt-2 flex justify-end/);
     assert.match(setForm, /<Plus className="h-4 w-4 shrink-0" aria-hidden \/>/);
     assert.doesNotMatch(setForm, /text-emerald-600/);
 
@@ -78,16 +82,29 @@ describe("session logging keyboard and screen-reader graph", () => {
     assert.match(rowActions, /size="sm"/);
   });
 
-  it("opens compact session notes above delete and add exercise", () => {
+  it("opens compact session notes in a dialog and keeps delete in the header", () => {
     const header = readFileSync(join(sessionDir, "session-header.tsx"), "utf8");
     const page = readFileSync(join(sessionDir, "..", "..", "(shell)", "app", "sessions", "[id]", "page.tsx"), "utf8");
-    const notesEditorAt = header.indexOf("{notesEditor}");
-    const deleteAt = header.indexOf("Delete session");
 
-    assert.match(header, /Session notes/);
-    assert.match(header, /ChevronRight/);
-    assert.ok(notesEditorAt > 0 && deleteAt > notesEditorAt);
-    assert.match(page, /notesEditor=\{isCompactView \? sessionDetailsPanel : null\}/);
-    assert.match(page, /\{isCompactView \? null : sessionDetailsPanel\}/);
+    assert.match(header, /Add session notes/);
+    assert.match(header, /Edit session notes/);
+    assert.match(header, /Change performed on/);
+    assert.match(header, /aria-haspopup="dialog"/);
+    assert.doesNotMatch(header, /ChevronRight/);
+    assert.match(header, /Delete session/);
+    assert.match(page, /fields=\{sessionDetailsDialog\}/);
+    assert.match(page, /"Performed on"/);
+    assert.doesNotMatch(page, /notesEditor=/);
+    const exerciseBlock = readFileSync(join(sessionDir, "session-exercise-block.tsx"), "utf8");
+    const noteField = readFileSync(join(sessionDir, "session-exercise-note-field.tsx"), "utf8");
+    const setsAt = exerciseBlock.indexOf("<SessionExerciseSets");
+    const quietAt = exerciseBlock.indexOf("Add notes");
+    const readoutAt = exerciseBlock.indexOf("<SessionExerciseNoteReadout");
+    assert.ok(setsAt > 0 && readoutAt > setsAt && quietAt > readoutAt);
+    assert.match(noteField, /!hideEditor && \(readOnly/);
+    assert.match(exerciseBlock, /quietLogActionClassName/);
+    assert.match(header, /quietLogActionClassName/);
+    const model = readFileSync(join(sessionDir, "session-detail-model.ts"), "utf8");
+    assert.match(model, /hover:text-sky-800 hover:underline/);
   });
 });

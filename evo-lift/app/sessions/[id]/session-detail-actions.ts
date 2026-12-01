@@ -736,9 +736,9 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
       .single();
 
     if (error || !data) {
-      showError(`Could not update the exercise note: ${error?.message ?? "Unknown error"}`);
+      showError(`Could not update the exercise notes: ${error?.message ?? "Unknown error"}`);
       setIsSavingExerciseNote(false);
-      throw new Error(error?.message ?? "Could not update the exercise note.");
+      throw new Error(error?.message ?? "Could not update the exercise notes.");
     }
 
     invalidateLoggedHistoryCaches();
@@ -770,9 +770,9 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     setIsEditingSessionDetails(false);
   }
 
-  async function saveSessionDetails() {
+  async function saveSessionDetails(): Promise<boolean> {
     if (!sessionId || !session) {
-      return;
+      return false;
     }
 
     setSessionDetailsDateError(null);
@@ -781,19 +781,19 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     const parsedDate = parseYyyyMmDdDateOnly(performedOnDraft);
     if (!parsedDate) {
       setSessionDetailsDateError(sessionPerformedOnError(performedOnDraft));
-      return;
+      return false;
     }
 
     if (workoutSets.length > 0 && isFutureSessionDate(parsedDate)) {
       setSessionDetailsDateError(SESSION_DATE_HAS_SETS);
-      return;
+      return false;
     }
 
     if (notesDraft.length > maxSessionNotesLength) {
       setSessionDetailsNotesError(
         `Session notes cannot be longer than ${maxSessionNotesLength} characters.`,
       );
-      return;
+      return false;
     }
 
     const notesTrimmed = notesDraft.trim();
@@ -824,7 +824,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
         showError(`Could not update session: ${msg}`);
       }
       setIsSavingSessionDetails(false);
-      return;
+      return false;
     }
 
     invalidateLoggedHistoryCaches();
@@ -837,6 +837,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     setIsEditingSessionDetails(false);
     clearMessage();
     setIsSavingSessionDetails(false);
+    return true;
   }
 
   async function moveSessionToToday() {

@@ -8,6 +8,8 @@ import {
 } from "@/lib/opened-session-cache";
 import { rememberedUserId } from "@/lib/signed-in-memory";
 import { ActionButton } from "@/app/components/action-button";
+import { AppDialog } from "@/app/components/app-dialog";
+import { SectionHeading } from "@/app/components/section-heading";
 import { DocumentTitle } from "@/app/components/document-title";
 import { ContentPlaceholder } from "@/app/components/content-placeholder";
 import {
@@ -118,6 +120,7 @@ function SessionDetailPageContent() {
   const [isSavingSet, setIsSavingSet] = useState(false);
   const [isDeletingSession, setIsDeletingSession] = useState(false);
   const [isDeleteSessionConfirmOpen, setIsDeleteSessionConfirmOpen] = useState(false);
+  const [sessionDetailsDialog, setSessionDetailsDialog] = useState<"notes" | "date" | null>(null);
   const [exerciseOptions, setExerciseOptions] = useState<Array<{ id: string; label: string; slug: string }>>(
     openedSession?.exerciseOptions ?? [],
   );
@@ -606,11 +609,75 @@ function SessionDetailPageContent() {
         onUndoCompleted={undoSessionCompleted}
         onMarkCompleted={markSessionCompleted}
         onAddExercise={() => setIsAddExerciseSheetOpen(true)}
-        showSessionNotes={shouldUseSingleExerciseFlow && !isEditingSessionDetails}
+        showSessionNotes={shouldUseSingleExerciseFlow}
         sessionNotes={session.notes}
-        onEditSessionNotes={beginEditingSessionDetails}
-        notesEditor={isCompactView ? sessionDetailsPanel : null}
+        onEditSessionNotes={() => {
+          beginEditingSessionDetails();
+          setSessionDetailsDialog("notes");
+        }}
+        onChangePerformedOn={
+          shouldUseSingleExerciseFlow
+            ? () => {
+                beginEditingSessionDetails();
+                setSessionDetailsDialog("date");
+              }
+            : undefined
+        }
       />
+      {sessionDetailsDialog ? (
+        <AppDialog
+          titleId="session-details-title"
+          panelClassName="max-w-md"
+          onClose={() => {
+            cancelEditingSessionDetails();
+            setSessionDetailsDialog(null);
+          }}
+        >
+          <SectionHeading id="session-details-title">
+            {sessionDetailsDialog === "date"
+              ? "Performed on"
+              : session.notes?.trim()
+                ? "Edit session notes"
+                : "Add session notes"}
+          </SectionHeading>
+          <SessionDetailsPanel
+            isReadOnly={false}
+            isCompactView
+            isEditing
+            plain
+            fields={sessionDetailsDialog}
+            notes={session.notes}
+            formattedPerformedOn={formattedPerformedOn}
+            performedOnDraft={performedOnDraft}
+            notesDraft={notesDraft}
+            dateError={sessionDetailsDateError}
+            notesError={sessionDetailsNotesError}
+            isDirty={isSessionDetailsDirty(session, performedOnDraft, notesDraft)}
+            isSaving={isSavingSessionDetails}
+            isDeletingSession={isDeletingSession}
+            onBeginEdit={beginEditingSessionDetails}
+            onPerformedOnChange={(value) => {
+              setPerformedOnDraft(value);
+              setSessionDetailsDateError(null);
+            }}
+            onNotesChange={(next) => {
+              setNotesDraft(next);
+              setSessionDetailsNotesError(null);
+            }}
+            onSave={async () => {
+              const saved = await saveSessionDetails();
+              if (saved) {
+                setSessionDetailsDialog(null);
+              }
+            }}
+            onCancel={() => {
+              cancelEditingSessionDetails();
+              setSessionDetailsDialog(null);
+            }}
+            focusNotes={sessionDetailsDialog === "notes"}
+          />
+        </AppDialog>
+      ) : null}
       <section className="text-sm">
         {isCompactView ? null : sessionDetailsPanel}
         {isPlannedSession ? (

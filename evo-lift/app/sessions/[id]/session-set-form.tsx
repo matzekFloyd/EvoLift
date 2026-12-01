@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
+import { type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { ActionButton } from "@/app/components/action-button";
 import { ChangeMark } from "@/app/components/change-mark";
 import { EnterNextForm, enterNextHandlers } from "@/app/components/enter-next-form";
@@ -19,7 +19,6 @@ import {
 import { setsToShowForSkippedExercise } from "./session-exercise-status";
 import { SetKindIndicator } from "@/app/components/set-kind-indicator";
 import { baseWeightChangesLoad } from "@/app/exercises/[slug]/exercise-history-display";
-import { shouldShowSetSummarySeparator } from "./compact-set-summary";
 import {
   lastSessionComparisonLine,
   loggedSetChangeFromPrevious,
@@ -98,6 +97,7 @@ function CompactLoggedSetSummary({
   reps,
   loadMark = null,
   repsMark = null,
+  actions = null,
 }: {
   isWarmup: boolean;
   setNumber: number;
@@ -105,79 +105,26 @@ function CompactLoggedSetSummary({
   reps: number;
   loadMark?: SetChangeMark | null;
   repsMark?: SetChangeMark | null;
+  actions?: ReactNode;
 }) {
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const lineRef = useRef<HTMLSpanElement>(null);
-  const setRef = useRef<HTMLSpanElement>(null);
-  const loadRef = useRef<HTMLSpanElement>(null);
-  const separatorRef = useRef<HTMLSpanElement>(null);
-  const [showSeparator, setShowSeparator] = useState(true);
-
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    const line = lineRef.current;
-    const setEl = setRef.current;
-    const loadEl = loadRef.current;
-    const separatorEl = separatorRef.current;
-    if (!container || !line || !setEl || !loadEl || !separatorEl) {
-      return;
-    }
-
-    const measure = () => {
-      const gap = Number.parseFloat(getComputedStyle(line).columnGap) || 0;
-      setShowSeparator(
-        shouldShowSetSummarySeparator({
-          containerWidth: container.clientWidth,
-          setWidth: setEl.getBoundingClientRect().width,
-          loadWidth: loadEl.getBoundingClientRect().width,
-          separatorWidth: separatorEl.getBoundingClientRect().width,
-          gap,
-        }),
-      );
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [
-    isWarmup,
-    loadMark?.amount,
-    loadMark?.direction,
-    reps,
-    repsMark?.amount,
-    repsMark?.direction,
-    setNumber,
-    weightKg,
-  ]);
-
   return (
-    <span ref={containerRef} className="relative block min-w-0">
-      <span ref={separatorRef} aria-hidden className="pointer-events-none absolute w-max opacity-0">
-        ·
-      </span>
-      <span ref={lineRef} className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1">
-        <span ref={setRef} className="inline-flex items-center gap-1.5">
+    <div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="inline-flex min-w-0 items-center gap-1.5">
           <SetKindIndicator isWarmup={isWarmup} density="compact" />
           <span className="font-medium text-zinc-900">Set {setNumber}</span>
-        </span>
-        {showSeparator ? <span className="text-zinc-500">·</span> : null}
-        <span ref={loadRef} className="inline-flex flex-wrap items-center tabular-nums">
-          <span>{weightKg ?? "-"} kg</span>
-          {loadMark ? (
-            <span className="ml-1">
-              <SetChangeMarkView mark={loadMark} />
-            </span>
-          ) : null}
-          <span>, {reps} reps</span>
-          {repsMark ? (
-            <span className="ml-1">
-              <SetChangeMarkView mark={repsMark} />
-            </span>
-          ) : null}
-        </span>
-      </span>
-    </span>
+        </p>
+        {actions}
+      </div>
+      <p className="mt-0.5 flex flex-wrap items-center gap-1 tabular-nums">
+        <span>{weightKg ?? "-"} kg</span>
+        {loadMark ? <SetChangeMarkView mark={loadMark} /> : null}
+      </p>
+      <p className="flex flex-wrap items-center gap-1 tabular-nums">
+        <span>{reps} reps</span>
+        {repsMark ? <SetChangeMarkView mark={repsMark} /> : null}
+      </p>
+    </div>
   );
 }
 
@@ -381,32 +328,30 @@ export function SessionExerciseSets({
               className="p-3"
             >
               {isCompactView ? (
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1 text-sm text-zinc-700">
-                    <CompactLoggedSetSummary
-                      isWarmup={set.is_warmup}
-                      setNumber={set.set_number}
-                      weightKg={set.weight_kg}
-                      reps={set.reps}
-                      loadMark={changeFor(set).load}
-                      repsMark={changeFor(set).reps}
-                    />
-                    <LastSessionSetNote line={comparisonFor(set, set.is_warmup, true)} />
-                  </div>
-                  {canManageSets ? (
-                    <div className="flex shrink-0 items-center">
-                      <CompactRowActions
-                        beside
-                        isEditing={false}
-                        disabled={isSavingSet}
-                        onEdit={() => onStartEdit(set)}
-                        onSave={() => {}}
-                        onCancel={() => {}}
-                        onSecondary={() => onDeleteSet(set.id)}
-                        secondaryLabel="Delete"
-                      />
-                    </div>
-                  ) : null}
+                <div className="text-sm text-zinc-700">
+                  <CompactLoggedSetSummary
+                    isWarmup={set.is_warmup}
+                    setNumber={set.set_number}
+                    weightKg={set.weight_kg}
+                    reps={set.reps}
+                    loadMark={changeFor(set).load}
+                    repsMark={changeFor(set).reps}
+                    actions={
+                      canManageSets ? (
+                        <CompactRowActions
+                          beside
+                          isEditing={false}
+                          disabled={isSavingSet}
+                          onEdit={() => onStartEdit(set)}
+                          onSave={() => {}}
+                          onCancel={() => {}}
+                          onSecondary={() => onDeleteSet(set.id)}
+                          secondaryLabel="Delete"
+                        />
+                      ) : null
+                    }
+                  />
+                  <LastSessionSetNote line={comparisonFor(set, set.is_warmup, true)} />
                 </div>
               ) : (
                 <>

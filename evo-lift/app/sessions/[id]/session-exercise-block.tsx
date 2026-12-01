@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, ChevronUp, History } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, History, Pencil } from "lucide-react";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import Link from "next/link";
 import { ActionButton } from "@/app/components/action-button";
@@ -14,7 +14,7 @@ import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import { warmupSuggestionsEnabled } from "@/lib/warmup-suggestion";
 import { appPath } from "@/lib/app-paths";
 import { PLANNED_SESSION_SETS_MESSAGE } from "./session-input";
-import { lastLoggedSet, resolvedAddDraft, setsForSessionExercise } from "./session-detail-model";
+import { lastLoggedSet, quietLogActionClassName, resolvedAddDraft, setsForSessionExercise } from "./session-detail-model";
 import {
   showSessionExerciseTargetsMet,
   skippedExerciseChipClass,
@@ -25,7 +25,9 @@ import type { SessionLogPrimary } from "./session-log-primary";
 import { SessionExerciseHistoryDialog } from "./session-exercise-history-dialog";
 import {
   SessionExerciseNoteActions,
+  SessionExerciseNoteDialog,
   SessionExerciseNoteField,
+  SessionExerciseNoteReadout,
   useSessionExerciseNote,
 } from "./session-exercise-note-field";
 import { usePreviousExerciseNote } from "./use-previous-exercise-note";
@@ -153,6 +155,7 @@ export function SessionExerciseBlock({
   onExpandFullAddSetRow,
 }: SessionExerciseBlockProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [noteDialogOpen, setNoteDialogOpen] = useState(false);
   const exerciseNote = useSessionExerciseNote(sessionExercise.notes, (notes) =>
     onSaveExerciseNote(sessionExercise.id, notes),
   );
@@ -245,6 +248,7 @@ export function SessionExerciseBlock({
         note={exerciseNote}
         lastNote={lastExerciseNote}
         readOnly={isReadOnly}
+        hideEditor={shouldUseSingleExerciseFlow}
       />
       {sessionExercise.not_done && !isReadOnly && !shouldUseSingleExerciseFlow ? (
         <div className="mt-1 flex justify-end">
@@ -273,18 +277,12 @@ export function SessionExerciseBlock({
             <span className="inline-flex h-9 items-center text-xs text-zinc-500">none set</span>
           )}
         </div>
-        <div
-          className={
-            isCompactView
-              ? "flex w-full gap-2"
-              : "flex flex-wrap items-center justify-end gap-2 self-start"
-          }
-        >
+        {shouldUseSingleExerciseFlow ? null : (
+        <div className="flex flex-wrap items-center justify-end gap-2 self-start">
           {!isReadOnly ? (
             <SessionExerciseNoteActions
               note={exerciseNote}
               raised={buttonsRaised}
-              stretch={isCompactView}
             />
           ) : null}
           {exerciseSlug && !isReadOnly ? (
@@ -293,8 +291,6 @@ export function SessionExerciseBlock({
               variant="secondary"
               size="sm"
               raised={buttonsRaised}
-              fullWidth={isCompactView}
-              className={isCompactView ? "min-w-0 flex-1" : ""}
               onClick={() => setHistoryOpen(true)}
               aria-haspopup="dialog"
             >
@@ -329,6 +325,7 @@ export function SessionExerciseBlock({
             </ActionButton>
           ) : null}
         </div>
+        )}
       </div>
       {!shouldUseSingleExerciseFlow && targetsOpenInline ? (
         <div className="mt-3 rounded-md border border-zinc-200 bg-white p-3">
@@ -410,6 +407,16 @@ export function SessionExerciseBlock({
           onClose={() => setHistoryOpen(false)}
         />
       ) : null}
+      {noteDialogOpen ? (
+        <SessionExerciseNoteDialog
+          note={exerciseNote}
+          exerciseLabel={exerciseLabel}
+          onClose={() => {
+            exerciseNote.cancelEdit();
+            setNoteDialogOpen(false);
+          }}
+        />
+      ) : null}
 
       <SessionExerciseSets
         sessionExerciseId={sessionExercise.id}
@@ -443,6 +450,37 @@ export function SessionExerciseBlock({
         onExpandFullAddSetRow={onExpandFullAddSetRow}
         previousWorkingSets={previousWorkingSets}
       />
+      {shouldUseSingleExerciseFlow ? (
+        <div className="mt-3 space-y-1">
+          <SessionExerciseNoteReadout text={exerciseNote.saved} />
+          <div className="flex flex-wrap items-center gap-x-4">
+          <button
+            type="button"
+            className={quietLogActionClassName}
+            onClick={() => {
+              exerciseNote.startEdit();
+              setNoteDialogOpen(true);
+            }}
+            disabled={exerciseNote.saving}
+            aria-haspopup="dialog"
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden />
+            {exerciseNote.saved ? "Edit notes" : "Add notes"}
+          </button>
+          {exerciseSlug ? (
+            <button
+              type="button"
+              className={quietLogActionClassName}
+              onClick={() => setHistoryOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <History className="h-3.5 w-3.5" aria-hidden />
+              Open history
+            </button>
+          ) : null}
+          </div>
+        </div>
+      ) : null}
         </div>
         {sessionExercise.not_done ? (
           <div className="absolute inset-0 z-10 rounded-md bg-white/25 backdrop-blur-[2px]" aria-hidden />

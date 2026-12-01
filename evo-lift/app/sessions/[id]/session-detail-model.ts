@@ -210,6 +210,10 @@ export function resolveTargetsExercise(input: {
 export const CREATED_FROM_BADGE_CLASS =
   "rounded-full border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600";
 
+/** Text actions on the logging screen. Sky and an underline mark them as clickable. */
+export const quietLogActionClassName =
+  "inline-flex h-10 max-w-full items-center gap-1.5 rounded-md text-left text-sm font-medium text-zinc-700 underline-offset-2 outline-none transition-colors hover:text-sky-800 hover:underline focus-visible:ring-2 focus-visible:ring-sky-500/45 disabled:hover:text-zinc-700 disabled:hover:no-underline";
+
 export function sessionLifecycleBadgeClass(status: string): string {
   return status === "completed"
     ? "rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-800"

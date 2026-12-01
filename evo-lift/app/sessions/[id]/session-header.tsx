@@ -1,12 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Check, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ActionButton } from "@/app/components/action-button";
 import { AppDialog } from "@/app/components/app-dialog";
 import { SectionHeading } from "@/app/components/section-heading";
 import { sessionLifecycleBadgeLabel, type SessionLifecycleStatus } from "@/lib/session-lifecycle";
-import { CREATED_FROM_BADGE_CLASS, sessionLifecycleBadgeClass } from "./session-detail-model";
+import { CREATED_FROM_BADGE_CLASS, quietLogActionClassName, sessionLifecycleBadgeClass } from "./session-detail-model";
 
 type SessionHeaderProps = {
   isCompactView: boolean;
@@ -31,13 +30,12 @@ type SessionHeaderProps = {
   onUndoCompleted: () => void | Promise<void>;
   onMarkCompleted: () => void | Promise<void>;
   onAddExercise: () => void;
-  /** Compact logging keeps session notes off the exercise until this opens them. */
+  /** Compact logging opens session notes and the date in their own dialogs. */
   showSessionNotes?: boolean;
-  /** Saved note shown on the compact row. Empty reads as None. */
+  /** Saved note. Empty shows Add session notes. */
   sessionNotes?: string | null;
   onEditSessionNotes?: () => void;
-  /** Compact editor, placed under the notes row and above the session actions. */
-  notesEditor?: ReactNode;
+  onChangePerformedOn?: () => void;
 };
 
 /** Session title, lifecycle badges, and the delete / finish / reopen / add-exercise actions. */
@@ -65,7 +63,7 @@ export function SessionHeader({
   showSessionNotes = false,
   sessionNotes = null,
   onEditSessionNotes,
-  notesEditor = null,
+  onChangePerformedOn,
 }: SessionHeaderProps) {
   const lifecycleBadge = sessionLifecycleBadgeLabel(lifecycleStatus);
   const lifecycleBadgeClass = sessionLifecycleBadgeClass(lifecycleStatus);
@@ -80,7 +78,20 @@ export function SessionHeader({
             Workout session #{sessionNumber ?? "-"}
           </h1>
           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-            <span>{formattedPerformedOn}</span>
+            {onChangePerformedOn ? (
+              <button
+                type="button"
+                className={quietLogActionClassName}
+                onClick={onChangePerformedOn}
+                aria-haspopup="dialog"
+              >
+                <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span className="sr-only">Change performed on</span>
+                <span>{formattedPerformedOn}</span>
+              </button>
+            ) : (
+              <span>{formattedPerformedOn}</span>
+            )}
             {lifecycleBadge ? (
               <span className={lifecycleBadgeClass}>{lifecycleBadge}</span>
             ) : null}
@@ -89,19 +100,21 @@ export function SessionHeader({
             ) : null}
           </div>
           {showSessionNotes && onEditSessionNotes ? (
-            <button
-              type="button"
-              className="mt-2 flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-zinc-200 px-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-500/45"
-              onClick={onEditSessionNotes}
-            >
-              <span className="shrink-0 font-medium text-zinc-800">Session notes</span>
-              <span className="min-w-0 flex-1 truncate text-zinc-500">
-                {sessionNotes?.trim() ? sessionNotes.trim() : "None"}
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden />
-            </button>
+            <div className="mt-1 space-y-0.5">
+              {sessionNotes?.trim() ? (
+                <p className="truncate text-sm text-zinc-900">{sessionNotes.trim()}</p>
+              ) : null}
+              <button
+                type="button"
+                className={quietLogActionClassName}
+                onClick={onEditSessionNotes}
+                aria-haspopup="dialog"
+              >
+                <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {sessionNotes?.trim() ? "Edit session notes" : "Add session notes"}
+              </button>
+            </div>
           ) : null}
-          {notesEditor}
         </div>
       ) : (
         <div>

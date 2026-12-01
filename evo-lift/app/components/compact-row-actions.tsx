@@ -18,7 +18,7 @@ type CompactRowActionsProps = {
   disabled?: boolean;
   /** Save is the filled action of this row. Otherwise it stays zinc. */
   savePrimary?: boolean;
-  /** One short row beside the set. The default stacks Delete over Edit on a phone. */
+  /** One short row on the set title. The default stacks Delete over Edit on a phone. */
   beside?: boolean;
 };
 
