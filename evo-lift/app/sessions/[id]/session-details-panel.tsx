@@ -25,8 +25,14 @@ type SessionDetailsPanelProps = {
   onBeginEdit: () => void;
   onPerformedOnChange: (value: string) => void;
   onNotesChange: (value: string) => void;
-  onSave: () => void | Promise<void>;
+  onSave: () => void | Promise<void> | Promise<boolean>;
   onCancel: () => void;
+  /** Compact logging opens this from Session notes, so the note field takes focus. */
+  focusNotes?: boolean;
+  /** Dialog body. No inset card, and Save sits under the fields. */
+  plain?: boolean;
+  /** Compact dialogs edit one fact. Desktop keeps both. */
+  fields?: "both" | "notes" | "date";
 };
 
 /** Session notes and performed-on date: read-only summary, compact row, or the edit form. */
@@ -48,7 +54,73 @@ export function SessionDetailsPanel({
   onNotesChange,
   onSave,
   onCancel,
+  focusNotes = false,
+  plain = false,
+  fields = "both",
 }: SessionDetailsPanelProps) {
+  const showNotes = fields !== "date";
+  const showDate = fields !== "notes";
+  if (plain && isEditing) {
+    return (
+      <div className="mt-3 space-y-3">
+        {showNotes ? (
+        <div>
+          <NotesTextareaField
+            label="Session notes (optional)"
+            value={notesDraft}
+            onChange={onNotesChange}
+            placeholder="Optional notes for this workout"
+            maxLength={maxSessionNotesLength}
+            heightClassName="h-28"
+            autoFocus={focusNotes}
+          />
+          {notesError ? <StatusNotice message={notesError} tone="error" className="mt-1" /> : null}
+        </div>
+        ) : null}
+        {showDate ? (
+        <div>
+          <label
+            htmlFor="session-performed-on-edit"
+            className={
+              fields === "date"
+                ? "sr-only"
+                : "mb-1 inline-flex items-center gap-1 text-sm font-medium text-zinc-800"
+            }
+          >
+            {fields === "date" ? null : (
+              <CalendarDays className="h-3.5 w-3.5 text-zinc-500" aria-hidden />
+            )}
+            Performed on
+          </label>
+          <DateInput
+            id="session-performed-on-edit"
+            value={performedOnDraft}
+            onChange={(event) => onPerformedOnChange(event.target.value)}
+            className="block w-full max-w-[11rem]"
+            autoFocus={fields === "date"}
+          />
+          {dateError ? <StatusNotice message={dateError} tone="error" className="mt-1" /> : null}
+        </div>
+        ) : null}
+        <div className="flex justify-end gap-2">
+          <ActionButton type="button" variant="secondary" size="sm" onClick={onCancel} disabled={isSaving}>
+            Cancel
+          </ActionButton>
+          <ActionButton
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => void onSave()}
+            disabled={!isDirty || isSaving || isDeletingSession}
+          >
+            <Check className="h-3.5 w-3.5" aria-hidden />
+            {isSaving ? "Saving..." : "Save"}
+          </ActionButton>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       {isReadOnly && notes?.trim() ? (
@@ -161,6 +233,7 @@ export function SessionDetailsPanel({
                   placeholder="Optional notes for this workout"
                   maxLength={maxSessionNotesLength}
                   heightClassName={isCompactView ? "h-16" : "h-28"}
+                  autoFocus={focusNotes}
                 />
                 {notesError ? (
                   <StatusNotice message={notesError} tone="error" className="mt-1" />

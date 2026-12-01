@@ -18,7 +18,7 @@ type CompactRowActionsProps = {
   disabled?: boolean;
   /** Save is the filled action of this row. Otherwise it stays zinc. */
   savePrimary?: boolean;
-  /** One short row beside the set. The default stacks Delete over Edit on a phone. */
+  /** One short row on the set title. The default stacks Delete over Edit on a phone. */
   beside?: boolean;
 };
 
@@ -47,7 +47,7 @@ export function CompactRowActions({
             variant="danger"
             disabled={disabled}
             onClick={onSecondary}
-            className="!h-8 !w-auto px-2"
+            className="!w-auto px-2"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden />
             {secondaryLabel}
@@ -59,7 +59,7 @@ export function CompactRowActions({
           variant="secondary"
           disabled={disabled}
           onClick={onEdit}
-          className="!h-8 !w-auto px-2"
+          className="!w-auto px-2"
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden />
           {editLabel}

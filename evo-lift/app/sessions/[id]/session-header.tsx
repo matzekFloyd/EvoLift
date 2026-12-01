@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ActionButton } from "@/app/components/action-button";
 import { AppDialog } from "@/app/components/app-dialog";
 import { SectionHeading } from "@/app/components/section-heading";
 import { sessionLifecycleBadgeLabel, type SessionLifecycleStatus } from "@/lib/session-lifecycle";
-import { CREATED_FROM_BADGE_CLASS, sessionLifecycleBadgeClass } from "./session-detail-model";
+import { CREATED_FROM_BADGE_CLASS, quietLogActionClassName, sessionLifecycleBadgeClass } from "./session-detail-model";
 
 type SessionHeaderProps = {
   isCompactView: boolean;
@@ -30,9 +30,12 @@ type SessionHeaderProps = {
   onUndoCompleted: () => void | Promise<void>;
   onMarkCompleted: () => void | Promise<void>;
   onAddExercise: () => void;
-  /** Compact logging keeps session notes off the exercise until this opens them. */
+  /** Compact logging opens session notes and the date in their own dialogs. */
   showSessionNotes?: boolean;
+  /** Saved note. Empty shows Add session notes. */
+  sessionNotes?: string | null;
   onEditSessionNotes?: () => void;
+  onChangePerformedOn?: () => void;
 };
 
 /** Session title, lifecycle badges, and the delete / finish / reopen / add-exercise actions. */
@@ -58,7 +61,9 @@ export function SessionHeader({
   onMarkCompleted,
   onAddExercise,
   showSessionNotes = false,
+  sessionNotes = null,
   onEditSessionNotes,
+  onChangePerformedOn,
 }: SessionHeaderProps) {
   const lifecycleBadge = sessionLifecycleBadgeLabel(lifecycleStatus);
   const lifecycleBadgeClass = sessionLifecycleBadgeClass(lifecycleStatus);
@@ -73,7 +78,20 @@ export function SessionHeader({
             Workout session #{sessionNumber ?? "-"}
           </h1>
           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-            <span>{formattedPerformedOn}</span>
+            {onChangePerformedOn ? (
+              <button
+                type="button"
+                className={quietLogActionClassName}
+                onClick={onChangePerformedOn}
+                aria-haspopup="dialog"
+              >
+                <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span className="sr-only">Change performed on</span>
+                <span>{formattedPerformedOn}</span>
+              </button>
+            ) : (
+              <span>{formattedPerformedOn}</span>
+            )}
             {lifecycleBadge ? (
               <span className={lifecycleBadgeClass}>{lifecycleBadge}</span>
             ) : null}
@@ -82,15 +100,20 @@ export function SessionHeader({
             ) : null}
           </div>
           {showSessionNotes && onEditSessionNotes ? (
-            <ActionButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="mt-1"
-              onClick={onEditSessionNotes}
-            >
-              Session notes
-            </ActionButton>
+            <div className="mt-1 space-y-0.5">
+              {sessionNotes?.trim() ? (
+                <p className="truncate text-sm text-zinc-900">{sessionNotes.trim()}</p>
+              ) : null}
+              <button
+                type="button"
+                className={quietLogActionClassName}
+                onClick={onEditSessionNotes}
+                aria-haspopup="dialog"
+              >
+                <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {sessionNotes?.trim() ? "Edit session notes" : "Add session notes"}
+              </button>
+            </div>
           ) : null}
         </div>
       ) : (

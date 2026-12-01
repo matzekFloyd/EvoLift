@@ -46,7 +46,7 @@ export function InfoPopover({ label, children, className, panelAlign = "right" }
       <button
         type="button"
         className={[
-          "inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 outline-none transition-colors",
+          "inline-flex h-10 w-10 items-center justify-center rounded-md text-zinc-500 outline-none transition-colors",
           "hover:bg-zinc-300/35 hover:text-zinc-900",
           "focus-visible:ring-2 focus-visible:ring-sky-500/45 focus-visible:ring-offset-0",
           open ? "bg-zinc-300/30 text-sky-800" : "bg-transparent",

@@ -118,9 +118,9 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
       "The part of the body an exercise trains. Each exercise has a primary muscle area and sometimes a secondary one.",
   },
   {
-    term: "Note",
+    term: "Notes",
     definition:
-      "Text saved on one exercise in a workout session, such as a machine setting or a form cue. A session note stays on the whole session. While you log an exercise, Last note shows the newest note from an earlier session of that exercise.",
+      "Text saved on one exercise in a workout session, such as a machine setting or a form cue. Session notes stay on the whole session. While you log an exercise, Last note shows the newest notes from an earlier session of that exercise.",
   },
   {
     term: "Overall level",

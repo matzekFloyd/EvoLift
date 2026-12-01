@@ -499,7 +499,7 @@ export function WorkoutExerciseDraftList({
                   <InfoPopover
                     label="How targets work"
                     panelAlign="left"
-                    className="[&>button]:h-5 [&>button]:w-5 [&>button]:text-zinc-500"
+                    className="[&>button]:text-zinc-500"
                   >
                     <p>
                       {showRepRange
