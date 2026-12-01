@@ -6,6 +6,7 @@ export const ACCOUNT_SECTIONS = [
   { id: "profile", label: "Body metrics" },
   { id: "exercises", label: "Exercises" },
   { id: "data", label: "Data" },
+  { id: "appearance", label: "Appearance" },
 ] as const;
 
 export type AccountSectionId = (typeof ACCOUNT_SECTIONS)[number]["id"];

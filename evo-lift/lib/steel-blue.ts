@@ -28,7 +28,17 @@ export const STEEL_BLUE_DARK = {
   accentFg: "#0d1b2d",
 } as const;
 
-export const CHART_PRIMARY = STEEL_BLUE[600];
-export const CHART_PRIMARY_EMPHASIS = STEEL_BLUE[700];
-export const CHART_PRIMARY_MUTED = STEEL_BLUE[300];
-export const CHART_PRIMARY_STROKE = STEEL_BLUE[800];
+/** Follow the sky scale, so a dark surface uses the lighter steel. */
+export const CHART_PRIMARY = "var(--color-sky-600)";
+export const CHART_PRIMARY_EMPHASIS = "var(--color-sky-700)";
+/** Mid steel, so a muted series stays visible when sky-300 is a quiet border. */
+export const CHART_PRIMARY_MUTED = "var(--color-sky-400)";
+export const CHART_PRIMARY_STROKE = "var(--color-sky-800)";
+export const CHART_GRID = "var(--color-zinc-200)";
+export const CHART_TICK = "var(--color-zinc-600)";
+export const CHART_HALO = "var(--color-white)";
+export const CHART_VOLUME = "var(--color-emerald-600)";
+export const CHART_VOLUME_EMPHASIS = "var(--color-emerald-700)";
+export const CHART_VOLUME_MUTED = "var(--color-emerald-300)";
+export const CHART_VOLUME_STROKE = "var(--color-emerald-800)";
+export const CHART_ASSIST = "var(--color-teal-700)";

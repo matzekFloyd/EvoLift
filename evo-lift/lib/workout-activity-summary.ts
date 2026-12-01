@@ -69,11 +69,11 @@ export function activityIntensity(sets: number, workouts: number): ActivityInten
 export function activityIntensityClass(intensity: ActivityIntensity): string {
   switch (intensity) {
     case "rest":
-      return "bg-zinc-100";
+      return "activity-rest bg-zinc-100";
     case "no-sets":
-      return "bg-zinc-400";
+      return "activity-no-sets bg-zinc-400";
     case "workout":
-      return "bg-sky-600";
+      return "activity-workout bg-sky-600";
   }
 }
 

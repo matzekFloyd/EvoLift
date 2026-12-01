@@ -22,7 +22,7 @@ alwaysApply: false
 | Warning    | `amber-*` | Caution                                    |
 | Neutral    | `zinc-*`  | Secondary actions, muted text            |
 
-- **Header branding**: flat white bar with `border-b border-zinc-200`. No sky gradient. Current page is dark blue text and a dark blue underline. On a narrow screen the current item is a dark blue outline, not a filled tile.
+- **Header branding**: flat bar with `border-b border-zinc-200`. No sky gradient. In the light scheme the bar is white. In the dark scheme it uses the dark surface. Current page is steel text and a steel underline. On a narrow screen the current item is a steel outline, not a filled tile.
 
 ## Dialogs
 

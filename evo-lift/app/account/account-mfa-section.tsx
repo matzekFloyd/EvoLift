@@ -74,7 +74,7 @@ export function AccountMfaSection({ mfa }: { mfa: AccountMfaState }) {
               <img
                 src={qrSrc}
                 alt="QR code for the authenticator app"
-                className="h-36 w-36 bg-white p-2"
+                className="h-36 w-36 bg-[#ffffff] p-2"
               />
             ) : null}
             {secret ? (

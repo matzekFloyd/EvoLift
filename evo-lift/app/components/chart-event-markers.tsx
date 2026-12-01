@@ -1,5 +1,6 @@
 import { ReferenceLine } from "recharts";
 import type { ChartEventMarker } from "@/lib/chart-event-markers";
+import { CHART_TICK } from "@/lib/steel-blue";
 
 const MARKER_SWATCH = "h-px w-4 border-t-2 border-dashed border-zinc-500";
 
@@ -47,7 +48,7 @@ function markerLabel(chartLabel: string) {
         x={placeLeft ? x - 6 : x + 6}
         y={Math.max(y - 6, 11)}
         textAnchor={placeLeft ? "end" : "start"}
-        fill="#52525b"
+        fill={CHART_TICK}
         fontSize={11}
       >
         {label}
@@ -62,7 +63,7 @@ export function chartEventReferenceLines(markers: readonly ChartEventMarker[]) {
     <ReferenceLine
       key={marker.x}
       x={marker.x}
-      stroke="#71717a"
+      stroke="var(--color-zinc-500)"
       strokeDasharray="4 3"
       label={markerLabel(marker.chartLabel)}
     />

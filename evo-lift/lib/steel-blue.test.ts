@@ -64,7 +64,8 @@ describe("steel blue highlights", () => {
     for (const hex of Object.values(STEEL_BLUE)) {
       assert.match(css, new RegExp(hex, "i"));
     }
-    assert.match(css, new RegExp(`--color-sky-700:\\s*${STEEL_BLUE[700]}`));
+    assert.match(css, new RegExp(`--sky-700:\\s*${STEEL_BLUE[700]}`));
+    assert.match(css, /--color-sky-700:\s*var\(--sky-700\)/);
     assert.match(css, new RegExp(`--accent:\\s*${STEEL_BLUE[600]}`));
     const dark = css.match(/\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/);
     assert.ok(dark);

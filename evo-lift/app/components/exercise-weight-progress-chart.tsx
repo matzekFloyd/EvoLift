@@ -22,7 +22,7 @@ import { exerciseWeightChartText, withChartEventColumn } from "@/app/components/
 import { SegmentedTabs } from "@/app/components/segmented-tabs";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import { formatKgTick } from "@/app/components/exercise-weight-progress-format";
-import { CHART_PRIMARY } from "@/lib/steel-blue";
+import { CHART_ASSIST, CHART_GRID, CHART_PRIMARY, CHART_TICK } from "@/lib/steel-blue";
 import {
   chartEventLabelsAt,
   sessionChartMarkers,
@@ -232,17 +232,17 @@ export function ExerciseWeightProgressChart({
             data={chartData}
             margin={{ top: markers.length > 0 ? 22 : 8, right: 8, left: 0, bottom: 4 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+            <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
             <XAxis
               dataKey="xTickLabel"
-              tick={{ fill: "#52525b", fontSize: 11 }}
+              tick={{ fill: CHART_TICK, fontSize: 11 }}
               interval="preserveStartEnd"
               minTickGap={isCompactView ? 36 : 48}
             />
             <YAxis
               domain={yDomain}
               allowDataOverflow
-              tick={{ fill: "#52525b", fontSize: 11 }}
+              tick={{ fill: CHART_TICK, fontSize: 11 }}
               tickFormatter={(v: number) => `${formatKgTick(v)} kg`}
               width={isCompactView ? 56 : 64}
             />
@@ -266,7 +266,7 @@ export function ExerciseWeightProgressChart({
                 dataKey="loadedValue"
                 name={loadLineName}
                 stroke={
-                  assistance || (bodyweightPlusLoad && showMovedLoad) ? "#0f766e" : CHART_PRIMARY
+                  assistance || (bodyweightPlusLoad && showMovedLoad) ? CHART_ASSIST : CHART_PRIMARY
                 }
                 strokeWidth={2}
                 dot={{ r: points.length <= 8 ? 3 : 2 }}

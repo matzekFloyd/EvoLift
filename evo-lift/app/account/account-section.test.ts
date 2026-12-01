@@ -16,6 +16,7 @@ describe("account section search param", () => {
     assert.equal(accountSectionFromSearchParam("security"), "security");
     assert.equal(accountSectionFromSearchParam("exercises"), "exercises");
     assert.equal(accountSectionFromSearchParam("data"), "data");
+    assert.equal(accountSectionFromSearchParam("appearance"), "appearance");
   });
 
   it("ignores a missing or unknown section", () => {
