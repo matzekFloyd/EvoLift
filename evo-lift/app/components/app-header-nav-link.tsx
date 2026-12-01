@@ -23,10 +23,7 @@ function headerNavControlClassName(isActive: boolean, className?: string): strin
 
 /** Icon and visible name. The name is the accessible name — it is not clipped. */
 function AppHeaderNavVisual({ label, icon: Icon, layout, isActive }: AppHeaderNavVisualProps) {
-  const glyphClassName =
-    layout === "tile"
-      ? `${headerNavTileGlyphClassName} ${isActive ? "text-white" : "text-sky-700"}`
-      : headerNavGlyphClassName;
+  const glyphClassName = layout === "tile" ? headerNavTileGlyphClassName : headerNavGlyphClassName;
   return (
     <>
       <Icon className={glyphClassName} aria-hidden />
@@ -50,7 +47,7 @@ type AppHeaderNavLinkProps = {
 };
 
 /**
- * Nav destination. The row sits on the sky header. The tile is the compact-menu cell.
+ * Nav destination. The row sits on the flat light bar. The tile is the compact-menu cell.
  */
 export function AppHeaderNavLink({
   href,

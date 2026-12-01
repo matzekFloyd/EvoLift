@@ -35,6 +35,7 @@ import {
   type ChartEvent,
 } from "@/lib/chart-event-markers";
 import type { InsightsTrendMetric } from "@/app/insights/insights-weekly-chart-data";
+import { CHART_PRIMARY, CHART_PRIMARY_EMPHASIS, CHART_PRIMARY_MUTED, CHART_PRIMARY_STROKE } from "@/lib/steel-blue";
 
 type WeeklyVolumeChartPoint = {
   weekStart: string;
@@ -64,10 +65,10 @@ function toDate(value: string): Date {
 }
 
 const SERIES_PRIMARY = {
-  fill: "#0284c7",
-  emphasis: "#0369a1",
-  muted: "#7dd3fc",
-  stroke: "#075985",
+  fill: CHART_PRIMARY,
+  emphasis: CHART_PRIMARY_EMPHASIS,
+  muted: CHART_PRIMARY_MUTED,
+  stroke: CHART_PRIMARY_STROKE,
 } as const;
 
 const SERIES_VOLUME = {

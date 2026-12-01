@@ -22,6 +22,7 @@ import { exerciseWeightChartText, withChartEventColumn } from "@/app/components/
 import { SegmentedTabs } from "@/app/components/segmented-tabs";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import { formatKgTick } from "@/app/components/exercise-weight-progress-format";
+import { CHART_PRIMARY } from "@/lib/steel-blue";
 import {
   chartEventLabelsAt,
   sessionChartMarkers,
@@ -252,7 +253,7 @@ export function ExerciseWeightProgressChart({
                 type="monotone"
                 dataKey="totalValue"
                 name={LINE_TOTAL}
-                stroke="#0284c7"
+                stroke={CHART_PRIMARY}
                 strokeWidth={2}
                 dot={{ r: points.length <= 8 ? 3 : 2 }}
                 activeDot={{ r: 4 }}
@@ -265,7 +266,7 @@ export function ExerciseWeightProgressChart({
                 dataKey="loadedValue"
                 name={loadLineName}
                 stroke={
-                  assistance || (bodyweightPlusLoad && showMovedLoad) ? "#0f766e" : "#0284c7"
+                  assistance || (bodyweightPlusLoad && showMovedLoad) ? "#0f766e" : CHART_PRIMARY
                 }
                 strokeWidth={2}
                 dot={{ r: points.length <= 8 ? 3 : 2 }}
@@ -278,7 +279,7 @@ export function ExerciseWeightProgressChart({
                 type="monotone"
                 dataKey="movedLoadValue"
                 name={movedLoadName}
-                stroke="#0284c7"
+                stroke={CHART_PRIMARY}
                 strokeWidth={2}
                 connectNulls={false}
                 dot={{ r: points.length <= 8 ? 3 : 2 }}

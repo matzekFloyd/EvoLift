@@ -12,9 +12,9 @@ export function compactMenuButtonLabel(isOpen: boolean): string {
   return isOpen ? "Close navigation menu" : "Open navigation menu";
 }
 
-/** Menu button on the sky header. Zinc-900 so the icon reads on the wash. */
+/** Menu button on the flat light bar. Zinc-900 so the icon reads as ink. */
 export const compactMenuButtonClassName =
-  "inline-flex h-10 w-10 items-center justify-center rounded-md text-zinc-900 hover:bg-white/70 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 focus-visible:ring-offset-sky-100";
+  "inline-flex h-10 w-10 items-center justify-center rounded-md text-zinc-900 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 
 /** Lucide size for the desktop row and the menu button. */
 export const headerNavGlyphClassName = "h-4 w-4 shrink-0";
@@ -23,16 +23,16 @@ export const headerNavGlyphClassName = "h-4 w-4 shrink-0";
 export const headerNavTileGlyphClassName = "h-6 w-6 shrink-0";
 
 /**
- * Desktop nav item, drawn on the sky header.
- * Words are zinc-900 or sky-950 so they stay dark on the wash.
- * Hover is the same soft white wash on every item. The current page keeps its underline, so the wash does not replace that mark.
+ * Desktop nav item on the flat light bar.
+ * Idle labels are ink. The current page is dark blue text and a dark blue underline.
+ * Hover is the same zinc wash on every item. The underline stays, so the wash does not replace that mark.
  */
 export function headerNavItemClassName(isActive: boolean): string {
   return [
     "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md px-1.5 text-sm font-medium leading-none",
     "transition-colors duration-150 motion-reduce:transition-none",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 focus-visible:ring-offset-sky-100",
-    "hover:bg-white/60",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+    "hover:bg-zinc-100",
     isActive
       ? "text-sky-950 underline decoration-2 underline-offset-4 decoration-sky-700 hover:!text-sky-950"
       : "text-zinc-900 hover:!text-zinc-900",
@@ -40,17 +40,16 @@ export function headerNavItemClassName(isActive: boolean): string {
 }
 
 /**
- * Compact-menu tile. White ground so the label reads. The current page is a filled sky tile
- * with white text: the menu covers the page, so this is the one strong mark.
+ * Compact-menu tile on a light sheet. The current page is a dark blue outline, not a filled tile.
  */
 export function headerNavTileClassName(isActive: boolean): string {
   return [
-    "flex min-h-[5.75rem] w-full flex-col items-center justify-center gap-2 rounded-md border px-3 py-4 text-center text-sm font-medium",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+    "flex min-h-[5.75rem] w-full flex-col items-center justify-center gap-2 rounded-md border-2 px-3 py-4 text-center text-sm font-medium",
+    "bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-800 focus-visible:ring-offset-2",
     "transition-colors duration-150 motion-reduce:transition-none",
     isActive
-      ? "border-sky-700 bg-sky-700 text-white hover:border-sky-600 hover:bg-sky-600 hover:!text-white focus-visible:ring-white focus-visible:ring-offset-sky-700"
-      : "border-zinc-200 bg-white text-zinc-800 hover:border-sky-300 hover:bg-sky-50 hover:!text-zinc-800 focus-visible:ring-sky-700",
+      ? "border-sky-800 text-sky-800 hover:bg-sky-50 hover:!text-sky-800"
+      : "border-zinc-200 text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50 hover:!text-zinc-800",
   ].join(" ");
 }
 

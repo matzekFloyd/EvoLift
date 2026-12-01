@@ -40,24 +40,23 @@ Examples:
 - Border-first hierarchy: subtle borders + soft backgrounds over heavy shadows.
 - Page panels (`.panel`) are bordered surfaces, not floating cards. Soft shadow only for floating chrome that needs separation (sticky bars, dialogs).
 - Rounded controls (`rounded-md`) and small radii for consistency.
-- Global header uses a branded light-sky gradient to reinforce navigation hierarchy
-  (`bg-gradient-to-l from-sky-200 via-sky-100 to-sky-50`, darker on the right, with no bottom border).
+- The signed-in header is a flat light bar (`bg-white` with a `border-b border-zinc-200`). No sky gradient.
 - Typeface: **IBM Plex Sans** for UI text. Use tabular lining figures for Loaded (kg), Target weight (kg), and reps so logging columns stay still. **IBM Plex Mono** only for monospace needs (e.g. API tokens on Settings). Do not use Inter or Geist as the product face.
 
 ## Header and navigation
 
-The signed-in header is the plate mark and the word **EvoLift** on the left, and the destinations on the right. Keep the light-sky gradient above, with no bottom border. The inner bar stays `max-w-5xl`, the same width as the page, so the wordmark lines up with the page title and the destinations line up with the page action.
+The signed-in header is the plate mark and the word **EvoLift** on the left, and the destinations on the right. The bar is flat white, with a zinc hairline under it, and no gradient. The inner bar stays `max-w-5xl`, the same width as the page, so the wordmark lines up with the page title and the destinations line up with the page action.
 
 Destinations, in this order: Exercises, Insights, Goals, Plans, Templates, Profile, Settings. Then **Log out**. Every destination is a Lucide icon plus that visible label. Keep the icons. Do not rename these items or add a destination in the header. Profile is achievements. Settings is account, body metrics, and preferences.
 
-The wordmark is the link to Home. Its visible name stays **EvoLift**. On the home page that link carries the current-page mark: `aria-current="page"`, `text-sky-950`, and a `decoration-sky-700` underline, the same mark a current desktop destination uses. On every other page it has neither the mark nor the underline, and the word stays `text-sky-900`.
+The wordmark is the link to Home. Its visible name stays **EvoLift**. On the home page that link carries the current-page mark: `aria-current="page"`, `text-sky-950`, and a `decoration-sky-700` underline, the same mark a current desktop destination uses. On every other page it has neither the mark nor the underline, and the word stays ink (`text-zinc-900`).
 
 The desktop row does not list Home. Exercises is its first destination. The compact menu keeps Home as its first tile, because the wordmark sits above the sheet.
 
 The other destinations have two drawings. Keep both.
 
-- At `lg` (64rem) and wider, they are one row on the gradient. Idle labels are `text-zinc-900`. The current page is `text-sky-950` with a `decoration-sky-700` underline. Leave that row unfilled, so the page keeps the one filled sky action. Every item uses the same soft white hover wash. A `border-zinc-400` rule sits before Log out.
-- Below `lg`, a menu button opens a sheet over the page. Draw the items as a two-column tile grid (`grid-cols-2`). Idle tiles are white, with sky icons and `text-zinc-800` labels. The current page is one filled `bg-sky-700` tile with white text, because the sheet covers the page action. Log out is a tile in that grid. Glossary, Terms of use, and Privacy policy sit under a rule at the bottom of the sheet. This sheet is the navigation menu, not an `AppDialog`.
+- At `lg` (64rem) and wider, they are one row on the flat bar. Idle labels are ink (`text-zinc-900`). The current page is dark blue text (`text-sky-950`) with a dark blue underline (`decoration-sky-700`). Leave that row unfilled, so the page keeps the one filled button. Every item uses the same zinc hover wash. A `border-zinc-400` rule sits before Log out.
+- Below `lg`, a menu button opens a light sheet over the page. Draw the items as a two-column tile grid (`grid-cols-2`). Idle tiles are white, with ink icons and `text-zinc-800` labels. The current page is a dark blue outline (`border-sky-800` and `text-sky-800`), not a filled tile. Log out is a tile in that grid. Glossary, Terms of use, and Privacy policy sit under a rule at the bottom of the sheet. This sheet is the navigation menu, not an `AppDialog`.
 
 Do not turn the sheet into a single column, fill the current page on the desktop row, or drop the icons.
 
@@ -80,16 +79,16 @@ Example:
 
 ## Color intent
 
-Color is **role**, not decoration. EvoLift leans on sky as the brand/forward color. Non-sky hues exist for status and data — not for making quiet screens “pop.”
+Color is **role**, not decoration. The forward color is a dark steel blue (OKLCH hue about 255), darker than the previous bright sky. The utilities are still `sky-*`. That scale is defined in `app/globals.css` from `lib/steel-blue.ts`. On a dark surface the same hue is the lighter steel (`#95baea` on `#10171f`). Non-blue hues exist for status and data — not for making quiet screens “pop.”
 
-A quiet screen with **one** filled sky CTA in the focal area is correct. A screen with many sky chips, fills, and icons is not more on-brand.
+A quiet screen with **one** filled dark blue CTA in the focal area is correct. A screen with many blue chips, fills, and icons is not more on-brand.
 
 ### Brand / structure
 
 | Role | Palette | Use for |
 | --- | --- | --- |
 | Structure | `zinc-*` | Text, borders, secondary buttons, most chrome |
-| Brand / forward | `sky-*` | Primary CTA, focus rings, active nav, strength chart series, “next” / selected row (`PanelInset` `tone="accent"`, soft `sky-50`) |
+| Brand / forward | `sky-*` (dark steel blue) | Primary CTA, focus rings, active nav, strength chart series, “next” / selected row (`PanelInset` `tone="accent"`, soft `sky-50`) |
 
 ### Status (UI feedback)
 
@@ -141,9 +140,9 @@ Pick the role that matches the metric. Use these hex values in Recharts (Tailwin
 
 | Role | Use for | Hex | Token |
 | --- | --- | --- | --- |
-| Primary | Default single series; Total (kg); counts; estimated 1RM; working-set bars | `#0284c7` | sky-600 |
-| Primary emphasis | Selected / current period (primary series) | `#0369a1` | sky-700 |
-| Primary muted | Unselected bars when another period is selected (primary series) | `#7dd3fc` | sky-300 |
+| Primary | Default single series; Total (kg); counts; estimated 1RM; working-set bars | `#2e64a6` | sky-600 |
+| Primary emphasis | Selected / current period (primary series) | `#1d4d87` | sky-700 |
+| Primary muted | Unselected bars when another period is selected (primary series) | `#a0badb` | sky-300 |
 | Secondary | Companion load metric (e.g. Loaded (kg)); trend overlay on a primary or volume series | `#0f766e` | teal-700 |
 | Volume / work | Session or weekly tonnage-style volume bars | `#059669` | emerald-600 |
 | Volume emphasis | Selected volume bar | `#047857` | emerald-700 |
