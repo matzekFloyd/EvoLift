@@ -273,8 +273,8 @@ export function WorkoutActivityChart({
                     aria-label={canOpen ? tooltip : undefined}
                     role={canOpen ? "button" : undefined}
                     tabIndex={canOpen ? 0 : undefined}
-                    className={`flex h-full w-full items-center justify-center overflow-hidden rounded-sm border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-1 ${
-                      canOpen ? "cursor-pointer hover:brightness-95 active:scale-95" : ""
+                    className={`flex h-full w-full items-center justify-center overflow-hidden rounded-sm border transition-[transform,filter] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-1 ${
+                      canOpen ? "cursor-pointer hover:brightness-95 active:scale-[0.96]" : ""
                     } ${
                       isToday
                         ? "border-zinc-900 ring-2 ring-zinc-900 ring-offset-1"

@@ -317,6 +317,10 @@ describe("chart text alternative wiring", () => {
     assert.match(activity, /ChartTextAlternative/);
     assert.match(activity, /tabIndex=\{canOpen \? 0 : undefined\}/);
     assert.match(activity, /focus-visible:ring-sky-700/);
+    assert.match(activity, /transition-\[transform,filter\]/);
+    assert.match(activity, /active:scale-\[0\.96\]/);
+    assert.doesNotMatch(activity, /active:scale-95/);
+    assert.doesNotMatch(activity, /border transition /);
     assert.match(activity, /overflow-x-auto/);
     assert.match(activity, /min-w-full/);
     assert.match(activity, /minmax\(\$\{ACTIVITY_HEATMAP_CELL_PX\}px, 1fr\)/);
