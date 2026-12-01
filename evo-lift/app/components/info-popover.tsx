@@ -59,19 +59,21 @@ export function InfoPopover({ label, children, className, panelAlign = "right" }
       >
         <Info className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
       </button>
-      {open ? (
-        <div
-          id={panelId}
-          role="dialog"
-          aria-label={label}
-          className={[
-            "absolute top-full z-30 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs leading-snug text-zinc-700 shadow-md",
-            panelAlign === "left" ? "left-0" : "right-0",
-          ].join(" ")}
-        >
-          {children}
-        </div>
-      ) : null}
+      <div
+        id={panelId}
+        role="dialog"
+        aria-label={label}
+        aria-hidden={!open}
+        inert={!open}
+        className={[
+          "absolute top-full z-30 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs leading-snug text-zinc-700 shadow-md",
+          "transition-[opacity,translate] duration-150 ease-out motion-reduce:translate-y-0 motion-reduce:transition-none",
+          open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0",
+          panelAlign === "left" ? "left-0" : "right-0",
+        ].join(" ")}
+      >
+        {children}
+      </div>
     </div>
   );
 }
