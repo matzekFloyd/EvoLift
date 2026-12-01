@@ -77,4 +77,17 @@ describe("session logging keyboard and screen-reader graph", () => {
     assert.doesNotMatch(rowActions, /!h-8/);
     assert.match(rowActions, /size="sm"/);
   });
+
+  it("opens compact session notes above delete and add exercise", () => {
+    const header = readFileSync(join(sessionDir, "session-header.tsx"), "utf8");
+    const page = readFileSync(join(sessionDir, "..", "..", "(shell)", "app", "sessions", "[id]", "page.tsx"), "utf8");
+    const notesEditorAt = header.indexOf("{notesEditor}");
+    const deleteAt = header.indexOf("Delete session");
+
+    assert.match(header, /Session notes/);
+    assert.match(header, /ChevronRight/);
+    assert.ok(notesEditorAt > 0 && deleteAt > notesEditorAt);
+    assert.match(page, /notesEditor=\{isCompactView \? sessionDetailsPanel : null\}/);
+    assert.match(page, /\{isCompactView \? null : sessionDetailsPanel\}/);
+  });
 });

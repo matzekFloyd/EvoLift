@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Plus, RotateCcw, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
+import { Check, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ActionButton } from "@/app/components/action-button";
 import { AppDialog } from "@/app/components/app-dialog";
 import { SectionHeading } from "@/app/components/section-heading";
@@ -32,7 +33,11 @@ type SessionHeaderProps = {
   onAddExercise: () => void;
   /** Compact logging keeps session notes off the exercise until this opens them. */
   showSessionNotes?: boolean;
+  /** Saved note shown on the compact row. Empty reads as None. */
+  sessionNotes?: string | null;
   onEditSessionNotes?: () => void;
+  /** Compact editor, placed under the notes row and above the session actions. */
+  notesEditor?: ReactNode;
 };
 
 /** Session title, lifecycle badges, and the delete / finish / reopen / add-exercise actions. */
@@ -58,7 +63,9 @@ export function SessionHeader({
   onMarkCompleted,
   onAddExercise,
   showSessionNotes = false,
+  sessionNotes = null,
   onEditSessionNotes,
+  notesEditor = null,
 }: SessionHeaderProps) {
   const lifecycleBadge = sessionLifecycleBadgeLabel(lifecycleStatus);
   const lifecycleBadgeClass = sessionLifecycleBadgeClass(lifecycleStatus);
@@ -82,16 +89,19 @@ export function SessionHeader({
             ) : null}
           </div>
           {showSessionNotes && onEditSessionNotes ? (
-            <ActionButton
+            <button
               type="button"
-              variant="secondary"
-              size="sm"
-              className="mt-1"
+              className="mt-2 flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-zinc-200 px-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-500/45"
               onClick={onEditSessionNotes}
             >
-              Session notes
-            </ActionButton>
+              <span className="shrink-0 font-medium text-zinc-800">Session notes</span>
+              <span className="min-w-0 flex-1 truncate text-zinc-500">
+                {sessionNotes?.trim() ? sessionNotes.trim() : "None"}
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden />
+            </button>
           ) : null}
+          {notesEditor}
         </div>
       ) : (
         <div>

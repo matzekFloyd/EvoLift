@@ -543,6 +543,38 @@ function SessionDetailPageContent() {
     isAdding: isAddingExercise,
     onSubmit: addExerciseToSession,
   };
+  const sessionNotesOpen = showSessionNotesPanel({
+    singleExerciseLogging: shouldUseSingleExerciseFlow,
+    editingSessionDetails: isEditingSessionDetails,
+  });
+  const sessionDetailsPanel = sessionNotesOpen ? (
+    <SessionDetailsPanel
+      isReadOnly={isReadOnly}
+      isCompactView={isCompactView}
+      isEditing={isEditingSessionDetails}
+      notes={session.notes}
+      formattedPerformedOn={formattedPerformedOn}
+      performedOnDraft={performedOnDraft}
+      notesDraft={notesDraft}
+      dateError={sessionDetailsDateError}
+      notesError={sessionDetailsNotesError}
+      isDirty={isSessionDetailsDirty(session, performedOnDraft, notesDraft)}
+      isSaving={isSavingSessionDetails}
+      isDeletingSession={isDeletingSession}
+      onBeginEdit={beginEditingSessionDetails}
+      onPerformedOnChange={(value) => {
+        setPerformedOnDraft(value);
+        setSessionDetailsDateError(null);
+      }}
+      onNotesChange={(next) => {
+        setNotesDraft(next);
+        setSessionDetailsNotesError(null);
+      }}
+      onSave={saveSessionDetails}
+      onCancel={cancelEditingSessionDetails}
+      focusNotes={isCompactView && isEditingSessionDetails}
+    />
+  ) : null;
 
   return (
     <PageShell
@@ -575,39 +607,12 @@ function SessionDetailPageContent() {
         onMarkCompleted={markSessionCompleted}
         onAddExercise={() => setIsAddExerciseSheetOpen(true)}
         showSessionNotes={shouldUseSingleExerciseFlow && !isEditingSessionDetails}
+        sessionNotes={session.notes}
         onEditSessionNotes={beginEditingSessionDetails}
+        notesEditor={isCompactView ? sessionDetailsPanel : null}
       />
       <section className="text-sm">
-        {showSessionNotesPanel({
-          singleExerciseLogging: shouldUseSingleExerciseFlow,
-          editingSessionDetails: isEditingSessionDetails,
-        }) ? (
-        <SessionDetailsPanel
-          isReadOnly={isReadOnly}
-          isCompactView={isCompactView}
-          isEditing={isEditingSessionDetails}
-          notes={session.notes}
-          formattedPerformedOn={formattedPerformedOn}
-          performedOnDraft={performedOnDraft}
-          notesDraft={notesDraft}
-          dateError={sessionDetailsDateError}
-          notesError={sessionDetailsNotesError}
-          isDirty={isSessionDetailsDirty(session, performedOnDraft, notesDraft)}
-          isSaving={isSavingSessionDetails}
-          isDeletingSession={isDeletingSession}
-          onBeginEdit={beginEditingSessionDetails}
-          onPerformedOnChange={(value) => {
-            setPerformedOnDraft(value);
-            setSessionDetailsDateError(null);
-          }}
-          onNotesChange={(next) => {
-            setNotesDraft(next);
-            setSessionDetailsNotesError(null);
-          }}
-          onSave={saveSessionDetails}
-          onCancel={cancelEditingSessionDetails}
-        />
-        ) : null}
+        {isCompactView ? null : sessionDetailsPanel}
         {isPlannedSession ? (
           <div className={panelInsetClass("mt-3 flex flex-wrap items-center justify-between gap-3 p-3")}>
             <p className="min-w-0 text-sm text-zinc-800">

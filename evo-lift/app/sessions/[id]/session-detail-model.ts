@@ -35,7 +35,7 @@ export function exerciseNoteForSave(
 
 /**
  * Compact logging is one exercise. Session notes stay on the session header
- * until the lifter opens them, and on the session overview otherwise.
+ * until the lifter opens them, and the editor stays with that row.
  */
 export function showSessionNotesPanel(input: {
   singleExerciseLogging: boolean;

@@ -27,6 +27,8 @@ type SessionDetailsPanelProps = {
   onNotesChange: (value: string) => void;
   onSave: () => void | Promise<void>;
   onCancel: () => void;
+  /** Compact logging opens this from Session notes, so the note field takes focus. */
+  focusNotes?: boolean;
 };
 
 /** Session notes and performed-on date: read-only summary, compact row, or the edit form. */
@@ -48,6 +50,7 @@ export function SessionDetailsPanel({
   onNotesChange,
   onSave,
   onCancel,
+  focusNotes = false,
 }: SessionDetailsPanelProps) {
   return (
     <>
@@ -161,6 +164,7 @@ export function SessionDetailsPanel({
                   placeholder="Optional notes for this workout"
                   maxLength={maxSessionNotesLength}
                   heightClassName={isCompactView ? "h-16" : "h-28"}
+                  autoFocus={focusNotes}
                 />
                 {notesError ? (
                   <StatusNotice message={notesError} tone="error" className="mt-1" />
