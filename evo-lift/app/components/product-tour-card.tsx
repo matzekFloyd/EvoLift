@@ -41,14 +41,14 @@ export function ProductTourCard({
       className="w-full rounded-md border border-zinc-200 bg-white p-4 text-sm text-zinc-800 shadow-lg outline-none"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={titleId} className="text-base font-semibold tracking-tight text-zinc-900">
+        <h2 id={titleId} className="text-balance text-base font-semibold tracking-tight text-zinc-900">
           {step.title}
         </h2>
-        <p className="shrink-0 text-xs text-zinc-500">
+        <p className="shrink-0 text-xs tabular-nums text-zinc-500">
           {currentStep + 1} of {totalSteps}
         </p>
       </div>
-      <p className="mt-2 text-sm leading-snug text-zinc-700">{step.content}</p>
+      <p className="mt-2 text-pretty text-sm leading-snug text-zinc-700">{step.content}</p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <ActionButton type="button" variant="secondary" size="sm" onClick={() => skipTour?.()}>
           Skip
