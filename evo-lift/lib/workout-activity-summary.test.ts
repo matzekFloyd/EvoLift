@@ -32,9 +32,9 @@ describe("activity intensity", () => {
     assert.equal(activityIntensityLabel("rest"), "No Workout");
     assert.equal(activityIntensityLabel("no-sets"), "No Sets");
     assert.equal(activityIntensityLabel("workout"), "Workout");
-    assert.equal(activityIntensityClass("workout"), "bg-sky-600");
-    assert.equal(activityIntensityClass("rest"), "bg-zinc-100");
-    assert.equal(activityIntensityClass("no-sets"), "bg-zinc-400");
+    assert.equal(activityIntensityClass("workout"), "activity-workout bg-sky-600");
+    assert.equal(activityIntensityClass("rest"), "activity-rest bg-zinc-100");
+    assert.equal(activityIntensityClass("no-sets"), "activity-no-sets bg-zinc-400");
     assert.equal(activityIntensityPhrase("rest"), "No workout.");
     assert.equal(activityIntensityPhrase("workout"), "A workout was done.");
     assert.equal(

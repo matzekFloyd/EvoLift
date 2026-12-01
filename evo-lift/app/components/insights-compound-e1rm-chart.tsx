@@ -21,7 +21,7 @@ import {
 import { ChartSeriesLegend, ChartTextAlternative } from "@/app/components/chart-text-alternative";
 import { compoundE1rmChartText, withChartEventColumn } from "@/app/components/chart-text-data";
 import { formatKgTick } from "@/app/components/exercise-weight-progress-format";
-import { CHART_PRIMARY } from "@/lib/steel-blue";
+import { CHART_GRID, CHART_PRIMARY, CHART_TICK } from "@/lib/steel-blue";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import {
   chartEventLabelsAt,
@@ -139,17 +139,17 @@ function CompoundE1rmMiniChart({
             data={chartData}
             margin={{ top: markers.length > 0 ? 20 : 4, right: 4, left: 0, bottom: 0 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+            <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
             <XAxis
               dataKey="xTickLabel"
-              tick={{ fill: "#52525b", fontSize: 10 }}
+              tick={{ fill: CHART_TICK, fontSize: 10 }}
               interval="preserveStartEnd"
               minTickGap={isCompactView ? 28 : 36}
             />
             <YAxis
               domain={yDomain}
               allowDataOverflow
-              tick={{ fill: "#52525b", fontSize: 10 }}
+              tick={{ fill: CHART_TICK, fontSize: 10 }}
               tickFormatter={(v: number) => `${formatKgTick(v)}`}
               width={isCompactView ? 36 : 44}
             />

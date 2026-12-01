@@ -35,7 +35,18 @@ import {
   type ChartEvent,
 } from "@/lib/chart-event-markers";
 import type { InsightsTrendMetric } from "@/app/insights/insights-weekly-chart-data";
-import { CHART_PRIMARY, CHART_PRIMARY_EMPHASIS, CHART_PRIMARY_MUTED, CHART_PRIMARY_STROKE } from "@/lib/steel-blue";
+import {
+  CHART_GRID,
+  CHART_PRIMARY,
+  CHART_PRIMARY_EMPHASIS,
+  CHART_PRIMARY_MUTED,
+  CHART_PRIMARY_STROKE,
+  CHART_TICK,
+  CHART_VOLUME,
+  CHART_VOLUME_EMPHASIS,
+  CHART_VOLUME_MUTED,
+  CHART_VOLUME_STROKE,
+} from "@/lib/steel-blue";
 
 type WeeklyVolumeChartPoint = {
   weekStart: string;
@@ -72,13 +83,13 @@ const SERIES_PRIMARY = {
 } as const;
 
 const SERIES_VOLUME = {
-  fill: "#059669",
-  emphasis: "#047857",
-  muted: "#6ee7b7",
-  stroke: "#065f46",
+  fill: CHART_VOLUME,
+  emphasis: CHART_VOLUME_EMPHASIS,
+  muted: CHART_VOLUME_MUTED,
+  stroke: CHART_VOLUME_STROKE,
 } as const;
 
-const SERIES_SECONDARY_STROKE = "#0f766e";
+const SERIES_SECONDARY_STROKE = "var(--color-teal-700)";
 
 function metricConfig(metric: InsightsTrendMetric) {
   if (metric === "volume") {
@@ -242,17 +253,17 @@ export function InsightsWeeklyVolumeChart({
           data={data}
           margin={{ top: markers.length > 0 ? 22 : 10, right: 8, left: 0, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
           <XAxis
             dataKey="weekStart"
-            tick={{ fill: "#52525b", fontSize: 11 }}
+            tick={{ fill: CHART_TICK, fontSize: 11 }}
             tickFormatter={formatWeekLabel}
             minTickGap={isCompactView ? 36 : 48}
             interval="preserveStartEnd"
           />
           <YAxis
             allowDecimals={metric !== "sessions"}
-            tick={{ fill: "#52525b", fontSize: 11 }}
+            tick={{ fill: CHART_TICK, fontSize: 11 }}
             tickFormatter={(value: number) => config.formatTick(value, isCompactView)}
             width={isCompactView ? 56 : 72}
           />

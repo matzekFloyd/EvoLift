@@ -13,6 +13,17 @@
   --control-hover-border: #d4d4d8;
   --control-focus-border: var(--accent-strong);
   --control-focus-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+  --sky-50: #f0f6fd;
+  --sky-100: #e6effc;
+  --sky-200: #d1dff2;
+  --sky-300: #a0badb;
+  --sky-400: #6795cf;
+  --sky-500: #487cbd;
+  --sky-600: #2e64a6;
+  --sky-700: #1d4d87;
+  --sky-800: #183d6b;
+  --sky-900: #153358;
+  --sky-950: #0e2440;
 }
 
 @theme inline {
@@ -20,37 +31,120 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-ibm-plex-sans);
   --font-mono: var(--font-ibm-plex-mono);
-  --color-sky-50: #f0f6fd;
-  --color-sky-100: #e6effc;
-  --color-sky-200: #d1dff2;
-  --color-sky-300: #a0badb;
-  --color-sky-400: #6795cf;
-  --color-sky-500: #487cbd;
-  --color-sky-600: #2e64a6;
-  --color-sky-700: #1d4d87;
-  --color-sky-800: #183d6b;
-  --color-sky-900: #153358;
-  --color-sky-950: #0e2440;
+  --color-sky-50: var(--sky-50);
+  --color-sky-100: var(--sky-100);
+  --color-sky-200: var(--sky-200);
+  --color-sky-300: var(--sky-300);
+  --color-sky-400: var(--sky-400);
+  --color-sky-500: var(--sky-500);
+  --color-sky-600: var(--sky-600);
+  --color-sky-700: var(--sky-700);
+  --color-sky-800: var(--sky-800);
+  --color-sky-900: var(--sky-900);
+  --color-sky-950: var(--sky-950);
 }
 
-/* Same hue on a dark surface. Nothing sets this attribute; the light page stays the product. */
+/*
+ * Same hue on a dark surface. Settings sets this attribute from the choice
+ * saved on this device. White becomes the card, zinc flips to light text on
+ * dark surfaces, and the filled button keeps dark text via text-white.
+ */
 [data-theme="dark"] {
+  color-scheme: dark;
   --background: #10171f;
   --foreground: #e1e9f2;
   --accent: #95baea;
   --accent-strong: #b1cdf2;
-  --control-surface: #10171f;
-  --color-sky-50: #10171f;
-  --color-sky-100: #17202b;
-  --color-sky-200: #242f3d;
-  --color-sky-300: #32445a;
-  --color-sky-400: #465f7f;
-  --color-sky-500: #5a7ca9;
+  --accent-soft: #1c2836;
+  --control-surface: #2a384a;
+  --control-hover-bg: #35485c;
+  --control-hover-border: #8eacc4;
+  /* Fields and the filled-button label stay dark. A logged card is neutral; New set uses the steel tint. */
+  --color-white: #2a384a;
+  --color-zinc-50: #4c5462;
+  --color-zinc-100: #5a6270;
+  --color-zinc-200: #7a8492;
+  --color-zinc-300: #8eacc4;
+  --color-zinc-400: #8fa3b8;
+  --color-zinc-500: #a9b9c9;
+  --color-zinc-600: #c5d2e0;
+  --color-zinc-700: #d5e0eb;
+  --color-zinc-800: #e1e9f2;
+  --color-zinc-900: #e8eef5;
+  --color-zinc-950: #f5f8fb;
+  /* Tints stay dark. 600 and 700 are the light steel for the filled button, the current mark, and charts. */
+  --color-sky-50: #34567c;
+  --color-sky-100: #1e3348;
+  --color-sky-200: #4a5e74;
+  --color-sky-300: #8aabd0;
+  --color-sky-400: #7a96b4;
+  --color-sky-500: #b1cdf2;
   --color-sky-600: #749bcc;
   --color-sky-700: #95baea;
   --color-sky-800: #b1cdf2;
   --color-sky-900: #d1dff2;
   --color-sky-950: #e5ecf5;
+  --sky-50: #34567c;
+  --sky-100: #1e3348;
+  --sky-200: #4a5e74;
+  --sky-300: #8aabd0;
+  --sky-400: #7a96b4;
+  --sky-500: #b1cdf2;
+  --sky-600: #749bcc;
+  --sky-700: #95baea;
+  --sky-800: #b1cdf2;
+  --sky-900: #d1dff2;
+  --sky-950: #e5ecf5;
+  --color-emerald-50: #06281f;
+  --color-emerald-100: #0c3328;
+  --color-emerald-200: #2f8a6c;
+  --color-emerald-600: #3dbe90;
+  --color-emerald-700: #8ee0c2;
+  --color-emerald-800: #b6f0d8;
+  --color-emerald-900: #d5f7e8;
+  --color-emerald-950: #e9fbf3;
+  --color-amber-50: #2a1d0c;
+  --color-amber-100: #3a2810;
+  --color-amber-200: #c48a3a;
+  --color-amber-300: #e0a050;
+  --color-amber-700: #f0c56e;
+  --color-amber-800: #f6dba0;
+  --color-amber-900: #fae8c4;
+  --color-amber-950: #fdf4e4;
+  /* Danger stays red text on the card, not a red plate. */
+  --color-red-50: #323842;
+  --color-red-100: #3c3438;
+  --color-red-200: #6e4a52;
+  --color-red-300: #b07880;
+  --color-red-400: #c48a92;
+  --color-red-600: #e7a0a6;
+  --color-red-700: #f0b4b8;
+  --color-teal-700: #5ee0d0;
+}
+
+/* Cards use the quieter edge. Inputs keep the zinc-300 control border. */
+[data-theme="dark"] .panel {
+  background-color: var(--color-zinc-50);
+  border-color: var(--color-zinc-200);
+}
+
+/* Inset fills are written at 80% so light mode stays soft. In dark mode that mix sinks into the page. */
+[data-theme="dark"] .bg-zinc-50\/80,
+[data-theme="dark"] .bg-zinc-50\/90 {
+  background-color: var(--color-zinc-50);
+}
+
+/* Rest and no-sets stay gray. A workout is the light steel. */
+[data-theme="dark"] .activity-rest {
+  background-color: #222a36;
+}
+
+[data-theme="dark"] .activity-no-sets {
+  background-color: #8b939e;
+}
+
+[data-theme="dark"] .activity-workout {
+  background-color: var(--sky-600);
 }
 
 /*
@@ -59,6 +153,7 @@
  */
 html {
   scrollbar-gutter: stable;
+  color-scheme: light;
 }
 
 body {
@@ -79,6 +174,11 @@ input[type="number"] {
   /* Light steel tint — primary intent, not zinc soft fill */
   background: #e6effc;
   color: #153358;
+}
+
+[data-theme="dark"] ::selection {
+  background: #24344a;
+  color: #e1e9f2;
 }
 
 :focus-visible {
@@ -153,9 +253,9 @@ button:disabled {
 
 /* Border-first page cards; elevation stays on sticky bars and dialogs. */
 .panel {
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--color-zinc-300);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--color-white);
 }
 
 .insights-weekly-chart .recharts-surface,

@@ -45,9 +45,9 @@ Examples:
 
 ## Header and navigation
 
-The signed-in header is the plate mark and the word **EvoLift** on the left, and the destinations on the right. The bar is flat white, with a zinc hairline under it, and no gradient. The inner bar stays `max-w-5xl`, the same width as the page, so the wordmark lines up with the page title and the destinations line up with the page action.
+The signed-in header is the plate mark and the word **EvoLift** on the left, and the destinations on the right. In the light scheme the bar is flat white. In the dark scheme the same bar uses the dark surface. A zinc hairline sits under it, and there is no gradient. The inner bar stays `max-w-5xl`, the same width as the page, so the wordmark lines up with the page title and the destinations line up with the page action.
 
-Destinations, in this order: Exercises, Insights, Goals, Plans, Templates, Profile, Settings. Then **Log out**. Every destination is a Lucide icon plus that visible label. Keep the icons. Do not rename these items or add a destination in the header. Profile is achievements. Settings is account, body metrics, and preferences.
+Destinations, in this order: Exercises, Insights, Goals, Plans, Templates, Profile, Settings. Then **Log out**. Every destination is a Lucide icon plus that visible label. Keep the icons. Do not rename these items or add a destination in the header. Profile is achievements. Settings is account, body metrics, and preferences, including the color scheme saved on this device.
 
 The wordmark is the link to Home. Its visible name stays **EvoLift**. On the home page that link carries the current-page mark: `aria-current="page"`, `text-sky-950`, and a `decoration-sky-700` underline, the same mark a current desktop destination uses. On every other page it has neither the mark nor the underline, and the word stays ink (`text-zinc-900`).
 
@@ -56,7 +56,9 @@ The desktop row does not list Home. Exercises is its first destination. The comp
 The other destinations have two drawings. Keep both.
 
 - At `lg` (64rem) and wider, they are one row on the flat bar. Idle labels are ink (`text-zinc-900`). The current page is dark blue text (`text-sky-950`) with a dark blue underline (`decoration-sky-700`). Leave that row unfilled, so the page keeps the one filled button. Every item uses the same zinc hover wash. A `border-zinc-400` rule sits before Log out.
-- Below `lg`, a menu button opens a light sheet over the page. Draw the items as a two-column tile grid (`grid-cols-2`). Idle tiles are white, with ink icons and `text-zinc-800` labels. The current page is a dark blue outline (`border-sky-800` and `text-sky-800`), not a filled tile. Log out is a tile in that grid. Glossary, Terms of use, and Privacy policy sit under a rule at the bottom of the sheet. This sheet is the navigation menu, not an `AppDialog`.
+- Below `lg`, a menu button opens a sheet over the page. In the light scheme the sheet is white. In the dark scheme it uses the dark surface. Draw the items as a two-column tile grid (`grid-cols-2`). Idle tiles use that same surface, with ink icons and `text-zinc-800` labels. The current page is a steel outline (`border-sky-800` and `text-sky-800`), not a filled tile. Log out is a tile in that grid. Glossary, Terms of use, and Privacy policy sit under a rule at the bottom of the sheet. This sheet is the navigation menu, not an `AppDialog`.
+
+The dark scheme keeps these classes. White and zinc become the dark surfaces, and the sky steps become the lighter steel, so text, the current mark, and the one filled button stay readable. The filled button uses dark text on that lighter steel.
 
 Do not turn the sheet into a single column, fill the current page on the desktop row, or drop the icons.
 
@@ -79,7 +81,7 @@ Example:
 
 ## Color intent
 
-Color is **role**, not decoration. The forward color is a dark steel blue (OKLCH hue about 255), darker than the previous bright sky. The utilities are still `sky-*`. That scale is defined in `app/globals.css` from `lib/steel-blue.ts`. On a dark surface the same hue is the lighter steel (`#95baea` on `#10171f`). Non-blue hues exist for status and data — not for making quiet screens “pop.”
+Color is **role**, not decoration. The forward color is a dark steel blue (OKLCH hue about 255), darker than the previous bright sky. The utilities are still `sky-*`. That scale is defined in `app/globals.css` from `lib/steel-blue.ts`. Settings can follow the system, stay light, stay dark, or switch from sunset to sunrise. On a dark surface the same hue is the lighter steel (`#95baea` on `#10171f`), and the filled button uses dark text. Non-blue hues exist for status and data — not for making quiet screens “pop.”
 
 A quiet screen with **one** filled dark blue CTA in the focal area is correct. A screen with many blue chips, fills, and icons is not more on-brand.
 

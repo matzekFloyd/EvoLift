@@ -1,6 +1,6 @@
 "use client";
 
-import { Files, Lock, SlidersHorizontal, UserRound } from "lucide-react";
+import { Files, Lock, SlidersHorizontal, SunMoon, UserRound } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
@@ -22,6 +22,7 @@ import {
 import { PageShell } from "@/app/components/page-shell";
 import { SegmentedTabs } from "@/app/components/segmented-tabs";
 import { AccountDoubleProgressionSection } from "@/app/account/account-double-progression-section";
+import { AppearanceSection } from "@/app/account/appearance-section";
 import { AccountDataSection } from "@/app/account/account-data-section";
 import { AccountDeleteSection } from "@/app/account/account-delete-section";
 import { AccountEmailSection } from "@/app/account/account-email-section";
@@ -47,6 +48,9 @@ import { useHiddenExercises } from "@/app/account/use-hidden-exercises";
 const ACCOUNT_TAB_ICON_CLASS = "hidden h-3.5 w-3.5 sm:inline";
 
 function accountTabIcon(id: AccountSectionId) {
+  if (id === "appearance") {
+    return <SunMoon aria-hidden className={ACCOUNT_TAB_ICON_CLASS} />;
+  }
   if (id === "security") {
     return <Lock aria-hidden className={ACCOUNT_TAB_ICON_CLASS} />;
   }
@@ -252,6 +256,7 @@ function AccountPageContent() {
         </>
       ) : null}
       {activeSection === "profile" ? <AccountMetricsSection metrics={metrics} /> : null}
+      {activeSection === "appearance" ? <AppearanceSection /> : null}
       {activeSection === "exercises" ? (
         <>
           <AccountHiddenExercisesSection exerciseOptions={exerciseOptions} hidden={hidden} />

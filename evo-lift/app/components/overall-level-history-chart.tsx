@@ -3,7 +3,7 @@
 import { CartesianGrid, Line, LineChart, Tooltip, useXAxisScale, useYAxisScale, XAxis, YAxis, type TooltipContentProps } from "recharts";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { ChartResponsiveContainer } from "@/app/components/chart-responsive-container";
-import { CHART_PRIMARY } from "@/lib/steel-blue";
+import { CHART_GRID, CHART_HALO, CHART_PRIMARY, CHART_TICK } from "@/lib/steel-blue";
 import { ChartTextAlternative } from "@/app/components/chart-text-alternative";
 import { LEVEL_FIGURE_VIEW_BOX, levelFigure, markedOverallLevel } from "@/app/components/overall-level-figure";
 import {
@@ -102,7 +102,7 @@ function LevelDot({
   if (payload?.hold || cx == null || cy == null) {
     return <g />;
   }
-  return <circle cx={cx} cy={cy} r={r} fill={CHART_PRIMARY} stroke="#ffffff" strokeWidth={2} />;
+  return <circle cx={cx} cy={cy} r={r} fill={CHART_PRIMARY} stroke={CHART_HALO} strokeWidth={2} />;
 }
 
 export function OverallLevelHistoryChart({ model }: OverallLevelHistoryChartProps) {
@@ -133,7 +133,7 @@ export function OverallLevelHistoryChart({ model }: OverallLevelHistoryChartProp
             data={model.points}
             margin={{ top: 28, right: 16, left: 0, bottom: 0 }}
           >
-            <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e4e4e7" />
+            <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={CHART_GRID} />
             <XAxis
               dataKey="time"
               type="number"
@@ -142,7 +142,7 @@ export function OverallLevelHistoryChart({ model }: OverallLevelHistoryChartProp
               padding={{ left: 28, right: 8 }}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#52525b", fontSize: 11 }}
+              tick={{ fill: CHART_TICK, fontSize: 11 }}
               tickFormatter={(value: number) => overallLevelChartAxisLabel(value, model.includeYear)}
               minTickGap={28}
             />
@@ -151,7 +151,7 @@ export function OverallLevelHistoryChart({ model }: OverallLevelHistoryChartProp
               ticks={model.yTicks}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#52525b", fontSize: 11 }}
+              tick={{ fill: CHART_TICK, fontSize: 11 }}
               tickFormatter={(value: number) => overallLevelChartTick(model.yLabels, value)}
               width={92}
             />

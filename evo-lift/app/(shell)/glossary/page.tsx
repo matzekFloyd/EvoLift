@@ -177,6 +177,11 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
       "A Loaded (kg) or Assistance (kg) offered for the matching target field, from recent working sets for that exercise. A hit raises Loaded (kg). On Assisted Dip and Assisted Pull-Up, a hit lowers assistance. The field changes only when you apply it.",
   },
   {
+    term: "Sunset to sunrise",
+    definition:
+      "A color scheme on this device. The app uses dark surfaces at night and light surfaces during the day, from sunrise and sunset at your location. If location is off, it switches at 7:00 and 19:00 in your time zone.",
+  },
+  {
     term: "Target assistance (kg)",
     definition:
       "On Assisted Dip and Assisted Pull-Up, the assistance you plan for working sets. Enter it as a positive number. Blank or 0 means unassisted bodyweight. Warmup sets do not use this target.",
