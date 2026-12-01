@@ -99,7 +99,7 @@ export function overallLevelBadgeDescription(badge: string): string {
   if (badge === "Provisional") {
     return "Fewer than 3 of the 4 main lifts have a best in the last 8 weeks, so this is not a full rating.";
   }
-  return "Nearest ExRx level to the average of the main lifts with a best in the last 8 weeks. Each lift counts the same.";
+  return "Highest ExRx level the average of the main lifts has reached. Each lift counts the same, including progress from its current standard toward the next.";
 }
 
 function progressMeta(row: ExerciseProgressRow): string | null {

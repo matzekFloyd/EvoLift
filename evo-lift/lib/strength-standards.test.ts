@@ -3,6 +3,7 @@ import { describe, it } from "vitest";
 import {
   classifyExrxLift,
   exrxLevelFromAverage,
+  exrxLevelProgressScore,
   exrxLevelScore,
   EXRX_STANDARDS_URL,
   exrxTableUrl,
@@ -37,9 +38,27 @@ describe("ExRx standards", () => {
     assert.equal(exrxLevelScore("Under the untrained mark"), 0);
     assert.equal(exrxLevelScore("Untrained"), 1);
     assert.equal(exrxLevelScore("Elite"), 5);
-    assert.equal(exrxLevelFromAverage(2.5), "Intermediate");
-    assert.equal(exrxLevelFromAverage(3.666), "Advanced");
+    assert.equal(exrxLevelFromAverage(1), "Untrained");
+    assert.equal(exrxLevelFromAverage(1.25), "Untrained");
+    assert.equal(exrxLevelFromAverage(1.999), "Untrained");
+    assert.equal(exrxLevelFromAverage(2), "Novice");
+    assert.equal(exrxLevelFromAverage(2.5), "Novice");
+    assert.equal(exrxLevelFromAverage(3.666), "Intermediate");
+    assert.equal(exrxLevelFromAverage(5), "Elite");
+    assert.equal(exrxLevelFromAverage(5.4), "Elite");
     assert.equal(exrxLevelFromAverage(0), "Under the untrained mark");
+    assert.equal(exrxLevelFromAverage(-0.2), "Under the untrained mark");
+  });
+
+  it("scores progress from the current standard toward the next", () => {
+    assert.equal(exrxLevelProgressScore("back-squat", 50, "male", 75), 1);
+    assert.equal(exrxLevelProgressScore("back-squat", 71.25, "male", 75), 1.5);
+    assert.equal(exrxLevelProgressScore("back-squat", 92.5, "male", 75), 2);
+    assert.equal(exrxLevelProgressScore("back-squat", 25, "male", 75), 0.5);
+    assert.equal(exrxLevelProgressScore("back-squat", 250, "male", 75), 5);
+    assert.ok((exrxLevelProgressScore("back-squat", 92.44, "male", 75) ?? 0) < 2);
+    assert.equal(exrxLevelProgressScore("back-squat", 92.46, "male", 75), 2);
+    assert.equal(exrxLevelProgressScore("ez-bar-curl", 40, "male", 80), null);
   });
 
   it("returns nothing without a lift, a positive estimate, or a positive bodyweight", () => {

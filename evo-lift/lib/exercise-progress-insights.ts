@@ -3,6 +3,7 @@ import type { ProfileSex } from "@/lib/body-metrics";
 import { bodyweightOnOrBefore, type BodyweightLogEntry } from "@/lib/bodyweight-log";
 import type { ExerciseWorkingSetSample } from "@/lib/insights-data";
 import {
+  overallLevelAverage,
   overallLevelGrades,
   overallLevelHistory,
   overallLevelInfluence,
@@ -566,7 +567,7 @@ function buildOverallLevel(
       source,
     };
   }
-  const average = recent.reduce((sum, lift) => sum + exrxLevelScore(lift.level), 0) / recent.length;
+  const average = overallLevelAverage(recent);
   const badge = exrxLevelFromAverage(average);
   const leftOut = grades.filter((lift) => !lift.recent);
   let detail = `${joinLabels(recent.map((lift) => lift.label))} each count the same.`;
