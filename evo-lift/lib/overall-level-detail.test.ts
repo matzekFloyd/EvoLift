@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import type { ExerciseWorkingSetSample } from "@/lib/insights-data";
+import { exrxLevelFromAverage } from "@/lib/strength-standards";
 import {
+  overallLevelAverage,
+  overallLevelGrades,
   overallLevelHistory,
   overallLevelInfluence,
   overallLevelInfluenceLabel,
@@ -30,11 +33,13 @@ function lift(
 }
 
 describe("overallLevelProgress", () => {
-  it("fills from the bottom of the current band toward the next level", () => {
-    assert.deepEqual(overallLevelProgress(3, "Intermediate"), { fraction: 0.5, nextLabel: "Advanced" });
-    assert.deepEqual(overallLevelProgress(3.5, "Advanced"), { fraction: 0, nextLabel: "Elite" });
-    assert.equal(overallLevelProgress(11 / 3, "Advanced").nextLabel, "Elite");
-    assert.ok(Math.abs((overallLevelProgress(11 / 3, "Advanced").fraction ?? 0) - (11 / 3 - 3.5)) < 1e-9);
+  it("fills from the current level toward the next", () => {
+    assert.deepEqual(overallLevelProgress(1, "Untrained"), { fraction: 0, nextLabel: "Novice" });
+    assert.deepEqual(overallLevelProgress(1.25, "Untrained"), { fraction: 0.25, nextLabel: "Novice" });
+    assert.deepEqual(overallLevelProgress(2, "Novice"), { fraction: 0, nextLabel: "Intermediate" });
+    assert.deepEqual(overallLevelProgress(3, "Intermediate"), { fraction: 0, nextLabel: "Advanced" });
+    assert.equal(overallLevelProgress(11 / 3, "Intermediate").nextLabel, "Advanced");
+    assert.ok(Math.abs((overallLevelProgress(11 / 3, "Intermediate").fraction ?? 0) - (11 / 3 - 3)) < 1e-9);
   });
 
   it("starts under the untrained mark and stops at Elite", () => {
@@ -43,7 +48,7 @@ describe("overallLevelProgress", () => {
       nextLabel: "Untrained",
     });
     assert.deepEqual(overallLevelProgress(0.25, "Under the untrained mark"), {
-      fraction: 0.5,
+      fraction: 0.25,
       nextLabel: "Untrained",
     });
     assert.deepEqual(overallLevelProgress(5, "Elite"), { fraction: 1, nextLabel: null });
@@ -61,7 +66,7 @@ describe("overallLevelProgress", () => {
           { slug: "overhead-press", label: "Barbell Overhead Press", level: "Intermediate", influence: "left-out" },
         ],
       }),
-      "The percent is how far the average of 3 recent main lifts sits from Untrained toward Novice. Each lift counts the same. Barbell Overhead Press is outside the last 8 weeks, so it is left out. Barbell Bench Press and Barbell Deadlift are still short of Novice.",
+      "The percent is how far the average of 3 recent main lifts sits from Untrained toward Novice. Each lift counts the same, including how far its estimated 1RM sits from its current standard toward the next. Barbell Overhead Press is outside the last 8 weeks, so it is left out. Barbell Bench Press and Barbell Deadlift are still short of Novice.",
     );
     assert.equal(
       overallLevelProgressNote({
@@ -134,6 +139,26 @@ describe("overall level lifts and history", () => {
       asOf: "2026-03-01",
     });
     assert.equal(history.at(-1)?.badge, "Intermediate");
+  });
+
+  it("moves the percent as the lifts approach the next standard", () => {
+    const grades = overallLevelGrades({
+      samples: [
+        lift("back-squat", "Barbell Back Squat", 71.25, "2026-02-01"),
+        lift("barbell-bench-press", "Barbell Bench Press", 62.5, "2026-02-01"),
+        lift("deadlift", "Barbell Deadlift", 88.75, "2026-02-01"),
+        lift("overhead-press", "Barbell Overhead Press", 38.75, "2026-02-01"),
+      ],
+      sex: "male",
+      bodyweightKg: 75,
+      bodyweightEntries: [],
+      asOf: "2026-03-01",
+    });
+    const average = overallLevelAverage(grades);
+    assert.ok(Math.abs(average - 1.5) < 1e-9);
+    assert.equal(exrxLevelFromAverage(average), "Untrained");
+    assert.deepEqual(overallLevelProgress(average, "Untrained"), { fraction: 0.5, nextLabel: "Novice" });
+    assert.equal(grades.every((grade) => grade.level === "Untrained"), true);
   });
 
   it("names ExRx as the source", () => {

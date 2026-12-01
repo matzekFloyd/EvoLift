@@ -23,12 +23,15 @@ export function exrxLevelScore(level: ExrxLevel): number {
   return EXRX_LEVELS.indexOf(level);
 }
 
-/** Nearest level. A halfway score rounds up. */
+/** Highest level the average has reached. Score 2.0 is Novice; 2.9 stays Novice. */
 export function exrxLevelFromAverage(score: number): ExrxLevel {
-  const index = Math.round(score);
+  const index = Math.floor(score);
   const clamped = Math.min(EXRX_LEVELS.length - 1, Math.max(0, index));
   return EXRX_LEVELS[clamped];
 }
+
+/** A lift within this margin of a published standard counts as that level. */
+const EXRX_LEVEL_TOLERANCE_KG = 0.05;
 
 type LevelKg = [number, number, number, number, number];
 
@@ -203,22 +206,48 @@ function thresholdsAt(rows: StandardRow[], bodyweightKg: number): LevelKg {
   return lastFinite.levels;
 }
 
+/**
+ * Level score with progress toward the next standard.
+ * A lift on a standard scores that level exactly. Elite stays at Elite.
+ * Null without a published lift, a positive estimate, or a positive bodyweight.
+ */
+export function exrxLevelProgressScore(
+  slug: string,
+  e1rmKg: number,
+  sex: "female" | "male",
+  bodyweightKg: number,
+): number | null {
+  const table = TABLES[slug]?.[sex];
+  if (!table || !Number.isFinite(e1rmKg) || e1rmKg <= 0 || !Number.isFinite(bodyweightKg) || bodyweightKg <= 0) {
+    return null;
+  }
+  const thresholds = thresholdsAt(table, bodyweightKg);
+  let reached = -1;
+  for (let index = 0; index < thresholds.length; index += 1) {
+    if (e1rmKg + EXRX_LEVEL_TOLERANCE_KG >= thresholds[index]) {
+      reached = index;
+    }
+  }
+  if (reached === thresholds.length - 1) {
+    return EXRX_LEVELS.length - 1;
+  }
+  const floorKg = reached < 0 ? 0 : thresholds[reached];
+  const nextKg = thresholds[reached + 1];
+  const span = nextKg - floorKg;
+  const raw = span <= 0 ? 0 : (e1rmKg - floorKg) / span;
+  const fraction = Math.min(1 - 1e-9, Math.max(0, raw));
+  return reached + 1 + fraction;
+}
+
 export function classifyExrxLift(
   slug: string,
   e1rmKg: number,
   sex: "female" | "male",
   bodyweightKg: number,
 ): ExrxLevel | null {
-  const table = TABLES[slug]?.[sex];
-  if (!table || !Number.isFinite(e1rmKg) || e1rmKg <= 0 || !Number.isFinite(bodyweightKg) || bodyweightKg <= 0) {
+  const score = exrxLevelProgressScore(slug, e1rmKg, sex, bodyweightKg);
+  if (score == null) {
     return null;
   }
-  const levels = thresholdsAt(table, bodyweightKg);
-  let label: ExrxLevel = "Under the untrained mark";
-  for (let index = 0; index < levels.length; index += 1) {
-    if (e1rmKg + 0.05 >= levels[index]) {
-      label = LEVELS[index];
-    }
-  }
-  return label;
+  return exrxLevelFromAverage(score);
 }

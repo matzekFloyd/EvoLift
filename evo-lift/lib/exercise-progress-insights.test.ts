@@ -286,7 +286,7 @@ describe("buildExerciseProgressReport", () => {
     assert.equal(report.publicNotes.find((note) => note.titleSlug === "barbell-bench-press")?.badge, "Novice");
     assert.equal(report.publicNotes.find((note) => note.titleSlug === "deadlift")?.badge, "Advanced");
     assert.equal(report.publicNotes.find((note) => note.titleSlug === "overhead-press")?.badge, "Untrained");
-    assert.equal(report.overallLevel?.badge, "Advanced");
+    assert.equal(report.overallLevel?.badge, "Intermediate");
     assert.match(report.overallLevel?.detail ?? "", /each count the same/);
     assert.match(report.overallLevel?.detail ?? "", /Barbell Overhead Press is outside the last 8 weeks/);
     assert.equal(report.overallLevel?.meta, "3 of 4 main lifts in the last 8 weeks.");
@@ -297,10 +297,10 @@ describe("buildExerciseProgressReport", () => {
       report.overallLevel?.lifts.find((lift) => lift.slug === "barbell-bench-press")?.influence,
       "holds-back",
     );
-    assert.equal(report.overallLevel?.lifts.find((lift) => lift.slug === "deadlift")?.influence, "matches");
+    assert.equal(report.overallLevel?.lifts.find((lift) => lift.slug === "deadlift")?.influence, "pulls-up");
     assert.equal(report.overallLevel?.lifts.find((lift) => lift.slug === "overhead-press")?.influence, "left-out");
-    assert.equal(report.overallLevel?.progress.nextLabel, "Elite");
-    assert.equal(report.overallLevel?.history.at(-1)?.badge, "Advanced");
+    assert.equal(report.overallLevel?.progress.nextLabel, "Advanced");
+    assert.equal(report.overallLevel?.history.at(-1)?.badge, "Intermediate");
   });
 
   it("keeps the overall level provisional until 3 main lifts are recent", () => {
@@ -383,7 +383,7 @@ describe("buildExerciseProgressReport", () => {
     assert.equal(allHistory.overallLevel?.meta, "4 of 4 main lifts in the last 8 weeks.");
     assert.equal(lastEightWeeks.overallLevel?.meta, "4 of 4 main lifts in the last 8 weeks.");
     assert.equal(allHistory.overallLevel?.badge, "Intermediate");
-    assert.equal(allHistory.overallLevel?.progress.fraction, 0.5);
+    assert.equal(allHistory.overallLevel?.progress.fraction, 0);
     assert.match(
       overallLevelProgressNote({
         badge: allHistory.overallLevel?.badge ?? "",

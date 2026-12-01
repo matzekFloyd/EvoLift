@@ -128,10 +128,10 @@ describe("overall level cache", () => {
     });
     rememberOverallLevelCache("user-1", snapshot);
     invalidateOverallLevelCache();
-    const raw = window.localStorage.getItem("evolift.overall-level.v1");
+    const raw = window.localStorage.getItem("evolift.overall-level.v2");
     assert.equal(raw, null);
     window.localStorage.setItem(
-      "evolift.overall-level.v1",
+      "evolift.overall-level.v2",
       JSON.stringify({ userId: "user-1", ...snapshot }),
     );
     assert.equal(peekOverallLevelCache("user-1")?.asOf, "2026-03-01");

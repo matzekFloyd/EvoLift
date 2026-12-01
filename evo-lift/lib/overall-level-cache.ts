@@ -17,7 +17,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { createUserMemoryCache } from "@/lib/user-memory-cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const STORAGE_KEY = "evolift.overall-level.v1";
+const STORAGE_KEY = "evolift.overall-level.v2";
 
 /** Current overall level and the per-exercise levels behind it, for one lifter and day. */
 export type OverallLevelCacheSnapshot = {

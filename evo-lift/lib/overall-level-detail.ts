@@ -1,10 +1,10 @@
 import { bodyweightOnOrBefore, type BodyweightLogEntry } from "@/lib/bodyweight-log";
 import type { ExerciseWorkingSetSample } from "@/lib/insights-data";
 import {
-  classifyExrxLift,
   EXRX_AGE_BAND,
   EXRX_LEVELS,
   exrxLevelFromAverage,
+  exrxLevelProgressScore,
   exrxLevelScore,
   isPublicStandardLift,
   type ExrxLevel,
@@ -37,16 +37,14 @@ export type OverallLevelHistoryPoint = {
   badge: string;
 };
 
-/** Fill from the bottom of the band that rounds to `badge` up to the next band. */
+/** Fill from this level up to the next. An exact level average starts at 0. */
 export function overallLevelProgress(average: number, badge: ExrxLevel): OverallLevelProgress {
   const score = exrxLevelScore(badge);
   const next = EXRX_LEVELS[score + 1] ?? null;
   if (next == null) {
     return { fraction: 1, nextLabel: null };
   }
-  const spanStart = score === 0 ? 0 : score - 0.5;
-  const span = score === 0 ? 0.5 : 1;
-  const fraction = Math.min(1, Math.max(0, (average - spanStart) / span));
+  const fraction = Math.min(1, Math.max(0, average - score));
   return { fraction, nextLabel: next };
 }
 
@@ -84,7 +82,7 @@ export function overallLevelProgressNote(level: {
   const liftsWord = counted === 1 ? "lift" : "lifts";
   const how =
     counted > 0
-      ? `The percent is how far the average of ${counted} recent main ${liftsWord} sits from ${level.badge} toward ${nextLabel}. Each lift counts the same.`
+      ? `The percent is how far the average of ${counted} recent main ${liftsWord} sits from ${level.badge} toward ${nextLabel}. Each lift counts the same, including how far its estimated 1RM sits from its current standard toward the next.`
       : `The percent is how far the average of your recent main lifts sits from ${level.badge} toward ${nextLabel}.`;
   const leftOutSentence =
     leftOut.length === 0
@@ -223,9 +221,16 @@ export type OverallLevelGrade = {
   slug: string;
   label: string;
   level: ExrxLevel;
+  /** Whole level plus progress toward the next standard. Elite is exact. */
+  score: number;
   /** False when the only classifiable best is older than the 8-week window. */
   recent: boolean;
 };
+
+/** Mean progress score. Each counted lift weighs the same. */
+export function overallLevelAverage(lifts: readonly { score: number }[]): number {
+  return lifts.reduce((sum, lift) => sum + lift.score, 0) / lifts.length;
+}
 
 function gradePeak(
   slug: string,
@@ -233,12 +238,16 @@ function gradePeak(
   sex: "female" | "male",
   bodyweightEntries: readonly BodyweightLogEntry[],
   fallbackKg: number | null,
-): ExrxLevel | null {
+): { level: ExrxLevel; score: number } | null {
   const bodyweightKg = bodyweightKgFor(bodyweightEntries, fallbackKg, peak.performedOn);
   if (bodyweightKg == null) {
     return null;
   }
-  return classifyExrxLift(slug, peak.e1rmKg, sex, bodyweightKg);
+  const score = exrxLevelProgressScore(slug, peak.e1rmKg, sex, bodyweightKg);
+  if (score == null) {
+    return null;
+  }
+  return { level: exrxLevelFromAverage(score), score };
 }
 
 function peaksForGrades(samples: readonly ExerciseWorkingSetSample[], asOf: string): Map<string, MainPeak[]> {
@@ -276,9 +285,9 @@ function gradesFromPeaks(input: {
     const peaks = input.peaksBySlug.get(slug) ?? [];
     const recentPeak = bestInWindow(peaks, cutoff, input.asOf);
     if (recentPeak) {
-      const level = gradePeak(slug, recentPeak, input.sex, input.bodyweightEntries, input.bodyweightKg);
-      if (level) {
-        grades.push({ slug, label: recentPeak.label, level, recent: true });
+      const graded = gradePeak(slug, recentPeak, input.sex, input.bodyweightEntries, input.bodyweightKg);
+      if (graded) {
+        grades.push({ slug, label: recentPeak.label, level: graded.level, score: graded.score, recent: true });
       }
       continue;
     }
@@ -286,11 +295,11 @@ function gradesFromPeaks(input: {
     if (olderPeak == null) {
       continue;
     }
-    const level = gradePeak(slug, olderPeak, input.sex, input.bodyweightEntries, input.bodyweightKg);
-    if (level == null) {
+    const graded = gradePeak(slug, olderPeak, input.sex, input.bodyweightEntries, input.bodyweightKg);
+    if (graded == null) {
       continue;
     }
-    grades.push({ slug, label: olderPeak.label, level, recent: false });
+    grades.push({ slug, label: olderPeak.label, level: graded.level, score: graded.score, recent: false });
   }
   return grades;
 }
@@ -332,7 +341,7 @@ function badgeOnDate(
   if (recent.length < OVERALL_LEVEL_MIN_RECENT_LIFTS) {
     return "Provisional";
   }
-  const average = recent.reduce((sum, lift) => sum + exrxLevelScore(lift.level), 0) / recent.length;
+  const average = overallLevelAverage(recent);
   return exrxLevelFromAverage(average);
 }
 

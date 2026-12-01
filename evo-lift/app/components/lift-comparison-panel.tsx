@@ -78,8 +78,10 @@ export function LiftComparisonPanel({
             an age-matched table.
           </p>
           <p>
-            The overall level is the nearest of those labels to the average of Barbell Back Squat, Barbell
-            Bench Press, Barbell Deadlift, and Barbell Overhead Press. Each of those lifts counts the same.
+            The overall level is the highest of those labels the average of Barbell Back Squat, Barbell
+            Bench Press, Barbell Deadlift, and Barbell Overhead Press has reached. Each of those lifts counts the same,
+            including how far its estimated 1RM sits from its current standard toward the next. A lift on a standard
+            starts at that level. Elite stays at Elite.
             A lift counts when it has an estimated 1RM in the last 8 weeks before the end of the range.
             That estimate is the best inside those 8 weeks. An older best outside the window is left out.
             With fewer than 3 of the 4 in that window, the overall level stays provisional. Machine and
