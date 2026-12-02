@@ -221,26 +221,59 @@ describe("dark surfaces", () => {
     assert.ok(contrast(token("--color-red-300"), token("--color-red-50")) >= 3);
   });
 
-  it("lifts cards, keeps control borders heavier, and leaves danger on the card", () => {
+  it("keeps surfaces dark, stripes quiet, and control borders at 3:1", () => {
     const page = token("--background");
-    const field = token("--color-white");
-    const card = token("--color-zinc-50");
-    const cardEdge = token("--color-zinc-200");
+    const inset = token("--color-zinc-50");
+    const card = token("--color-white");
+    const row = token("--color-zinc-100");
+    const hairline = token("--color-zinc-200");
     const controlEdge = token("--color-zinc-300");
-    assert.ok(contrast(card, page) >= 2.2);
-    assert.ok(contrast(field, card) >= 1.4);
-    assert.ok(contrast(cardEdge, field) < contrast(controlEdge, field));
-    assert.ok(contrast(token("--color-red-50"), field) < 1.25);
-    assert.ok(contrast(token("--color-zinc-600"), card) >= 4.5);
-    assert.ok(luminance(token("--color-sky-100")) < luminance(card));
+    const surfaces = [page, inset, card, row];
+    const textTokens = [
+      "--color-zinc-500",
+      "--color-zinc-600",
+      "--color-zinc-700",
+      "--color-zinc-800",
+      "--color-zinc-900",
+      "--color-zinc-950",
+    ];
+
+    assert.ok(luminance(page) <= luminance(inset));
+    assert.ok(luminance(inset) <= luminance(card));
+    assert.ok(luminance(card) < luminance(row));
+    assert.ok(luminance(row) < 0.06);
+    assert.ok(contrast(card, inset) < 1.4);
+    assert.ok(contrast(row, card) >= 1.15);
+    assert.ok(contrast(row, card) < 1.6);
+    assert.ok(contrast(hairline, card) < contrast(controlEdge, card));
+    assert.ok(contrast(hairline, inset) >= 1.6);
+    assert.ok(contrast(controlEdge, card) >= 3);
+    assert.ok(contrast(controlEdge, inset) >= 3);
+    assert.ok(contrast(token("--accent"), card) >= 3);
+    assert.ok(contrast(token("--accent-strong"), card) >= 3);
+    assert.ok(contrast(token("--color-red-50"), card) < 1.25);
+    for (const name of textTokens) {
+      for (const surface of surfaces) {
+        assert.ok(contrast(token(name), surface) >= 4.5, `${name} on ${surface}`);
+      }
+    }
+
+    const neutral = channel(card);
+    const tint = channel(token("--color-sky-50"));
+    assert.ok(tint[2] - tint[0] > neutral[2] - neutral[0] + 0.08);
+    assert.ok(contrast(token("--color-sky-50"), page) < 1.8);
+    assert.ok(luminance(token("--color-sky-100")) > luminance(token("--color-sky-50")));
     assert.ok(luminance(token("--color-sky-700")) > luminance(token("--color-sky-600")));
     assert.ok(contrast(token("--color-sky-900"), token("--color-sky-100")) >= 4.5);
     assert.ok(contrast(token("--color-sky-800"), token("--color-sky-50")) >= 4.5);
-    const logged = channel(card);
-    const next = channel(token("--color-sky-50"));
-    assert.ok(next[2] - logged[2] >= 0.08);
-    assert.ok(logged[0] > next[0]);
     assert.ok(contrast(token("--color-sky-300"), token("--color-sky-50")) >= 2);
+    assert.ok(contrast(token("--color-sky-300"), card) >= 3);
+    assert.ok(contrast(token("--color-zinc-500"), token("--color-sky-100")) >= 4.5);
+
+    const panel = css.match(/\[data-theme="dark"\] \.panel\s*\{([^}]+)\}/);
+    assert.ok(panel);
+    assert.match(panel[1], /border-color:\s*var\(--color-zinc-200\)/);
+    assert.doesNotMatch(panel[1], /background-color/);
   });
 
   it("keeps success, warning, and danger off the steel highlight", () => {

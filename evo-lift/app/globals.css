@@ -56,16 +56,16 @@
   --accent: #95baea;
   --accent-strong: #b1cdf2;
   --accent-soft: #1c2836;
-  --control-surface: #2a384a;
-  --control-hover-bg: #35485c;
-  --control-hover-border: #8eacc4;
-  /* Fields and the filled-button label stay dark. A logged card is neutral; New set uses the steel tint. */
-  --color-white: #2a384a;
-  --color-zinc-50: #4c5462;
-  --color-zinc-100: #5a6270;
-  --color-zinc-200: #7a8492;
-  --color-zinc-300: #8eacc4;
-  --color-zinc-400: #8fa3b8;
+  --control-surface: #1c2736;
+  --control-hover-bg: #303a4e;
+  --control-hover-border: #647890;
+  /* Fields and the filled-button label stay dark. Cards sit one step above the page. */
+  --color-white: #1c2736;
+  --color-zinc-50: #161f2b;
+  --color-zinc-100: #303a4e;
+  --color-zinc-200: #4a5a70;
+  --color-zinc-300: #647890;
+  --color-zinc-400: #92a6ba;
   --color-zinc-500: #a9b9c9;
   --color-zinc-600: #c5d2e0;
   --color-zinc-700: #d5e0eb;
@@ -73,10 +73,10 @@
   --color-zinc-900: #e8eef5;
   --color-zinc-950: #f5f8fb;
   /* Tints stay dark. 600 and 700 are the light steel for the filled button, the current mark, and charts. */
-  --color-sky-50: #34567c;
-  --color-sky-100: #1e3348;
-  --color-sky-200: #4a5e74;
-  --color-sky-300: #8aabd0;
+  --color-sky-50: #203850;
+  --color-sky-100: #2c4a68;
+  --color-sky-200: #4c6882;
+  --color-sky-300: #5c7a96;
   --color-sky-400: #7a96b4;
   --color-sky-500: #b1cdf2;
   --color-sky-600: #749bcc;
@@ -84,10 +84,10 @@
   --color-sky-800: #b1cdf2;
   --color-sky-900: #d1dff2;
   --color-sky-950: #e5ecf5;
-  --sky-50: #34567c;
-  --sky-100: #1e3348;
-  --sky-200: #4a5e74;
-  --sky-300: #8aabd0;
+  --sky-50: #203850;
+  --sky-100: #2c4a68;
+  --sky-200: #4c6882;
+  --sky-300: #5c7a96;
   --sky-400: #7a96b4;
   --sky-500: #b1cdf2;
   --sky-600: #749bcc;
@@ -112,8 +112,8 @@
   --color-amber-900: #fae8c4;
   --color-amber-950: #fdf4e4;
   /* Danger stays red text on the card, not a red plate. */
-  --color-red-50: #323842;
-  --color-red-100: #3c3438;
+  --color-red-50: #382e34;
+  --color-red-100: #44363c;
   --color-red-200: #6e4a52;
   --color-red-300: #b07880;
   --color-red-400: #c48a92;
@@ -122,9 +122,8 @@
   --color-teal-700: #5ee0d0;
 }
 
-/* Cards use the quieter edge. Inputs keep the zinc-300 control border. */
+/* Card outlines stay quieter than the zinc-300 control border. The fill stays the card token. */
 [data-theme="dark"] .panel {
-  background-color: var(--color-zinc-50);
   border-color: var(--color-zinc-200);
 }
 
