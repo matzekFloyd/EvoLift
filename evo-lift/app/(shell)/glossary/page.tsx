@@ -50,6 +50,11 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
       "A named step in a plan, such as Day A or Push. It has its own exercises and targets. Days repeat in order.",
   },
   {
+    term: "Day and night",
+    definition:
+      "A color scheme on this device. The app is light from 7:00 to 19:00 in your time zone, and dark the rest of the time.",
+  },
+  {
     term: "Double progression",
     definition:
       "An optional target suggestion for the next session. The account setting is the default, and Exercise defaults can turn it on or off for one exercise. It stays off until one of those is on. When the plan has a rep range, a hit adds 1 rep toward the upper reps at the same weight. After every working set reaches the upper reps, the next suggestion adds weight and goes back to the lower reps. When the plan has no range, a hit adds 2 reps at the same weight, then adds weight and goes back to the lower reps. Exercise defaults can set how many kilograms that step uses. Without that, the step stays a share of the load. When the lowest working set reaches the lower reps, the next suggestion uses those reps at the same weight. When a working set is under the lower reps, the next suggestion drops the weight and uses the lower reps. On Assisted Dip and Assisted Pull-Up, that weight step removes assistance after the higher target, and adds assistance when a working set is under the lower reps.",
@@ -175,11 +180,6 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
     term: "Suggested target",
     definition:
       "A Loaded (kg) or Assistance (kg) offered for the matching target field, from recent working sets for that exercise. A hit raises Loaded (kg). On Assisted Dip and Assisted Pull-Up, a hit lowers assistance. The field changes only when you apply it.",
-  },
-  {
-    term: "Sunset to sunrise",
-    definition:
-      "A color scheme on this device. The app uses dark surfaces at night and light surfaces during the day, from sunrise and sunset at your location. If location is off, it switches at 7:00 and 19:00 in your time zone.",
   },
   {
     term: "Target assistance (kg)",

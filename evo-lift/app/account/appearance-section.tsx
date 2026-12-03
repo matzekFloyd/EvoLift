@@ -4,44 +4,28 @@ import { SunMoon } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   COLOR_SCHEME_OPTIONS,
-  SUN_FALLBACK_NOTE,
-  SUN_LOCATION_NOTE,
+  DAY_NIGHT_NOTE,
   applyColorScheme,
   readColorScheme,
-  readSunCoords,
-  requestSunCoords,
   writeColorScheme,
   type ColorScheme,
 } from "@/lib/color-scheme";
-import { ActionButton } from "@/app/components/action-button";
 import { SettingsSection, SettingsSectionBody } from "@/app/components/settings-section";
 import { SettingsSectionHeader } from "@/app/components/settings-section-header";
-import { StatusNotice } from "@/app/components/status-notice";
 
 export function AppearanceSection() {
+  // Null until after mount so the saved scheme cannot mismatch server HTML.
   const [scheme, setScheme] = useState<ColorScheme | null>(null);
-  const [hasCoords, setHasCoords] = useState(false);
-  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     setScheme(readColorScheme());
-    setHasCoords(readSunCoords() != null);
   }, []);
 
-  async function choose(next: ColorScheme) {
+  function choose(next: ColorScheme) {
     setScheme(next);
     writeColorScheme(next);
     applyColorScheme();
-    if (next !== "sunset") {
-      return;
-    }
-    setPending(true);
-    await requestSunCoords();
-    setHasCoords(readSunCoords() != null);
-    setPending(false);
   }
-
-  const locationOff = scheme === "sunset" && !hasCoords && !pending;
 
   return (
     <SettingsSection>
@@ -64,7 +48,7 @@ export function AppearanceSection() {
                   name="color-scheme"
                   value={option.id}
                   checked={scheme === option.id}
-                  onChange={() => void choose(option.id)}
+                  onChange={() => choose(option.id)}
                   className="h-4 w-4 accent-sky-700"
                 />
                 {option.label}
@@ -72,21 +56,7 @@ export function AppearanceSection() {
             ))}
           </div>
         </fieldset>
-        {scheme === "sunset" && hasCoords ? (
-          <p className="mt-3 text-sm text-zinc-600">{SUN_LOCATION_NOTE}</p>
-        ) : null}
-        {locationOff ? <StatusNotice className="mt-3" tone="warning" message={SUN_FALLBACK_NOTE} /> : null}
-        {locationOff ? (
-          <ActionButton
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="mt-3"
-            onClick={() => void choose("sunset")}
-          >
-            Use location
-          </ActionButton>
-        ) : null}
+        {scheme === "sunset" ? <p className="mt-3 text-sm text-zinc-600">{DAY_NIGHT_NOTE}</p> : null}
       </SettingsSectionBody>
     </SettingsSection>
   );

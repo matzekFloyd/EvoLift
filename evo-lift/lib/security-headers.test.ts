@@ -43,6 +43,11 @@ describe("buildSecurityHeaders", () => {
       withoutHsts.some((header) => header.key === "Strict-Transport-Security"),
       false,
     );
+    const permissions = withoutHsts.find((header) => header.key === "Permissions-Policy");
+    assert.equal(
+      permissions?.value,
+      "camera=(), microphone=(), geolocation=(), payment=()",
+    );
 
     const withHsts = buildSecurityHeaders({ enableHsts: true });
     const hsts = withHsts.find((header) => header.key === "Strict-Transport-Security");
