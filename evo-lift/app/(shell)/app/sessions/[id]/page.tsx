@@ -381,6 +381,7 @@ function SessionDetailPageContent() {
     setIsMarkingCompleted,
     warmupSuggestionsDisabledExerciseIds,
     maxWarmupSetsByExerciseId,
+    progressionIncrementKgByExerciseId,
     onSessionCompleted: (completed) => {
       void loadSessionLevelUpMessage(
         supabaseBrowserClient,

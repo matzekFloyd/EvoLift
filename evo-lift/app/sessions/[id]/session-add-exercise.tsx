@@ -84,6 +84,7 @@ function AddExerciseSuggestion({
       )}
       exerciseDoubleProgression={props.doubleProgressionByExerciseId.get(draft.exerciseId)}
       progressionIncrementKg={props.progressionIncrementKgByExerciseId.get(draft.exerciseId) ?? null}
+      exerciseSlug={props.exerciseSlugById.get(draft.exerciseId)}
       assistance={isAssistanceExercise(props.exerciseSlugById.get(draft.exerciseId))}
       onApply={({ weightKg, reps }) => {
         setField("targetWeightKg", weightKg);

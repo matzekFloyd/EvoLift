@@ -1,3 +1,4 @@
+import { snapLoadableKg, type LoadEquipment } from "@/lib/loadable-weight";
 import { formatKgAmount, formatRepCount } from "@/lib/milestone-progress";
 
 /** Nearest plate the warmup ladder uses. */
@@ -19,12 +20,17 @@ export type WarmupSuggestion =
 export type WarmupSuggestionInput = {
   targetWeightKg: number | null;
   /**
-   * Bar weight stored on the exercise.
+   * Bar or carriage weight stored on the exercise.
    * It is not a warmup step, and it is not subtracted from the target.
+   * Plate snapping uses the added load only, so the bar stays out of the plate stack.
    */
   baseWeightKg?: number | null;
   /** Keep this many heaviest steps. Null or empty keeps the full ladder. */
   maxSteps?: number | null;
+  /** Missing keeps 2.5 kg plates. A saved increment replaces this. */
+  equipment?: LoadEquipment | null;
+  /** Saved progression increment. Set this and the equipment scale is not used. */
+  incrementKg?: number | null;
 };
 
 type RatioStep = {
@@ -46,10 +52,16 @@ export function roundToNearest2_5Kg(value: number): number {
  * Round each load, then drop a step that is 0 kg or below, a duplicate,
  * within 2.5 kg of the target, or at or above the target.
  * Remaining steps stay in ascending load order. The first of a duplicate pair is kept.
+ * Missing equipment rounds to 2.5 kg. A saved increment replaces the equipment scale.
  */
 export function filterWarmupSteps(
   steps: Array<{ loadKg: number; reps: number }>,
   targetWeightKg: number,
+  options?: {
+    equipment?: LoadEquipment | null;
+    incrementKg?: number | null;
+    baseWeightKg?: number | null;
+  },
 ): WarmupStep[] {
   const targetCents = cents(targetWeightKg);
   const kept: WarmupStep[] = [];
@@ -59,7 +71,12 @@ export function filterWarmupSteps(
     if (!Number.isFinite(step.loadKg)) {
       continue;
     }
-    const loadedKg = roundToNearest2_5Kg(step.loadKg);
+    const loadedKg = snapLoadableKg(step.loadKg, {
+      equipment: options?.equipment ?? "other",
+      incrementKg: options?.incrementKg,
+      baseWeightKg: options?.baseWeightKg,
+      direction: "nearest",
+    });
     const loadedCents = cents(loadedKg);
     if (loadedCents <= 0) {
       continue;
@@ -142,7 +159,14 @@ export function suggestWarmups(input: WarmupSuggestionInput): WarmupSuggestion {
 
   return {
     status: "steps",
-    steps: capWarmupSteps(filterWarmupSteps(rawSteps, targetWeightKg), input.maxSteps),
+    steps: capWarmupSteps(
+      filterWarmupSteps(rawSteps, targetWeightKg, {
+        equipment: input.equipment,
+        incrementKg: input.incrementKg,
+        baseWeightKg: input.baseWeightKg,
+      }),
+      input.maxSteps,
+    ),
   };
 }
 

@@ -176,4 +176,67 @@ describe("suggestWarmups", () => {
     assert.deepEqual(stepsFor(50, 15), withoutBase);
     assert.deepEqual(withoutBase[0], { loadedKg: 20, reps: 8 });
   });
+
+  it("snaps dumbbell warmups onto the rack below and above 10 kg", () => {
+    assert.deepEqual(suggestWarmups({ targetWeightKg: 14, equipment: "dumbbell" }), {
+      status: "steps",
+      steps: [{ loadedKg: 8, reps: 5 }],
+    });
+    assert.deepEqual(suggestWarmups({ targetWeightKg: 30, equipment: "dumbbell" }), {
+      status: "steps",
+      steps: [
+        { loadedKg: 16, reps: 5 },
+        { loadedKg: 22, reps: 3 },
+      ],
+    });
+    assert.deepEqual(suggestWarmups({ targetWeightKg: 54, equipment: "dumbbell" }), {
+      status: "steps",
+      steps: [
+        { loadedKg: 22, reps: 8 },
+        { loadedKg: 32, reps: 5 },
+        { loadedKg: 44, reps: 3 },
+      ],
+    });
+  });
+
+  it("snaps barbell and plate-loaded warmups to symmetric plate totals", () => {
+    const steps = [
+      { loadedKg: 32, reps: 8 },
+      { loadedKg: 44, reps: 5 },
+      { loadedKg: 56, reps: 3 },
+      { loadedKg: 68, reps: 2 },
+    ];
+    assert.deepEqual(suggestWarmups({ targetWeightKg: 80, equipment: "barbell", baseWeightKg: 20 }), {
+      status: "steps",
+      steps,
+    });
+    assert.deepEqual(suggestWarmups({ targetWeightKg: 80, equipment: "plate" }), {
+      status: "steps",
+      steps,
+    });
+    for (const step of steps) {
+      assert.notEqual(step.loadedKg, 0.5);
+      assert.notEqual(step.loadedKg, 1.5);
+    }
+  });
+
+  it("snaps cable warmups to 2.5 kg", () => {
+    assert.deepEqual(suggestWarmups({ targetWeightKg: 80, equipment: "cable" }), {
+      status: "steps",
+      steps: stepsFor(80),
+    });
+  });
+
+  it("lets a saved increment replace the dumbbell rack on warmups", () => {
+    assert.deepEqual(
+      suggestWarmups({ targetWeightKg: 30, equipment: "dumbbell", incrementKg: 1 }),
+      {
+        status: "steps",
+        steps: [
+          { loadedKg: 15, reps: 5 },
+          { loadedKg: 23, reps: 3 },
+        ],
+      },
+    );
+  });
 });

@@ -359,6 +359,7 @@ export function SessionExerciseBlock({
             enabled={targetSuggestionsEnabled(suggestTarget)}
             exerciseDoubleProgression={exerciseDoubleProgression}
             progressionIncrementKg={progressionIncrementKg}
+            exerciseSlug={exerciseSlug}
             assistance={isAssistanceExercise(exerciseSlug)}
             onApply={({ weightKg, reps }) => {
               onTargetsWeightChange(weightKg);
@@ -392,6 +393,8 @@ export function SessionExerciseBlock({
           hasSets={sets.length > 0}
           enabled={warmupSuggestionsEnabled(suggestWarmups)}
           maxSteps={maxWarmupSets}
+          exerciseSlug={exerciseSlug}
+          incrementKg={progressionIncrementKg}
           addDisabled={isPlannedSession || isSavingSet}
           addDisabledTitle={isPlannedSession ? PLANNED_SESSION_SETS_MESSAGE : undefined}
           onAdd={() => onAddWarmups(sessionExercise.id)}
