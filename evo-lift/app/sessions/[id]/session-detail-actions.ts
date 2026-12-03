@@ -15,6 +15,7 @@ import {
 } from "@/lib/session-lifecycle";
 import { getTodayYyyyMmDd, isFutureSessionDate } from "@/lib/session-date";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
+import { loadEquipmentFromSlug } from "@/lib/loadable-weight";
 import { suggestWarmups } from "@/lib/warmup-suggestion";
 import { exerciseIdsToSkipOnComplete } from "./session-exercise-status";
 import {
@@ -108,6 +109,8 @@ export type SessionDetailActionDeps = {
   warmupSuggestionsDisabledExerciseIds: ReadonlySet<string>;
   /** Per-exercise cap; missing or null keeps the full warmup ladder. */
   maxWarmupSetsByExerciseId: ReadonlyMap<string, number | null>;
+  /** Saved per-exercise increment. It replaces the equipment warmup scale. */
+  progressionIncrementKgByExerciseId: ReadonlyMap<string, number | null>;
   onSessionCompleted?: (session: SessionRow) => void;
   onSessionReopened?: () => void;
 };
@@ -165,6 +168,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     setIsMarkingCompleted,
     warmupSuggestionsDisabledExerciseIds,
     maxWarmupSetsByExerciseId,
+    progressionIncrementKgByExerciseId,
   } = deps;
 
   function labelFor(sessionExerciseId: string) {
@@ -380,6 +384,12 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
       baseWeightKg: sessionExercise?.base_weight_kg ?? null,
       maxSteps: sessionExercise
         ? (maxWarmupSetsByExerciseId.get(sessionExercise.exercise_id) ?? null)
+        : null,
+      equipment: loadEquipmentFromSlug(
+        sessionExercise ? exerciseSlugById.get(sessionExercise.exercise_id) : null,
+      ),
+      incrementKg: sessionExercise
+        ? (progressionIncrementKgByExerciseId.get(sessionExercise.exercise_id) ?? null)
         : null,
     });
     if (suggestion.status !== "steps" || suggestion.steps.length === 0) {

@@ -2,6 +2,7 @@
 
 import { ActionButton } from "@/app/components/action-button";
 import { panelInsetClass } from "@/app/components/panel-inset";
+import { loadEquipmentFromSlug } from "@/lib/loadable-weight";
 import {
   WARMUP_SUGGESTION_NOTE,
   formatWarmupStep,
@@ -16,6 +17,10 @@ type WarmupSuggestionProps = {
   enabled?: boolean;
   /** Account cap. Null keeps the full ladder. */
   maxSteps?: number | null;
+  /** Equipment scale when no per-exercise increment is saved. */
+  exerciseSlug?: string | null;
+  /** Saved progression increment. It replaces the equipment scale. */
+  incrementKg?: number | null;
   addDisabled?: boolean;
   addDisabledTitle?: string;
   onAdd: () => void;
@@ -27,6 +32,8 @@ export function WarmupSuggestion({
   hasSets,
   enabled = true,
   maxSteps = null,
+  exerciseSlug = null,
+  incrementKg = null,
   addDisabled = false,
   addDisabledTitle,
   onAdd,
@@ -35,7 +42,13 @@ export function WarmupSuggestion({
     return null;
   }
 
-  const suggestion = suggestWarmups({ targetWeightKg, baseWeightKg, maxSteps });
+  const suggestion = suggestWarmups({
+    targetWeightKg,
+    baseWeightKg,
+    maxSteps,
+    equipment: loadEquipmentFromSlug(exerciseSlug),
+    incrementKg,
+  });
 
   if (suggestion.status === "message") {
     return <p className="mt-3 text-xs text-zinc-600">{suggestion.message}</p>;

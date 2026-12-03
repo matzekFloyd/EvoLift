@@ -107,6 +107,7 @@ export function SessionTargetsSheet({
           enabled={targetSuggestionsEnabled(!targetSuggestionsDisabledExerciseIds.has(exerciseId))}
           exerciseDoubleProgression={exerciseDoubleProgression}
           progressionIncrementKg={progressionIncrementKg}
+          exerciseSlug={exerciseSlug}
           assistance={isAssistanceExercise(exerciseSlug)}
           onApply={({ weightKg, reps }) => {
             onTargetsWeightChange(weightKg);

@@ -6,6 +6,7 @@ import { ChangeMark, type ChangeDirection } from "@/app/components/change-mark";
 import { PanelInset } from "@/app/components/panel-inset";
 import { StatusNotice } from "@/app/components/status-notice";
 import { loadDoubleProgressionPreference } from "@/lib/double-progression-preference";
+import { loadEquipmentFromSlug } from "@/lib/loadable-weight";
 import { loadTargetWeightHistory } from "@/lib/target-weight-history";
 import { formatKgAmount, formatRepCount } from "@/lib/milestone-progress";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
@@ -108,6 +109,8 @@ type TargetWeightSuggestionProps = {
   exerciseDoubleProgression?: boolean | null;
   /** Null and missing keep the load-based weight step. */
   progressionIncrementKg?: number | null;
+  /** Equipment scale when no per-exercise increment is saved. */
+  exerciseSlug?: string | null;
   /** Assisted Dip and Assisted Pull-Up. A hit suggests less assistance. */
   assistance?: boolean;
   onApply: (next: { weightKg: string; reps: string | null }) => void;
@@ -124,6 +127,7 @@ export function TargetWeightSuggestion({
   enabled = true,
   exerciseDoubleProgression = null,
   progressionIncrementKg = null,
+  exerciseSlug = null,
   assistance = false,
   onApply,
 }: TargetWeightSuggestionProps) {
@@ -177,6 +181,7 @@ export function TargetWeightSuggestion({
       }),
       assistance,
       progressionIncrementKg,
+      equipment: loadEquipmentFromSlug(exerciseSlug),
       repRange: resolvePlanRepRange(parsePlannedReps(planRepsMin ?? ""), parsePlannedReps(planRepsMax ?? "")),
     });
   }, [
@@ -187,6 +192,7 @@ export function TargetWeightSuggestion({
     history,
     planRepsMax,
     planRepsMin,
+    exerciseSlug,
     plannedReps,
     progressionIncrementKg,
   ]);

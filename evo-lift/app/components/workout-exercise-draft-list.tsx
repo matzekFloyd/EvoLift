@@ -260,6 +260,7 @@ export function WorkoutExerciseDraftList({
         progressionIncrementKg={
           exerciseDefaultsById.get(row.exerciseId)?.progression_increment_kg ?? null
         }
+        exerciseSlug={exerciseSlugById.get(row.exerciseId)}
         assistance={isAssistanceExercise(exerciseSlugById.get(row.exerciseId))}
         onApply={({ weightKg, reps }) => {
           updateExerciseRow(index, "targetWeightKg", weightKg);
