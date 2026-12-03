@@ -81,7 +81,7 @@ Example:
 
 ## Color intent
 
-Color is **role**, not decoration. The forward color is a dark steel blue (OKLCH hue about 255), darker than the previous bright sky. The utilities are still `sky-*`. That scale is defined in `app/globals.css` from `lib/steel-blue.ts`. Settings can follow the system, stay light, stay dark, or switch from sunset to sunrise. On a dark surface the same hue is the lighter steel (`#95baea` on `#10171f`), and the filled button uses dark text. Non-blue hues exist for status and data — not for making quiet screens “pop.”
+Color is **role**, not decoration. The forward color is a dark steel blue (OKLCH hue about 255), darker than the previous bright sky. The utilities are still `sky-*`. That scale is defined in `app/globals.css` from `lib/steel-blue.ts`. Settings can follow the system, stay light, stay dark, or follow day and night (light from 7:00 to 19:00 in the local time zone). On a dark surface the same hue is the lighter steel (`#95baea` on `#10171f`), and the filled button uses dark text. Non-blue hues exist for status and data — not for making quiet screens “pop.”
 
 A quiet screen with **one** filled dark blue CTA in the focal area is correct. A screen with many blue chips, fills, and icons is not more on-brand.
 

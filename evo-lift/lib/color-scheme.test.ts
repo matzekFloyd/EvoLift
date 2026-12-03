@@ -8,14 +8,10 @@ import { colorSchemeBootScript } from "./color-scheme-boot";
 import {
   COLOR_SCHEME_OPTIONS,
   COLOR_SCHEME_STORAGE_KEY,
-  SUN_COORDS_STORAGE_KEY,
-  SUN_FALLBACK_NOTE,
+  DAY_NIGHT_NOTE,
   isDarkAt,
-  nextSunsetChange,
+  nextDayNightChange,
   parseColorScheme,
-  parseSunCoords,
-  solarDay,
-  type SunCoords,
 } from "./color-scheme";
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,16 +78,11 @@ function bootTheme(storage: Record<string, string>, prefersDark: boolean, at: Da
   return attributes.get("data-theme") ?? null;
 }
 
-function localSolarCoords(): SunCoords {
-  const offsetHours = -new Date().getTimezoneOffset() / 60;
-  return { latitude: 0, longitude: Math.max(-180, Math.min(180, offsetHours * 15)) };
-}
-
 describe("color scheme choice", () => {
-  it("offers System, Light, Dark, and Sunset to sunrise", () => {
+  it("offers System, Light, Dark, and Day and night", () => {
     assert.deepEqual(
       COLOR_SCHEME_OPTIONS.map((option) => option.label),
-      ["System", "Light", "Dark", "Sunset to sunrise"],
+      ["System", "Light", "Dark", "Day and night"],
     );
   });
 
@@ -99,58 +90,31 @@ describe("color scheme choice", () => {
     assert.equal(parseColorScheme(null), "system");
     assert.equal(parseColorScheme("sepia"), "system");
     assert.equal(parseColorScheme("dark"), "dark");
-  });
-
-  it("rejects a location that is not a coordinate pair", () => {
-    assert.equal(parseSunCoords(null), null);
-    assert.equal(parseSunCoords("{"), null);
-    assert.equal(parseSunCoords(JSON.stringify({ latitude: 91, longitude: 0 })), null);
-    assert.deepEqual(parseSunCoords(JSON.stringify({ latitude: 59.9, longitude: 10.7 })), {
-      latitude: 59.9,
-      longitude: 10.7,
-    });
+    assert.equal(parseColorScheme("sunset"), "sunset");
   });
 });
 
-describe("sunset to sunrise", () => {
-  const noon = new Date(2024, 5, 21, 12, 0, 0);
-  const night = new Date(2024, 5, 21, 1, 0, 0);
-
-  it("uses 7:00 and 19:00 when location is missing", () => {
-    assert.equal(SUN_FALLBACK_NOTE.includes("7:00"), true);
-    assert.equal(SUN_FALLBACK_NOTE.includes("19:00"), true);
+describe("day and night", () => {
+  it("is light from 7:00 to 19:00 in the local time zone", () => {
+    assert.equal(DAY_NIGHT_NOTE.includes("7:00"), true);
+    assert.equal(DAY_NIGHT_NOTE.includes("19:00"), true);
     assert.equal(
-      isDarkAt({ scheme: "sunset", at: new Date(2024, 5, 21, 8, 0), coords: null, prefersDark: true }),
+      isDarkAt({ scheme: "sunset", at: new Date(2024, 5, 21, 8, 0), prefersDark: true }),
       false,
     );
     assert.equal(
-      isDarkAt({ scheme: "sunset", at: new Date(2024, 5, 21, 6, 59), coords: null, prefersDark: false }),
+      isDarkAt({ scheme: "sunset", at: new Date(2024, 5, 21, 6, 59), prefersDark: false }),
       true,
     );
     assert.equal(
-      isDarkAt({ scheme: "sunset", at: new Date(2024, 5, 21, 19, 0), coords: null, prefersDark: false }),
+      isDarkAt({ scheme: "sunset", at: new Date(2024, 5, 21, 19, 0), prefersDark: false }),
       true,
     );
   });
 
-  it("is light at local noon and dark at local midnight near the equator", () => {
-    const coords = localSolarCoords();
-    assert.equal(isDarkAt({ scheme: "sunset", at: noon, coords, prefersDark: true }), false);
-    assert.equal(isDarkAt({ scheme: "sunset", at: night, coords, prefersDark: false }), true);
-  });
-
-  it("stays light through a polar day and dark through a polar night", () => {
-    const summer = { latitude: 89, longitude: 0 };
-    const winter = { latitude: -89, longitude: 0 };
-    assert.equal(solarDay(noon, summer).kind, "always-up");
-    assert.equal(solarDay(noon, winter).kind, "always-down");
-    assert.equal(isDarkAt({ scheme: "sunset", at: night, coords: summer, prefersDark: false }), false);
-    assert.equal(isDarkAt({ scheme: "sunset", at: noon, coords: winter, prefersDark: false }), true);
-  });
-
-  it("schedules the next fallback boundary after the current minute", () => {
+  it("schedules the next boundary after the current minute", () => {
     const morning = new Date(2024, 5, 21, 6, 30, 0);
-    const next = nextSunsetChange(morning, null);
+    const next = nextDayNightChange(morning);
     assert.equal(next.getHours(), 7);
     assert.equal(next.getMinutes(), 0);
     assert.ok(next.getTime() > morning.getTime());
@@ -159,7 +123,6 @@ describe("sunset to sunrise", () => {
 
 describe("color scheme boot script", () => {
   const at = new Date(2024, 5, 21, 12, 0, 0);
-  const coords = localSolarCoords();
 
   it("matches the saved choice before paint", () => {
     const cases: Array<{ storage: Record<string, string>; prefersDark: boolean; dark: boolean }> = [
@@ -169,12 +132,9 @@ describe("color scheme boot script", () => {
       { storage: { [COLOR_SCHEME_STORAGE_KEY]: "dark" }, prefersDark: false, dark: true },
       { storage: { [COLOR_SCHEME_STORAGE_KEY]: "sunset" }, prefersDark: true, dark: false },
       {
-        storage: {
-          [COLOR_SCHEME_STORAGE_KEY]: "sunset",
-          [SUN_COORDS_STORAGE_KEY]: JSON.stringify(coords),
-        },
+        storage: { [COLOR_SCHEME_STORAGE_KEY]: "sunset" },
         prefersDark: true,
-        dark: isDarkAt({ scheme: "sunset", at, coords, prefersDark: true }),
+        dark: isDarkAt({ scheme: "sunset", at, prefersDark: true }),
       },
     ];
 
