@@ -488,12 +488,12 @@ function NewSessionPageContent() {
     <PageShell className={isCompactView ? "pb-36" : undefined}>
       <div className="flex items-center justify-between gap-3">
         <h1 className={pageTitleClassName}>New workout session</h1>
-        {isCompactView ? null : (
+        <div className="hidden shrink-0 lg:block">
           <ActionButton type="button" onClick={goBack} variant="secondary" size="md">
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Back
           </ActionButton>
-        )}
+        </div>
       </div>
       {draftGate === "blocked" && blockedDraft ? (
         <div className="space-y-2">

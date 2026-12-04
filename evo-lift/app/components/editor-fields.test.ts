@@ -26,6 +26,8 @@ describe("editor fields", () => {
   });
 
   it("shares the heading and notes on the plan and template editors", () => {
+    const heading = readRepo("evo-lift", "app", "components", "editor-chrome.tsx");
+    assert.match(heading, /hidden shrink-0 lg:block/);
     const plan = readRepo("evo-lift", "app", "plans", "plan-editor-client.tsx");
     const template = readRepo("evo-lift", "app", "templates", "template-editor-client.tsx");
     for (const source of [plan, template]) {
