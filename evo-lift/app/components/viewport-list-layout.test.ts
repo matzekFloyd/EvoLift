@@ -43,6 +43,14 @@ describe("viewport list layout", () => {
     assert.match(css, /overflow:\s*hidden/);
   });
 
+  it("scrolls Profile personal records inside the viewport", () => {
+    const page = readRepo("evo-lift", "app", "(shell)", "app", "profile", "page.tsx");
+    const list = readRepo("evo-lift", "app", "profile", "profile-records-list.tsx");
+    assert.match(page, /viewportFit/);
+    assert.match(page, /viewportListPanelClassName/);
+    assert.match(list, /viewportListScrollClassName/);
+  });
+
   it("fits Exercises, Plans, and Templates, and scrolls each list inside the table", () => {
     const table = readRepo("evo-lift", "app", "components", "named-list-table.tsx");
     assert.match(table, /viewportListScrollClassName/);

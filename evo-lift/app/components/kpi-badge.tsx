@@ -12,6 +12,8 @@ type KpiBadgeProps = {
   className?: string;
   /** Replaces the default semibold value. Exercise detail uses this so the tiles stay quieter than the insight. */
   valueClassName?: string;
+  /** Replaces the default label size. */
+  labelClassName?: string;
 };
 
 export function KpiBadge({
@@ -23,6 +25,7 @@ export function KpiBadge({
   tone = "sky",
   className,
   valueClassName,
+  labelClassName = "text-[10px]",
 }: KpiBadgeProps) {
   const emerald = tone === "success";
   const shellClasses =
@@ -55,7 +58,7 @@ export function KpiBadge({
       aria-label={description ?? `${label}: ${value}`}
     >
       <p
-        className={`inline-flex items-center justify-center gap-0.5 text-[10px] font-medium [&_svg]:h-3.5 [&_svg]:w-3.5 ${labelClasses}`}
+        className={`inline-flex items-center justify-center gap-0.5 font-medium [&_svg]:h-3.5 [&_svg]:w-3.5 ${labelClassName} ${labelClasses}`}
       >
         {icon}
         {label}

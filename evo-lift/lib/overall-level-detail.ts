@@ -59,7 +59,7 @@ function joinLabels(labels: string[]): string {
 }
 
 /**
- * How the percent is placed between this level and the next, and which counted lifts are still below the next level.
+ * How the percentage is placed between this level and the next, and which counted lifts are still below the next level.
  * Null at Elite and while the overall level is provisional.
  */
 export function overallLevelProgressNote(level: {
@@ -82,8 +82,8 @@ export function overallLevelProgressNote(level: {
   const liftsWord = counted === 1 ? "lift" : "lifts";
   const how =
     counted > 0
-      ? `The percent is how far the average of ${counted} recent main ${liftsWord} sits from ${level.badge} toward ${nextLabel}. Each lift counts the same, including how far its estimated 1RM sits from its current standard toward the next.`
-      : `The percent is how far the average of your recent main lifts sits from ${level.badge} toward ${nextLabel}.`;
+      ? `The percentage is how far the average of ${counted} recent main ${liftsWord} sits from ${level.badge} toward ${nextLabel}. Each lift counts the same, including how far its estimated 1RM sits from its current standard toward the next.`
+      : `The percentage is how far the average of your recent main lifts sits from ${level.badge} toward ${nextLabel}.`;
   const leftOutSentence =
     leftOut.length === 0
       ? null

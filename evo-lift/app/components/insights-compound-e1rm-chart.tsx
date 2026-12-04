@@ -34,14 +34,19 @@ import { zoomedWeightAxisDomain } from "@/lib/exercise-session-weight-chart";
 type InsightsCompoundE1rmChartProps = {
   series: InsightsCompoundE1rmSeries[];
   events?: readonly ChartEvent[];
+  /** Below `md`, only this lift's chart is shown. From `md` up, every lift stays in the grid. */
+  phoneFocusSlug?: string | null;
 };
 
 function CompoundE1rmMiniChart({
   item,
   events,
+  hideNameBelowMd,
 }: {
   item: InsightsCompoundE1rmSeries;
   events: readonly ChartEvent[];
+  /** Phone tabs already name the lift, so the chart row keeps the kilograms. */
+  hideNameBelowMd: boolean;
 }) {
   const [isCompactView, setIsCompactView] = useState(false);
 
@@ -98,7 +103,7 @@ function CompoundE1rmMiniChart({
     return (
       <div className="rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm shadow-sm">
         <p className="font-medium text-zinc-800">
-          {item.shortLabel} · {formatDateOnlyForLocale(source.performedOn)}
+          {item.label} · {formatDateOnlyForLocale(source.performedOn)}
         </p>
         <p className="text-zinc-700">Estimated 1RM: {source.e1rmKg.toFixed(1)} kg</p>
         <p className="text-zinc-500">
@@ -109,20 +114,26 @@ function CompoundE1rmMiniChart({
     );
   };
 
+  const stats = (
+    <p className="text-sm text-zinc-800">
+      {latestText ? <span className="font-medium tabular-nums">{latestText}</span> : null}
+      {latestText && changeText ? " · " : null}
+      {changeText}
+    </p>
+  );
+
   return (
     <div className="min-w-0">
-      <div className="flex items-center justify-between gap-2">
+      <div className={hideNameBelowMd ? "max-md:hidden" : undefined}>
         <p className="min-w-0 text-sm font-medium text-zinc-800">
           <ExerciseName slug={item.slug}>
-            <span className="truncate">{item.shortLabel}</span>
+            <span className="block truncate" title={item.label}>
+              {item.label}
+            </span>
           </ExerciseName>
         </p>
-        <p className="truncate text-xs text-zinc-500" title={item.label}>
-          {latestText}
-          {latestText ? " · " : ""}
-          {changeText}
-        </p>
       </div>
+      <div className={hideNameBelowMd ? "md:mt-0.5" : "mt-0.5"}>{stats}</div>
       {legendItems.length > 0 ? (
         <div className="mt-1">
           <ChartSeriesLegend items={legendItems} />
@@ -171,7 +182,7 @@ function CompoundE1rmMiniChart({
       <div className="mt-2">
         <ChartTextAlternative
           model={withChartEventColumn(
-            compoundE1rmChartText(item.shortLabel, item.points),
+            compoundE1rmChartText(item.label, item.points),
             markers,
             new Map(item.points.map((point) => [point.sessionId, point.xTickLabel])),
           )}
@@ -184,6 +195,7 @@ function CompoundE1rmMiniChart({
 export function InsightsCompoundE1rmChart({
   series,
   events = [],
+  phoneFocusSlug = null,
 }: InsightsCompoundE1rmChartProps) {
   if (series.length === 0) {
     return (
@@ -195,9 +207,26 @@ export function InsightsCompoundE1rmChart({
   }
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div
+      className={
+        phoneFocusSlug != null ? "grid gap-5 md:grid-cols-2" : "grid gap-5 sm:grid-cols-2"
+      }
+    >
       {series.map((item) => (
-        <CompoundE1rmMiniChart key={item.slug} item={item} events={events} />
+        <div
+          key={item.slug}
+          className={
+            phoneFocusSlug != null && phoneFocusSlug !== item.slug
+              ? "max-md:hidden"
+              : "min-w-0 w-full"
+          }
+        >
+          <CompoundE1rmMiniChart
+            item={item}
+            events={events}
+            hideNameBelowMd={phoneFocusSlug != null}
+          />
+        </div>
       ))}
     </div>
   );

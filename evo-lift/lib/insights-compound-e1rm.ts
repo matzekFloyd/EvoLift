@@ -4,12 +4,12 @@ import {
 } from "@/lib/exercise-session-e1rm-chart";
 import type { ExerciseWorkingSetSample } from "@/lib/insights-data";
 
-/** ExRx public-standard compounds, in display order for the Insights overview. */
+/** ExRx public-standard compounds, alphabetical by exercise name. */
 export const INSIGHTS_COMPOUND_E1RM_LIFTS = [
-  { slug: "back-squat", shortLabel: "Squat" },
-  { slug: "barbell-bench-press", shortLabel: "Bench" },
-  { slug: "deadlift", shortLabel: "Deadlift" },
-  { slug: "overhead-press", shortLabel: "Press" },
+  { slug: "back-squat", shortLabel: "Barbell Back Squat" },
+  { slug: "barbell-bench-press", shortLabel: "Barbell Bench Press" },
+  { slug: "deadlift", shortLabel: "Barbell Deadlift" },
+  { slug: "overhead-press", shortLabel: "Barbell Overhead Press" },
 ] as const;
 
 export type InsightsCompoundE1rmSeries = {

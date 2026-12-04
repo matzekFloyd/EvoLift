@@ -12,7 +12,7 @@ export function OverallLevelBody({ level, className }: OverallLevelBodyProps) {
   return (
     <svg
       viewBox={LEVEL_FIGURE_VIEW_BOX}
-      className={["h-36 w-auto", className].filter(Boolean).join(" ")}
+      className={["w-auto", className].filter(Boolean).join(" ")}
       aria-hidden
     >
       <path d={figure.body} className="fill-sky-500 stroke-sky-950" strokeWidth="1.6" strokeLinejoin="round" />

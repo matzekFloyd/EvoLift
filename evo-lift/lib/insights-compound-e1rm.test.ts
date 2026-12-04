@@ -46,8 +46,9 @@ describe("buildInsightsCompoundE1rmSeries", () => {
       series.map((item) => item.slug),
       ["back-squat", "barbell-bench-press"],
     );
-    assert.equal(series[0]?.shortLabel, "Squat");
-    assert.equal(series[0]?.points[0]?.e1rmKg, expected);
+    const squat = series.find((item) => item.slug === "back-squat");
+    assert.equal(squat?.shortLabel, "Barbell Back Squat");
+    assert.equal(squat?.points[0]?.e1rmKg, expected);
   });
 
   it("omits compounds with only high-rep sets", () => {

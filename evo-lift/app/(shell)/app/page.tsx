@@ -459,11 +459,11 @@ export default function Home() {
           disabled={dateFrom === defaultDateRange.from && dateTo === defaultDateRange.to}
           variant="secondary"
           size="sm"
-          className="text-sm font-normal text-amber-800 hover:text-amber-900"
+          className="text-sm font-normal text-amber-800 hover:text-amber-900 max-md:w-9 max-md:px-0"
           iconColor="amber"
         >
           <FilterX className="h-3.5 w-3.5" aria-hidden />
-          Clear filters
+          <span className="sr-only md:not-sr-only">Clear filters</span>
         </ActionButton>
       }
     />

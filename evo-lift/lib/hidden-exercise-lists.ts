@@ -1,6 +1,6 @@
 export type ExerciseListScope = "used" | "all";
 
-/** Working-set samples for Insights lists: progress, lift comparison, personal bests, and the 1RM chart. */
+/** Working-set samples for Insights lists: progress, lift comparison, and the 1RM chart. */
 export function visibleInsightExerciseSets<T extends { exerciseId: string }>(
   samples: readonly T[],
   hiddenExerciseIds: ReadonlySet<string>,

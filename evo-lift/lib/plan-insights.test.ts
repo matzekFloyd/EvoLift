@@ -138,7 +138,10 @@ describe("buildPlanInsights", () => {
       squat?.points.map((point) => point.e1rmKg),
       [120, 128.3],
     );
-    assert.equal(planLiftsQuietText(insights.lifts), "No working sets for bench or press.");
+    assert.equal(
+      planLiftsQuietText(insights.lifts),
+      "No working sets for barbell bench press or barbell overhead press.",
+    );
     assert.equal(bench?.summary, "No working sets");
     assert.equal(deadlift?.summary, "154.0 kg");
     assert.equal(deadlift?.changeKg, null);

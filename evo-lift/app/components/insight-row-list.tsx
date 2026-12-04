@@ -118,7 +118,14 @@ function insightRowCopy(row: InsightRow): { first: ReactNode; rest: ReactNode } 
   };
 }
 
-export function InsightRowList({ rows }: { rows: InsightRow[] }) {
+export function InsightRowList({
+  rows,
+  hideBadge = false,
+}: {
+  rows: InsightRow[];
+  /** When the list is already filtered by a pace tab, the badge repeats the tab. */
+  hideBadge?: boolean;
+}) {
   if (rows.length === 0) {
     return null;
   }
@@ -130,9 +137,11 @@ export function InsightRowList({ rows }: { rows: InsightRow[] }) {
           <li key={row.id} className="px-3 py-2.5">
             <div className="flex items-start justify-between gap-x-3">
               <div className="min-w-0 flex-1">{first}</div>
-              <StatusBadge tone={row.badgeTone} description={row.badgeDescription}>
-                {row.badge}
-              </StatusBadge>
+              {hideBadge ? null : (
+                <StatusBadge tone={row.badgeTone} description={row.badgeDescription}>
+                  {row.badge}
+                </StatusBadge>
+              )}
             </div>
             {rest ? <div className="mt-1">{rest}</div> : null}
           </li>

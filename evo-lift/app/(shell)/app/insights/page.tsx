@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense, type ReactNode } from "react";
 import { FilterX } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ActionButton } from "@/app/components/action-button";
@@ -11,7 +11,10 @@ import {
   INSIGHTS_WEEKLY_CHART_HEIGHT_CLASS,
 } from "@/app/components/content-placeholder-layout";
 import { CollapsibleSection } from "@/app/components/collapsible-section";
+import { InfoPopover } from "@/app/components/info-popover";
+import { mobileTabPanelClassName } from "@/app/components/mobile-tab-panel";
 import { KpiBadge } from "@/app/components/kpi-badge";
+import { SegmentedTabs } from "@/app/components/segmented-tabs";
 import { kpiBadgeTone } from "@/app/components/kpi-badge-tone";
 import { ExerciseProgressPanel } from "@/app/components/exercise-progress-panel";
 import {
@@ -19,7 +22,6 @@ import {
   InsightsWeeklyVolumeChart,
 } from "@/app/components/chart-dynamic";
 import { LiftComparisonPanel } from "@/app/components/lift-comparison-panel";
-import { PersonalBestsPanel } from "@/app/components/personal-bests-panel";
 import { applyDateRangePreset } from "@/app/components/date-range-presets";
 import { DateRangeFields } from "@/app/components/date-range-fields";
 import { pageTitleClassName } from "@/app/components/page-density";
@@ -35,7 +37,6 @@ import { visibleInsightExerciseSets } from "@/lib/hidden-exercise-lists";
 import { loadPlanSwitchEvents, type ChartEvent } from "@/lib/chart-event-markers";
 import { buildInsightsCompoundE1rmSeries } from "@/lib/insights-compound-e1rm";
 import { resolveLifterAge } from "@/lib/body-metrics";
-import { loadExerciseMetadata } from "@/lib/exercise-metadata-cache";
 import {
   loadCachedInsightsHistory,
   loadUserStrengthProfile,
@@ -44,7 +45,6 @@ import {
   type WeeklyVolumePoint,
   type WorkoutActivityPoint,
 } from "@/lib/insights-data";
-import { buildPersonalBestRows } from "@/lib/personal-bests";
 import {
   formatInsightsVolumeKg,
   insightsActivityTotals,
@@ -57,11 +57,45 @@ import {
   insightsComparisonPeriodName,
   insightsMarkedRange,
 } from "@/app/insights/insights-range";
+import {
+  INSIGHTS_CHART_VIEWS,
+  INSIGHTS_LIFT_VIEWS,
+  INSIGHTS_MOBILE_TABS,
+  insightsActiveE1rmSlug,
+  insightsKpiGridClassName,
+  insightsLiftViewForLevelDetails,
+  type InsightsChartView,
+  type InsightsLiftView,
+  type InsightsMobileTab,
+} from "@/app/insights/insights-mobile-layout";
 import { getInsightsPresetRange, insightsLevelDetailsRequested, insightsOpeningDates } from "@/app/insights/insights-presets";
 import { useOverallLevelCache } from "@/app/components/use-overall-level-cache";
 import { getTodayYyyyMmDd } from "@/lib/session-date";
 import { exerciseProgressWithCachedLevel, cachedOverallLevelCoversRange } from "@/lib/overall-level-cache";
 import { rememberedUserId } from "@/lib/signed-in-memory";
+
+function InsightsTabPanel({
+  tab,
+  active,
+  className,
+  children,
+}: {
+  tab: InsightsMobileTab;
+  active: InsightsMobileTab;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      id={`insights-sections-panel-${tab}`}
+      role="tabpanel"
+      aria-labelledby={`insights-sections-tab-${tab}`}
+      className={mobileTabPanelClassName(active === tab, className)}
+    >
+      {children}
+    </div>
+  );
+}
 
 const emptyLifterProfile: LifterProfile = {
   sex: null,
@@ -79,6 +113,10 @@ function InsightsPageContent() {
   const [levelUserId, setLevelUserId] = useState<string | null>(() => rememberedUserId());
   const { snapshot: levelSnapshot } = useOverallLevelCache(levelUserId, { load: false });
   const [openLevelDetails, setOpenLevelDetails] = useState(false);
+  const [mobileTab, setMobileTab] = useState<InsightsMobileTab>("summary");
+  const [liftView, setLiftView] = useState<InsightsLiftView>("progress");
+  const [chartView, setChartView] = useState<InsightsChartView>("e1rm");
+  const [e1rmSlug, setE1rmSlug] = useState<string | null>(null);
   const [levelDetailsChecked, setLevelDetailsChecked] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -95,9 +133,6 @@ function InsightsPageContent() {
   const [basePoints, setBasePoints] = useState<WorkoutActivityPoint[]>([]);
   const [weeklyVolumeBase, setWeeklyVolumeBase] = useState<WeeklyVolumePoint[]>([]);
   const [exerciseSets, setExerciseSets] = useState<ExerciseWorkingSetSample[]>([]);
-  const [catalogExercises, setCatalogExercises] = useState<
-    Array<{ id: string; slug: string; label: string }>
-  >([]);
   const [hiddenExerciseIds, setHiddenExerciseIds] = useState<Set<string>>(() => new Set());
   const [lifterProfile, setLifterProfile] = useState<LifterProfile>(emptyLifterProfile);
   const [planEvents, setPlanEvents] = useState<ChartEvent[]>([]);
@@ -105,7 +140,12 @@ function InsightsPageContent() {
   const loadRequestRef = useRef(0);
 
   useLayoutEffect(() => {
-    setOpenLevelDetails(insightsLevelDetailsRequested(window.location.hash));
+    const requested = insightsLevelDetailsRequested(window.location.hash);
+    setOpenLevelDetails(requested);
+    if (requested) {
+      setMobileTab("lifts");
+      setLiftView(insightsLiftViewForLevelDetails(true));
+    }
     setLevelDetailsChecked(true);
   }, []);
 
@@ -139,12 +179,11 @@ function InsightsPageContent() {
       }
 
       try {
-        const [history, profile, catalog, hiddenResult, loadedPlanEvents] = await Promise.all([
+        const [history, profile, hiddenResult, loadedPlanEvents] = await Promise.all([
           loadCachedInsightsHistory(supabaseBrowserClient, session.user.id, historyWindow, {
             fresh: mode === "refresh",
           }),
           loadUserStrengthProfile(supabaseBrowserClient, session.user.id),
-          loadExerciseMetadata(supabaseBrowserClient, { ttlMs: 5 * 60 * 1000 }),
           supabaseBrowserClient
             .from("user_hidden_exercises")
             .select("exercise_id")
@@ -167,7 +206,6 @@ function InsightsPageContent() {
         setBasePoints(points);
         setWeeklyVolumeBase(weekly);
         setExerciseSets(sets);
-        setCatalogExercises(catalog.map((row) => ({ id: row.id, slug: row.slug, label: row.label })));
         setHiddenExerciseIds(new Set((hiddenResult.data ?? []).map((row) => row.exercise_id)));
         setPlanEvents(loadedPlanEvents);
         setLifterProfile({
@@ -354,11 +392,9 @@ function InsightsPageContent() {
     });
     return buildInsightsCompoundE1rmSeries(inRange);
   }, [dateFrom, dateTo, listedExerciseSets]);
-
-  const personalBestRows = useMemo(
-    () =>
-      buildPersonalBestRows(catalogExercises, listedExerciseSets),
-    [catalogExercises, listedExerciseSets],
+  const activeE1rmSlug = insightsActiveE1rmSlug(
+    compoundE1rmSeries.map((item) => item.slug),
+    e1rmSlug,
   );
 
   const hasTrendChartData = weeklyVolumeFiltered.length > 0;
@@ -405,126 +441,225 @@ function InsightsPageContent() {
                 disabled={insightsClearFiltersDisabled(dateFrom, dateTo, presetToday)}
                 variant="secondary"
                 size="sm"
-                className="text-sm font-normal text-amber-800 hover:text-amber-900"
+                className="text-sm font-normal text-amber-800 hover:text-amber-900 max-md:w-9 max-md:px-0"
                 iconColor="amber"
               >
                 <FilterX className="h-3.5 w-3.5" aria-hidden />
-                Clear filters
+                <span className="sr-only md:not-sr-only">Clear filters</span>
               </ActionButton>
             }
           />
         </PanelInset>
         {errorMessage ? (
           <StatusNotice message={errorMessage} tone="error" />
-        ) : isLoading || !levelDetailsChecked ? (
-          <div className="space-y-3">
-            <ContentPlaceholder
-              label="Loading insights..."
-              rows={INSIGHTS_KPI_PLACEHOLDER_COUNT}
-              rowClassName={INSIGHTS_KPI_PLACEHOLDER_CLASS}
-              barsClassName="grid gap-2 sm:grid-cols-3"
-            />
-            {levelSection}
-            <ContentPlaceholder rowClassName={INSIGHTS_WEEKLY_CHART_HEIGHT_CLASS} />
-          </div>
-        ) : filteredPoints.length === 0 ? (
+        ) : !isLoading && levelDetailsChecked && filteredPoints.length === 0 ? (
           <p className="text-sm text-zinc-600">
             No workout data in this range yet. Log sessions to unlock insights.
           </p>
         ) : (
           <div className="space-y-3">
-            <div className="grid gap-2 sm:grid-cols-3">
-              <KpiBadge
-                label="Workouts"
-                value={String(summary.workouts)}
-                note={kpiNotes?.workouts}
-                description="Workout sessions in the selected range."
-                tone={kpiBadgeTone("count")}
+            <SegmentedTabs
+              value={mobileTab}
+              onChange={setMobileTab}
+              options={INSIGHTS_MOBILE_TABS.map((tab) => ({ value: tab.id, label: tab.label }))}
+              className="md:hidden"
+              buttonLayout="equal-row"
+              buttonMinWidthClassName="min-w-0"
+              tabListAriaLabel="Insights sections"
+              a11yIdPrefix="insights-sections"
+            />
+            <InsightsTabPanel tab="summary" active={mobileTab}>
+              {isLoading || !levelDetailsChecked ? (
+                <ContentPlaceholder
+                  label="Loading insights..."
+                  rows={INSIGHTS_KPI_PLACEHOLDER_COUNT}
+                  rowClassName={INSIGHTS_KPI_PLACEHOLDER_CLASS}
+                  barsClassName={insightsKpiGridClassName}
+                />
+              ) : (
+                <div className="space-y-3">
+                  <div className={insightsKpiGridClassName}>
+                    <KpiBadge
+                      label="Workouts"
+                      value={String(summary.workouts)}
+                      note={kpiNotes?.workouts}
+                      description="Workout sessions in the selected range."
+                      tone={kpiBadgeTone("count")}
+                    />
+                    <KpiBadge
+                      label="Sets"
+                      value={String(summary.sets)}
+                      note={kpiNotes?.sets}
+                      description="Logged sets in the selected range."
+                      tone={kpiBadgeTone("count")}
+                    />
+                    <KpiBadge
+                      label="Volume (kg)"
+                      value={formatInsightsVolumeKg(summary.volumeKg)}
+                      note={kpiNotes?.volume}
+                      description="Loaded kg × reps in the selected range."
+                      tone={kpiBadgeTone("count")}
+                    />
+                  </div>
+                  {exerciseProgress.summary ? (
+                    <p className="text-sm text-zinc-800 md:hidden">{exerciseProgress.summary}</p>
+                  ) : null}
+                </div>
+              )}
+            </InsightsTabPanel>
+            <InsightsTabPanel tab="lifts" active={mobileTab} className="space-y-3">
+              <SegmentedTabs
+                value={liftView}
+                onChange={setLiftView}
+                options={INSIGHTS_LIFT_VIEWS.map((view) => ({ value: view.id, label: view.label }))}
+                className="md:hidden"
+                buttonLayout="equal-row"
+                buttonMinWidthClassName="min-w-0"
+                tabListAriaLabel="Lift views"
               />
-              <KpiBadge
-                label="Sets"
-                value={String(summary.sets)}
-                note={kpiNotes?.sets}
-                description="Logged sets in the selected range."
-                tone={kpiBadgeTone("count")}
-              />
-              <KpiBadge
-                label="Volume (kg)"
-                value={formatInsightsVolumeKg(summary.volumeKg)}
-                note={kpiNotes?.volume}
-                description="Loaded kg × reps in the selected range."
-                tone={kpiBadgeTone("count")}
-              />
-            </div>
-            {levelSection}
-            <ExerciseProgressPanel report={exerciseProgress} defaultOpen={!openLevelDetails} />
-            <CollapsibleSection title="Estimated one-rep max (1RM)" defaultOpen={false}>
+              <div className={mobileTabPanelClassName(liftView === "comparison")}>{levelSection}</div>
+              {isLoading || !levelDetailsChecked ? null : (
+                <div className={mobileTabPanelClassName(liftView === "progress")}>
+                  <ExerciseProgressPanel report={exerciseProgress} defaultOpen={!openLevelDetails} />
+                </div>
+              )}
+            </InsightsTabPanel>
+            <InsightsTabPanel tab="charts" active={mobileTab} className="space-y-3">
+              {isLoading || !levelDetailsChecked ? (
+                <ContentPlaceholder rowClassName={INSIGHTS_WEEKLY_CHART_HEIGHT_CLASS} />
+              ) : (
+                <>
+            <SegmentedTabs
+              value={chartView}
+              onChange={setChartView}
+              options={INSIGHTS_CHART_VIEWS.map((view) => ({ value: view.id, label: view.label }))}
+              className="md:hidden"
+              buttonLayout="equal-row"
+              buttonMinWidthClassName="min-w-0"
+              tabListAriaLabel="Charts"
+            />
+            <div className={mobileTabPanelClassName(chartView === "e1rm")}>
+            <CollapsibleSection
+              title="1RM"
+              defaultOpen={false}
+              unfoldBelowMd
+              titleEnd={
+                <InfoPopover label="How this chart works" panelAlign="right">
+                  <p>
+                    Epley on Total (kg), working sets of 12 reps or fewer. Not a tested max. A dashed line
+                    marks a plan switch. Open an exercise for the full chart.
+                  </p>
+                </InfoPopover>
+              }
+            >
               <p className="text-sm text-zinc-800">
-                Best estimated 1RM per session for Barbell Back Squat, Bench Press, Deadlift, and
-                Overhead Press.
+                Best estimated 1RM per session for Barbell Back Squat, Barbell Bench Press, Barbell
+                Deadlift, and Barbell Overhead Press.
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                Epley on Total (kg), working sets of 12 reps or fewer. Not a tested max. A dashed
-                line marks a plan switch. Open an exercise for the full chart.
-              </p>
+              {compoundE1rmSeries.length > 1 ? (
+                <SegmentedTabs
+                  value={activeE1rmSlug ?? compoundE1rmSeries[0].slug}
+                  onChange={setE1rmSlug}
+                  options={compoundE1rmSeries.map((item) => ({
+                    value: item.slug,
+                    label: item.label,
+                  }))}
+                  className="mt-3 md:hidden"
+                  buttonLayout="equal-row"
+                  equalRowWrap
+                  equalRowWrapUntil="md"
+                  buttonMinWidthClassName="min-w-0 text-balance leading-tight"
+                  tabListAriaLabel="Estimated 1RM lifts"
+                />
+              ) : null}
               <div className="mt-3">
-                <InsightsCompoundE1rmChart series={compoundE1rmSeries} events={planEvents} />
+                <InsightsCompoundE1rmChart
+                  series={compoundE1rmSeries}
+                  events={planEvents}
+                  phoneFocusSlug={activeE1rmSlug}
+                />
               </div>
             </CollapsibleSection>
-            <PersonalBestsPanel rows={personalBestRows} />
-            <CollapsibleSection title="Weekly sessions, volume & sets" defaultOpen={false}>
+            </div>
+            <div className={`${mobileTabPanelClassName(chartView !== "e1rm")} space-y-3`}>
               {!hasTrendChartData ? (
                 <p className="text-xs text-zinc-500">
                   No qualifying session, volume, or working set data for the current filters yet.
                 </p>
               ) : (
-                <div className="space-y-6">
-                  <div>
-                    <p className="text-sm font-medium text-zinc-800">Sessions</p>
-                    <p className="mt-1 text-sm text-zinc-800">{sessionsComparisonSentence}</p>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      Workout sessions per week. The line is a 4-week average. A dashed line marks
-                      a plan switch.
-                    </p>
-                    <div className="mt-3">
-                      <InsightsWeeklyVolumeChart
-                        data={sessionsChartData}
-                        metric="sessions"
-                        events={planEvents}
-                      />
-                    </div>
+                <>
+                  <div className={mobileTabPanelClassName(chartView === "sessions")}>
+                    <CollapsibleSection
+                      title="Sessions"
+                      defaultOpen={false}
+                      unfoldBelowMd
+                      titleEnd={
+                        <InfoPopover label="How sessions are counted" panelAlign="right">
+                          <p>
+                            Workout sessions per week. The line is a 4-week average. A dashed line marks a
+                            plan switch.
+                          </p>
+                        </InfoPopover>
+                      }
+                    >
+                      <p className="text-sm text-zinc-800">{sessionsComparisonSentence}</p>
+                      <div className="mt-3">
+                        <InsightsWeeklyVolumeChart
+                          data={sessionsChartData}
+                          metric="sessions"
+                          events={planEvents}
+                        />
+                      </div>
+                    </CollapsibleSection>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-zinc-800">Volume</p>
-                    <p className="mt-1 text-sm text-zinc-800">{volumeComparisonSentence}</p>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      Weekly total of loaded kg × reps. The line is a 4-week average.
-                    </p>
-                    <div className="mt-3">
-                      <InsightsWeeklyVolumeChart
-                        data={volumeChartData}
-                        metric="volume"
-                        events={planEvents}
-                      />
-                    </div>
+                  <div className={mobileTabPanelClassName(chartView === "volume")}>
+                    <CollapsibleSection
+                      title="Volume"
+                      defaultOpen={false}
+                      unfoldBelowMd
+                      titleEnd={
+                        <InfoPopover label="How volume is counted" panelAlign="right">
+                          <p>Weekly total of loaded kg × reps. The line is a 4-week average.</p>
+                        </InfoPopover>
+                      }
+                    >
+                      <p className="text-sm text-zinc-800">{volumeComparisonSentence}</p>
+                      <div className="mt-3">
+                        <InsightsWeeklyVolumeChart
+                          data={volumeChartData}
+                          metric="volume"
+                          events={planEvents}
+                        />
+                      </div>
+                    </CollapsibleSection>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-zinc-800">Working sets</p>
-                    <p className="mt-1 text-sm text-zinc-800">{workingSetsComparisonSentence}</p>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      Weekly working sets, warmups excluded. The line is a 4-week average.
-                    </p>
-                    <div className="mt-3">
-                      <InsightsWeeklyVolumeChart
-                        data={workingSetsChartData}
-                        metric="workingSets"
-                        events={planEvents}
-                      />
-                    </div>
+                  <div className={mobileTabPanelClassName(chartView === "sets")}>
+                    <CollapsibleSection
+                      title="Sets"
+                      defaultOpen={false}
+                      unfoldBelowMd
+                      titleEnd={
+                        <InfoPopover label="How working sets are counted" panelAlign="right">
+                          <p>Weekly working sets, warmups excluded. The line is a 4-week average.</p>
+                        </InfoPopover>
+                      }
+                    >
+                      <p className="text-sm text-zinc-800">{workingSetsComparisonSentence}</p>
+                      <div className="mt-3">
+                        <InsightsWeeklyVolumeChart
+                          data={workingSetsChartData}
+                          metric="workingSets"
+                          events={planEvents}
+                        />
+                      </div>
+                    </CollapsibleSection>
                   </div>
-                </div>
+                </>
               )}
-            </CollapsibleSection>
+            </div>
+                </>
+              )}
+            </InsightsTabPanel>
           </div>
         )}
       </section>

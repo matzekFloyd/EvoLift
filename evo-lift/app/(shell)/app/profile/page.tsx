@@ -3,14 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ContentPlaceholder } from "@/app/components/content-placeholder";
+import { InfoPopover } from "@/app/components/info-popover";
+import { mobileTabPanelClassName } from "@/app/components/mobile-tab-panel";
 import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
+import { viewportListPanelClassName } from "@/app/components/viewport-list-layout";
 import { SectionHeading } from "@/app/components/section-heading";
+import { SegmentedTabs } from "@/app/components/segmented-tabs";
 import { StatusNotice } from "@/app/components/status-notice";
 import { OverallLevelHistoryChart } from "@/app/components/chart-dynamic";
 import { overallLevelHistoryChart } from "@/app/components/overall-level-history-series";
 import { OverallLevelPanel } from "@/app/components/overall-level-panel";
 import { useOverallLevelCache } from "@/app/components/use-overall-level-cache";
+import { profileActiveMobileTab, profileMobileTabOptions, type ProfileMobileTab } from "@/app/profile/profile-mobile-layout";
 import { ProfileGoalColumn } from "@/app/profile/profile-goal-column";
 import { ProfileRecordsList } from "@/app/profile/profile-records-list";
 import { formatGoalBodyweightTarget } from "@/app/goals/goal-bodyweight-label";
@@ -47,6 +52,7 @@ export default function ProfilePage() {
   const [bodyweightEntries, setBodyweightEntries] = useState(cachedGoals?.bodyweightEntries ?? []);
   const [recordsError, setRecordsError] = useState<string | null>(null);
   const [goalsError, setGoalsError] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<ProfileMobileTab>("summary");
 
   useEffect(() => {
     let isMounted = true;
@@ -150,46 +156,83 @@ export default function ProfilePage() {
         : null,
     [level],
   );
+  const mobileTabOptions = profileMobileTabOptions(levelHistory != null);
+  const activeMobileTab = profileActiveMobileTab(mobileTab, mobileTabOptions);
 
   return (
-    <PageShell>
-      <section>
+    <PageShell viewportFit>
+      <section className="shrink-0">
         <h1 className={pageTitleClassName}>Profile</h1>
         <p className="mt-1 text-sm text-zinc-600">
           {profilePageSummary(!levelReady || showProfileOverallLevel(level))}
         </p>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {!levelReady ? (
-          <ContentPlaceholder label="Loading overall level..." rowClassName="h-72" />
-        ) : showProfileOverallLevel(level) && level ? (
-          <OverallLevelPanel
-            overall={level.overall}
-            hint={level.hint}
-            facts={{
-              sex: level.sex,
-              ageYears: level.ageYears,
-              ageIsApproximate: level.ageIsApproximate,
-              bodyweightKg: level.bodyweightKg,
-            }}
-          />
-        ) : null}
-        <ProfileGoalColumn highlights={goalHighlights} error={goalsError} checking={isChecking} />
+      <SegmentedTabs
+        value={activeMobileTab}
+        onChange={setMobileTab}
+        options={mobileTabOptions}
+        className="shrink-0 md:hidden"
+        buttonLayout="equal-row"
+        buttonMinWidthClassName="min-w-0"
+        tabListAriaLabel="Profile sections"
+        a11yIdPrefix="profile-sections"
+      />
+
+      <div
+        id="profile-sections-panel-summary"
+        role="tabpanel"
+        aria-labelledby="profile-sections-tab-summary"
+        className={mobileTabPanelClassName(activeMobileTab === "summary", "shrink-0")}
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          {!levelReady ? (
+            <ContentPlaceholder label="Loading overall level..." rowClassName="h-40 sm:h-72" />
+          ) : showProfileOverallLevel(level) && level ? (
+            <OverallLevelPanel
+              overall={level.overall}
+              hint={level.hint}
+              facts={{
+                sex: level.sex,
+                ageYears: level.ageYears,
+                ageIsApproximate: level.ageIsApproximate,
+                bodyweightKg: level.bodyweightKg,
+              }}
+            />
+          ) : null}
+          <ProfileGoalColumn highlights={goalHighlights} error={goalsError} checking={isChecking} />
+        </div>
       </div>
 
       {levelHistory ? (
-        <section className="panel flex min-w-0 flex-col gap-3 p-3 sm:p-5" aria-labelledby="profile-evolution">
-          <SectionHeading id="profile-evolution">Evolution</SectionHeading>
-          <OverallLevelHistoryChart model={levelHistory} />
-        </section>
+        <div
+          id="profile-sections-panel-history"
+          role="tabpanel"
+          aria-labelledby="profile-sections-tab-history"
+          className={mobileTabPanelClassName(activeMobileTab === "history", "shrink-0")}
+        >
+          <section className="panel flex min-w-0 flex-col gap-3 p-3 sm:p-5" aria-labelledby="profile-evolution">
+            <SectionHeading id="profile-evolution">Evolution</SectionHeading>
+            <OverallLevelHistoryChart model={levelHistory} />
+          </section>
+        </div>
       ) : null}
 
-      <section className="panel flex min-w-0 flex-col gap-3 p-3 sm:p-5">
-        <SectionHeading>Personal records</SectionHeading>
-        <p className="text-sm text-zinc-800">
-          Estimated 1RM uses working sets of 12 reps or fewer. The date is when that mark was first hit.
-        </p>
+      <div
+        id="profile-sections-panel-records"
+        role="tabpanel"
+        aria-labelledby="profile-sections-tab-records"
+        className={mobileTabPanelClassName(activeMobileTab === "records", "flex min-h-0 flex-1 flex-col")}
+      >
+      <section className={`${viewportListPanelClassName} gap-3`}>
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <SectionHeading>Personal records</SectionHeading>
+          <InfoPopover label="How records work" panelAlign="right">
+            <p>
+              Estimated 1RM uses working sets of 12 reps or fewer. The date is when that mark was first hit.
+            </p>
+          </InfoPopover>
+        </div>
         {isChecking ? (
           <ContentPlaceholder label="Loading personal records..." rows={4} rowClassName="h-12" />
         ) : recordsError ? (
@@ -200,6 +243,7 @@ export default function ProfilePage() {
           <ProfileRecordsList rows={records} />
         )}
       </section>
+      </div>
     </PageShell>
   );
 }
