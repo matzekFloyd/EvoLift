@@ -14,6 +14,7 @@ import { PanelInset } from "@/app/components/panel-inset";
 import { NEW_SESSION_PLACEHOLDER_ROWS } from "@/app/components/content-placeholder-layout";
 import { DateInput } from "@/app/components/date-input";
 import { SelectField } from "@/app/components/select-field";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { StatusNotice } from "@/app/components/status-notice";
 import { WorkoutExerciseDraftList } from "@/app/components/workout-exercise-draft-list";
@@ -486,7 +487,7 @@ function NewSessionPageContent() {
   return (
     <PageShell className={isCompactView ? "pb-36" : undefined}>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">New workout session</h1>
+        <h1 className={pageTitleClassName}>New workout session</h1>
         {isCompactView ? null : (
           <ActionButton type="button" onClick={goBack} variant="secondary" size="md">
             <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -762,7 +763,7 @@ function NewSessionPageContent() {
 function NewSessionLoadingShell({ label }: { label: string }) {
   return (
     <PageShell>
-      <h1 className="text-2xl font-semibold tracking-tight">New workout session</h1>
+      <h1 className={pageTitleClassName}>New workout session</h1>
       <ContentPlaceholder label={label} rows={NEW_SESSION_PLACEHOLDER_ROWS} />
     </PageShell>
   );

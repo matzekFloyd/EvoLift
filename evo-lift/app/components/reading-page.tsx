@@ -6,7 +6,7 @@ import { PageShell } from "@/app/components/page-shell";
 /** Left-aligned reading column. About 54ch so a full IBM Plex Sans line stays under 75 characters. */
 export const readingMeasureClassName = "max-w-[54ch]";
 
-export const readingTitleClassName = "text-3xl font-semibold text-zinc-900";
+export const readingTitleClassName = "text-2xl font-semibold text-zinc-900 sm:text-3xl";
 
 export const readingLedeClassName = "text-base leading-7 text-zinc-600";
 
@@ -18,7 +18,7 @@ export const readingBodyClassName = "text-base leading-7 text-zinc-700 [overflow
 const readingAnchorClassName =
   "ml-2 align-baseline text-sm font-normal text-zinc-600 no-underline hover:text-sky-800 focus-visible:text-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 rounded-sm [@media(hover:hover)_and_(min-width:40rem)]:opacity-0 [@media(hover:hover)_and_(min-width:40rem)]:group-hover:opacity-100 [@media(hover:hover)_and_(min-width:40rem)]:group-focus-within:opacity-100";
 
-const readingStackClassName = "flex flex-col gap-8";
+const readingStackClassName = "flex flex-col gap-5 sm:gap-8";
 
 type ReadingAnchorHeadingProps = {
   as: "h2" | "dt";

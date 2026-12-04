@@ -112,6 +112,7 @@ export function AccountDataSection({ accessToken, onImported }: AccountDataSecti
     <SettingsSection>
       <SettingsSectionHeader
         title="Your data"
+        summary="How account download works"
         description="Download this account as JSON or as CSV files. Import adds to this account. Replace removes the workout data already here. Passwords and API tokens are not included."
       />
       <SettingsSectionBody>

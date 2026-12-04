@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ActionButton } from "@/app/components/action-button";
 import { AppTable, appTableHeadRowClassName, appTableTdClassName, appTableThClassName } from "@/app/components/app-table";
 import { ContentPlaceholder } from "@/app/components/content-placeholder";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { StatusNotice } from "@/app/components/status-notice";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
@@ -375,7 +376,7 @@ export default function ReportsPage() {
   return (
     <PageShell>
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
+        <h1 className={pageTitleClassName}>Reports</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600">
           Notes are sent to the model provider to write the report.
         </p>
@@ -438,7 +439,7 @@ export default function ReportsPage() {
       ) : reports.length === 0 ? (
         <p className="mt-4 text-sm text-zinc-600">No reports yet.</p>
       ) : (
-        <section className="panel mt-4 grid min-w-0 gap-5 p-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+        <section className="panel mt-4 grid min-w-0 gap-3 p-3 sm:gap-5 sm:p-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
           <div className="min-w-0">
             <h2 className="text-base font-medium text-zinc-800">Saved reports</h2>
             <ul className="mt-2 grid max-h-64 gap-0.5 overflow-y-auto lg:max-h-[28rem]">

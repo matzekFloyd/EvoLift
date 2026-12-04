@@ -17,7 +17,7 @@ type HomeOverallLevelBadgeProps = {
 function HomeOverallLevelSkeleton() {
   return (
     <section className="h-full w-full max-w-full lg:w-max lg:justify-self-start" aria-label="Overall level" aria-busy="true">
-      <div className="h-full rounded-xl border border-zinc-200 bg-white p-5">
+      <div className="h-full rounded-xl border border-zinc-200 bg-white p-3 sm:p-5">
         <span className="flex w-full items-center gap-4">
           <span className="aspect-[100/204] h-28 shrink-0 rounded-md bg-zinc-100 sm:h-32" aria-hidden />
           <span className="min-w-0 flex-1 lg:w-52 lg:flex-none" aria-hidden>
@@ -66,7 +66,7 @@ export function HomeOverallLevelBadge({ userId }: HomeOverallLevelBadgeProps) {
       {hint || overall ? (
         <div
           className={[
-            "h-full rounded-xl border border-zinc-200 bg-white p-5 transition-colors",
+            "h-full rounded-xl border border-zinc-200 bg-white p-3 transition-colors sm:p-5",
             overall ? "hover:border-sky-300 hover:bg-sky-50" : "",
           ]
             .filter(Boolean)
@@ -88,7 +88,7 @@ export function HomeOverallLevelBadge({ userId }: HomeOverallLevelBadgeProps) {
               href={appPath("/profile")}
               className={[
                 "flex h-full flex-col rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 focus-visible:ring-inset",
-                hint ? "" : "-m-5 p-5",
+                hint ? "" : "-m-3 p-3 sm:-m-5 sm:p-5",
               ]
                 .filter(Boolean)
                 .join(" ")}

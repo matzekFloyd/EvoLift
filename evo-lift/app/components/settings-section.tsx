@@ -11,9 +11,11 @@ type SettingsSectionBodyProps = {
 };
 
 export function SettingsSection({ children, className }: SettingsSectionProps) {
-  return <section className={`panel px-5 py-6 text-sm ${className ?? ""}`.trim()}>{children}</section>;
+  return (
+    <section className={`panel px-3 py-4 text-sm sm:px-5 sm:py-6 ${className ?? ""}`.trim()}>{children}</section>
+  );
 }
 
 export function SettingsSectionBody({ children, className }: SettingsSectionBodyProps) {
-  return <div className={className ?? "mt-3"}>{children}</div>;
+  return <div className={className ?? "mt-2 sm:mt-3"}>{children}</div>;
 }

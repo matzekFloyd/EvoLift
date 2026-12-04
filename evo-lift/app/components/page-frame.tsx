@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { pageInsetXClassName, pageInsetYClassName, pageStackClassName } from "@/app/components/page-density";
 import { viewportFitFrameClassName } from "@/app/components/viewport-list-layout";
 
 type PageFrameProps = {
@@ -12,10 +13,10 @@ type PageFrameProps = {
 export function PageFrame({ children, className, viewportFit = false }: PageFrameProps) {
   const layout = viewportFit
     ? viewportFitFrameClassName
-    : "flex-1 pt-6 pb-12 sm:pt-8 sm:pb-16";
+    : pageInsetYClassName;
   return (
     <main
-      className={`mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 sm:px-6 ${layout}${
+      className={`mx-auto flex w-full max-w-5xl flex-col ${pageStackClassName} ${pageInsetXClassName} ${layout}${
         className ? ` ${className}` : ""
       }`}
     >

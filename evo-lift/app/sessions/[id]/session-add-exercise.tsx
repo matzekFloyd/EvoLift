@@ -107,7 +107,7 @@ export function SessionAddExercisePanel(props: SessionAddExercisePanelProps) {
   const { slug, usesAssistance, selectExercise, setField } = addExerciseFormModel(props);
 
   return (
-    <section className="panel mt-4 p-5 text-sm">
+    <section className="panel mt-4 p-3 text-sm sm:p-5">
       <div className="flex items-center gap-2">
         <button
           type="button"

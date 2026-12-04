@@ -2,6 +2,7 @@
 
 import { Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ActionButton } from "@/app/components/action-button";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { AppDialog } from "@/app/components/app-dialog";
 import { SectionHeading } from "@/app/components/section-heading";
 import { sessionLifecycleBadgeLabel, type SessionLifecycleStatus } from "@/lib/session-lifecycle";
@@ -118,7 +119,7 @@ export function SessionHeader({
         </div>
       ) : (
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Workout session #{sessionNumber ?? "-"}</h1>
+          <h1 className={pageTitleClassName}>Workout session #{sessionNumber ?? "-"}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
             <span>{formattedPerformedOn}</span>
             {lifecycleBadge ? (

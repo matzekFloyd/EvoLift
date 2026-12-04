@@ -8,6 +8,7 @@ export type TemplateListSort = {
   direction: NamedListSortDirection;
 };
 
+export const TEMPLATE_LIST_SUMMARY = "How templates work";
 export const TEMPLATE_LIST_EMPTY_LEAD = "No templates yet.";
 export const TEMPLATE_LIST_EMPTY_ACTION = "Create a template";
 export const TEMPLATE_LIST_EMPTY_TAIL = "to reuse an exercise list.";

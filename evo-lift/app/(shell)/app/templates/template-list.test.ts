@@ -7,6 +7,7 @@ import {
   TEMPLATE_LIST_EMPTY_ACTION,
   TEMPLATE_LIST_EMPTY_LEAD,
   TEMPLATE_LIST_EMPTY_TAIL,
+  TEMPLATE_LIST_SUMMARY,
   sortTemplateListRows,
   templateExerciseCountLabel,
 } from "./template-list";
@@ -46,6 +47,7 @@ describe("template list", () => {
     assert.equal(templateExerciseCountLabel(0), "0 exercises");
     assert.equal(templateExerciseCountLabel(1), "1 exercise");
     assert.equal(templateExerciseCountLabel(4), "4 exercises");
+    assert.equal(TEMPLATE_LIST_SUMMARY, "How templates work");
     assert.equal(TEMPLATE_LIST_EMPTY_LEAD, "No templates yet.");
     assert.equal(TEMPLATE_LIST_EMPTY_ACTION, "Create a template");
     assert.equal(TEMPLATE_LIST_EMPTY_TAIL, "to reuse an exercise list.");

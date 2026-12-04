@@ -6,6 +6,7 @@ import { ContentPlaceholder } from "@/app/components/content-placeholder";
 import { NAMED_LIST_PLACEHOLDER_ROWS } from "@/app/components/content-placeholder-layout";
 import { ExerciseBadgeChip } from "@/app/components/exercise-badge-chip";
 import { NamedListTable, NamedListTableRow } from "@/app/components/named-list-table";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { viewportListPanelClassName, viewportListScrollClassName } from "@/app/components/viewport-list-layout";
 import { SelectField } from "@/app/components/select-field";
@@ -356,7 +357,7 @@ function ExercisesMain() {
 export default function ExercisesPage() {
   return (
     <PageShell viewportFit>
-      <h1 className="shrink-0 text-2xl font-semibold tracking-tight">Exercises</h1>
+      <h1 className={`shrink-0 ${pageTitleClassName}`}>Exercises</h1>
       <Suspense fallback={<ExercisesLoadingPanel />}>
         <ExercisesMain />
       </Suspense>

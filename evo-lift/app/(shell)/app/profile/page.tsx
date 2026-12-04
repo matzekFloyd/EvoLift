@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ContentPlaceholder } from "@/app/components/content-placeholder";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { SectionHeading } from "@/app/components/section-heading";
 import { StatusNotice } from "@/app/components/status-notice";
@@ -153,7 +154,7 @@ export default function ProfilePage() {
   return (
     <PageShell>
       <section>
-        <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
+        <h1 className={pageTitleClassName}>Profile</h1>
         <p className="mt-1 text-sm text-zinc-600">
           {profilePageSummary(!levelReady || showProfileOverallLevel(level))}
         </p>
@@ -178,13 +179,13 @@ export default function ProfilePage() {
       </div>
 
       {levelHistory ? (
-        <section className="panel flex min-w-0 flex-col gap-3 p-5" aria-labelledby="profile-evolution">
+        <section className="panel flex min-w-0 flex-col gap-3 p-3 sm:p-5" aria-labelledby="profile-evolution">
           <SectionHeading id="profile-evolution">Evolution</SectionHeading>
           <OverallLevelHistoryChart model={levelHistory} />
         </section>
       ) : null}
 
-      <section className="panel flex min-w-0 flex-col gap-3 p-5">
+      <section className="panel flex min-w-0 flex-col gap-3 p-3 sm:p-5">
         <SectionHeading>Personal records</SectionHeading>
         <p className="text-sm text-zinc-800">
           Estimated 1RM uses working sets of 12 reps or fewer. The date is when that mark was first hit.

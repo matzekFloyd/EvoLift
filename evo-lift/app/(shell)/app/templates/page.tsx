@@ -13,6 +13,8 @@ import { PageAddAction } from "@/app/components/page-add-action";
 import { appPath } from "@/lib/app-paths";
 import { DateInput } from "@/app/components/date-input";
 import { NotesTextareaField } from "@/app/components/notes-textarea-field";
+import { InfoPopover } from "@/app/components/info-popover";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import {
   viewportListPanelClassName,
@@ -30,6 +32,7 @@ import {
   TEMPLATE_LIST_EMPTY_ACTION,
   TEMPLATE_LIST_EMPTY_LEAD,
   TEMPLATE_LIST_EMPTY_TAIL,
+  TEMPLATE_LIST_SUMMARY,
   templateEditHref,
   templateExerciseCountLabel,
   type TemplateListSort,
@@ -39,6 +42,19 @@ import { supabaseBrowserClient } from "@/lib/supabase/browser";
 import { getBrowserAuthSession } from "@/lib/supabase/browser-auth";
 import { deleteUserTemplate, instantiateUserTemplate } from "@/server/actions/templates";
 import type { WorkoutTemplateListItem } from "@/server/db/templates";
+
+function TemplateListIntro() {
+  return (
+    <>
+      Save a reusable exercise list with targets. Use a template to start a logged workout session in one
+      step, or prefill a planned session from{" "}
+      <Link href={appPath("/sessions/new")} className="font-medium text-sky-800 underline-offset-2 hover:underline">
+        New workout session
+      </Link>
+      .
+    </>
+  );
+}
 
 export default function TemplatesPage() {
   const router = useRouter();
@@ -199,20 +215,22 @@ export default function TemplatesPage() {
 
   return (
     <PageShell viewportFit>
-      <div className="flex shrink-0 items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Templates</h1>
-        <PageAddAction href={appPath("/templates/new")} label="Create template" />
+      <div className="relative flex shrink-0 items-center justify-between gap-3">
+        <h1 className={pageTitleClassName}>Templates</h1>
+        <div className="flex items-center gap-1">
+          <span className="sm:hidden">
+            <InfoPopover label={TEMPLATE_LIST_SUMMARY} stretch>
+              <TemplateListIntro />
+            </InfoPopover>
+          </span>
+          <PageAddAction href={appPath("/templates/new")} label="Create template" />
+        </div>
       </div>
 
       <section className={viewportListPanelClassName}>
         <div className="shrink-0">
-          <p className="text-sm text-zinc-600">
-            Save a reusable exercise list with targets. Use a template to start a logged workout session
-            in one step, or prefill a planned session from{" "}
-            <Link href={appPath("/sessions/new")} className="font-medium text-sky-800 underline-offset-2 hover:underline">
-              New workout session
-            </Link>
-            .
+          <p className="hidden text-sm leading-snug text-zinc-600 sm:block">
+            <TemplateListIntro />
           </p>
 
           {message ? (

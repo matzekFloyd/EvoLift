@@ -614,7 +614,7 @@ function ExerciseDetailPageContent() {
         )}
       </section>
 
-      <section className="panel p-5">
+      <section className="panel p-3 sm:p-5">
         {errorMessage ? (
           <StatusNotice message={errorMessage} tone="error" />
         ) : isLoading ? (
@@ -741,7 +741,7 @@ function ExerciseDetailFallback() {
   return (
     <PageShell>
       <ExerciseDetailHeading label="Exercise" />
-      <section className="panel p-5">
+      <section className="panel p-3 sm:p-5">
         <div className="space-y-3">
           <ContentPlaceholder
             label="Loading exercise history..."

@@ -212,7 +212,7 @@ export function HeaderActions() {
     <header className="shrink-0 border-b border-zinc-200 bg-white pt-[env(safe-area-inset-top,0px)]">
       <nav
         aria-label="Main"
-        className={`mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 ${
+        className={`mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:px-6 ${
           isCompactMenuOpen ? "relative z-[90]" : ""
         }`}
       >

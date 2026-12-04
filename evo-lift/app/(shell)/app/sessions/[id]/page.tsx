@@ -16,6 +16,7 @@ import {
   SESSION_LOG_PLACEHOLDER_CLASS,
   SESSION_LOG_PLACEHOLDER_ROWS,
 } from "@/app/components/content-placeholder-layout";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { panelInsetClass } from "@/app/components/panel-inset";
 import { StatusNotice } from "@/app/components/status-notice";
@@ -407,7 +408,7 @@ function SessionDetailPageContent() {
   if (isChecking) {
     return (
       <PageShell>
-        <h1 className="text-2xl font-semibold tracking-tight">Workout session</h1>
+        <h1 className={pageTitleClassName}>Workout session</h1>
         <ContentPlaceholder
           label="Loading workout session..."
           rows={SESSION_LOG_PLACEHOLDER_ROWS}
@@ -420,7 +421,7 @@ function SessionDetailPageContent() {
   if (!session) {
     return (
       <PageShell>
-        <section className="panel p-5">
+        <section className="panel p-3 sm:p-5">
           <p className="text-sm text-red-600">{message ?? "Session not found."}</p>
         </section>
       </PageShell>
@@ -868,7 +869,7 @@ function SessionDetailPageContent() {
 function SessionDetailFallback() {
   return (
     <PageShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Workout session</h1>
+      <h1 className={pageTitleClassName}>Workout session</h1>
       <ContentPlaceholder
         label="Loading workout session..."
         rows={SESSION_LOG_PLACEHOLDER_ROWS}

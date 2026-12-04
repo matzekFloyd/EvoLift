@@ -8,6 +8,7 @@ export type PlanListSort = {
   direction: NamedListSortDirection;
 };
 
+export const PLAN_LIST_SUMMARY = "How plans work";
 export const PLAN_LIST_INTRO =
   "A plan is an ordered cycle of up to 7 days. One plan can be active. From Home, start its next session in one step.";
 

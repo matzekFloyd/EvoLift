@@ -38,7 +38,7 @@ export function ProfileGoalColumn({ highlights, error, checking }: ProfileGoalCo
         ? "Reached goals"
         : "Closest goals";
   return (
-    <section className="panel flex h-full min-w-0 flex-col gap-3 p-5" aria-labelledby="profile-goal-highlights">
+    <section className="panel flex h-full min-w-0 flex-col gap-3 p-3 sm:p-5" aria-labelledby="profile-goal-highlights">
       <div className="flex items-baseline justify-between gap-3">
         <SectionHeading id="profile-goal-highlights">{heading}</SectionHeading>
         <Link

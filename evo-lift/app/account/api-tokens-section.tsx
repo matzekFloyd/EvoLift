@@ -137,6 +137,7 @@ export function AccountApiTokensSection({ accessToken }: AccountApiTokensSection
     <SettingsSection>
       <SettingsSectionHeader
         title="API tokens"
+        summary="How API tokens work"
         description="Long-lived tokens for apps and tools that call the API. They do not expire. Revoke a token if it leaks. The full value is shown only once."
       />
       <p className="mt-1.5 text-sm text-zinc-600">

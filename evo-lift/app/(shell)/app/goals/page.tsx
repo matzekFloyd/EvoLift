@@ -12,6 +12,8 @@ import {
   GOAL_CARD_PLACEHOLDER_ROWS,
 } from "@/app/components/content-placeholder-layout";
 import { PageAddAction } from "@/app/components/page-add-action";
+import { InfoPopover } from "@/app/components/info-popover";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { SectionHeading } from "@/app/components/section-heading";
 import { StatusNotice } from "@/app/components/status-notice";
@@ -305,19 +307,30 @@ export default function GoalsPage() {
 
   return (
     <PageShell>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Goals</h1>
-        <PageAddAction
-          label="Create goal"
-          onClick={() => {
-            setFormError(null);
-            setDraft(emptyGoalDraft());
-          }}
-        />
+      <div className="relative flex items-center justify-between gap-3">
+        <h1 id={PRODUCT_TOUR_TARGET_IDS.goals} className={pageTitleClassName}>
+          Goals
+        </h1>
+        <div className="flex items-center gap-1">
+          <span className="sm:hidden">
+            <InfoPopover label="How goals work" stretch>
+              Set a strength goal for one exercise. Progress uses working sets you have already logged. New
+              accounts start with bodyweight goals on the main barbell lifts. Edit or delete them anytime.
+              Bodyweight goals need a bodyweight entry on Settings.
+            </InfoPopover>
+          </span>
+          <PageAddAction
+            label="Create goal"
+            onClick={() => {
+              setFormError(null);
+              setDraft(emptyGoalDraft());
+            }}
+          />
+        </div>
       </div>
 
-      <section className="panel p-5">
-        <p id={PRODUCT_TOUR_TARGET_IDS.goals} className="text-sm text-zinc-600">
+      <section className="panel p-3 sm:p-5">
+        <p className="hidden text-sm leading-snug text-zinc-600 sm:block">
           Set a strength goal for one exercise. Progress uses working sets you have already logged. New
           accounts start with bodyweight goals on the main barbell lifts. Edit or delete them anytime.
           Bodyweight goals need a bodyweight entry on Settings.

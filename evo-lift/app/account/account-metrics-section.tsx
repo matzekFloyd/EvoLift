@@ -38,6 +38,7 @@ export function AccountMetricsSection({ metrics }: { metrics: AccountMetricsStat
     <SettingsSection>
       <SettingsSectionHeader
         title="Body metrics"
+        summary="How body metrics work"
         description="Optional. Bodyweight, sex, and date of birth are used on Insights to compare your main lifts with published standards. They do not change the weights you log."
       />
       <SettingsSectionBody>

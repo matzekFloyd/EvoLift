@@ -23,7 +23,7 @@ export function OverallLevelPanel({ overall, hint, facts, className }: OverallLe
   const rows = overallLevelFacts(facts);
   return (
     <section
-      className={["panel flex h-full min-w-0 flex-col items-center justify-center gap-3 p-5", className].filter(Boolean).join(" ")}
+      className={["panel flex h-full min-w-0 flex-col items-center justify-center gap-3 p-3 sm:p-5", className].filter(Boolean).join(" ")}
       aria-label="Overall level"
     >
       <div className="flex items-center gap-x-5 sm:gap-x-8">

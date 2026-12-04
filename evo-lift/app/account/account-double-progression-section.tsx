@@ -16,6 +16,7 @@ export function AccountDoubleProgressionSection({
     <SettingsSection>
       <SettingsSectionHeader
         title="Double progression"
+        summary="How double progression works"
         description="Uses the plan rep range when one is set: a hit adds 1 rep toward the upper reps, then adds weight and returns to the lower reps. Without a range, a hit adds 2 reps at the same weight, then adds weight and returns to the lower reps. This is the default for every exercise. Exercise defaults can turn it on or off for one exercise. It applies to the next session, and only when Suggest a target weight is on."
       />
       <SettingsSectionBody>
