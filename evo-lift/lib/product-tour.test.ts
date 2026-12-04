@@ -46,6 +46,7 @@ describe("first-login tour", () => {
 
     assert.equal(steps[3]?.title, "Insights");
     assert.match(steps[3]?.body ?? "", /Lift comparison/);
+    assert.match(steps[3]?.body ?? "", /Strength/);
     assert.match(steps[3]?.body ?? "", /bodyweight, sex, and date of birth/);
     assert.equal(steps[3]?.targetId, PRODUCT_TOUR_TARGET_IDS.insights);
     assert.equal(steps[3]?.nextPath, productTourAccountPath());

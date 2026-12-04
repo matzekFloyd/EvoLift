@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { type ExerciseProgressReport, type ProgressRead } from "@/lib/exercise-progress-insights";
-import { CollapsibleSection } from "@/app/components/collapsible-section";
 import {
   exerciseProgressActiveRead,
   exerciseProgressPaceBuckets,
@@ -10,17 +9,14 @@ import {
 } from "@/app/components/exercise-progress-pace";
 import { InfoPopover } from "@/app/components/info-popover";
 import { InsightRowList, progressInsightRow } from "@/app/components/insight-row-list";
+import { PanelInset } from "@/app/components/panel-inset";
 import { SegmentedTabs } from "@/app/components/segmented-tabs";
 
 type ExerciseProgressPanelProps = {
   report: ExerciseProgressReport;
-  defaultOpen?: boolean;
 };
 
-export function ExerciseProgressPanel({
-  report,
-  defaultOpen = false,
-}: ExerciseProgressPanelProps) {
+export function ExerciseProgressPanel({ report }: ExerciseProgressPanelProps) {
   const paceBuckets = exerciseProgressPaceBuckets(report.rows);
   const [selectedRead, setSelectedRead] = useState<ProgressRead | null>(null);
   const activeRead = exerciseProgressActiveRead(paceBuckets, selectedRead);
@@ -43,15 +39,17 @@ export function ExerciseProgressPanel({
   );
 
   return (
-    <CollapsibleSection
-      title="Exercise progress"
-      defaultOpen={defaultOpen}
-      titleEnd={paceInfo}
-      unfoldBelowMd
-    >
-      {activeBucket ? (
-        <p className="text-sm text-zinc-800">{exerciseProgressPaceLine(activeBucket)}</p>
-      ) : null}
+    <PanelInset className="p-4">
+      <div className="flex items-start justify-between gap-2">
+        {activeBucket ? (
+          <p className="min-w-0 flex-1 text-sm leading-5 text-zinc-800">
+            {exerciseProgressPaceLine(activeBucket)}
+          </p>
+        ) : (
+          <span className="min-w-0 flex-1" />
+        )}
+        <span className="-mt-2.5">{paceInfo}</span>
+      </div>
       {paceBuckets.length > 1 && activeRead != null ? (
         <SegmentedTabs
           className="mt-3"
@@ -68,6 +66,6 @@ export function ExerciseProgressPanel({
         rows={visibleRows.map((row) => progressInsightRow(row))}
         hideBadge={paceBuckets.length > 1}
       />
-    </CollapsibleSection>
+    </PanelInset>
   );
 }

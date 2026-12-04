@@ -66,6 +66,8 @@ describe("insights range", () => {
     assert.match(fields, /DateInput/);
     assert.match(fields, /DateRangePresetButtons/);
     assert.match(fields, /flex-row flex-wrap items-end/);
-    assert.doesNotMatch(fields, /ml-auto/);
+    assert.match(fields, /w-full min-w-0 flex-row items-end gap-2 sm:flex-1/);
+    assert.match(fields, /sm:ml-auto/);
+    assert.doesNotMatch(fields, /(?<!:)ml-auto/);
   });
 });

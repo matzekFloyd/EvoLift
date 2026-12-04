@@ -106,7 +106,7 @@ export function HomeOverallLevelBadge({ userId }: HomeOverallLevelBadgeProps) {
                   <p className="text-lg font-medium text-zinc-950">{overall.badge}</p>
                   {overall.progress.nextLabel ? (
                     <div className="mt-2">
-                      <OverallLevelProgressBar progress={overall.progress} className="max-w-none" />
+                      <OverallLevelProgressBar progress={overall.progress} />
                     </div>
                   ) : null}
                   {overall.progress.fraction == null ? (

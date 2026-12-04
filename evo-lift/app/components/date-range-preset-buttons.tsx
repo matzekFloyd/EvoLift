@@ -18,7 +18,7 @@ export function DateRangePresetButtons({ marked, onSelect }: DateRangePresetButt
         Range
       </p>
       <div
-        className="mt-1 inline-flex w-max max-w-full gap-1 rounded-md border border-zinc-300 bg-white p-1"
+        className="mt-1 flex h-9 w-full items-center gap-1 rounded-md border border-zinc-300 bg-white p-1 sm:inline-flex sm:w-max"
         role="group"
         aria-labelledby={labelId}
       >
@@ -30,7 +30,7 @@ export function DateRangePresetButtons({ marked, onSelect }: DateRangePresetButt
               type="button"
               aria-pressed={isMarked}
               onClick={() => onSelect(option.value)}
-              className={`rounded-md px-2 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 sm:px-3 ${
+              className={`h-full min-w-0 flex-1 rounded-md px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 sm:flex-none sm:px-3 ${
                 isMarked
                   ? "bg-sky-100 text-sky-900"
                   : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"

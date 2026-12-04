@@ -30,7 +30,7 @@ export function DateRangeFields({
 }: DateRangeFieldsProps) {
   return (
     <div className="flex min-w-0 flex-row flex-wrap items-end gap-x-3 gap-y-2">
-      <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:w-auto sm:min-w-[15rem] sm:max-w-[22.5rem] sm:flex-1">
+      <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:w-auto sm:min-w-[15rem] sm:max-w-[22.5rem]">
         <label className="block min-w-0 text-xs font-medium text-zinc-600">
           From
           <DateInput
@@ -52,11 +52,11 @@ export function DateRangeFields({
           />
         </label>
       </div>
-      <div className="flex min-w-0 flex-row flex-wrap items-end gap-2">
-        <div className="min-w-0 shrink-0">
+      <div className="flex w-full min-w-0 flex-row items-end gap-2 sm:flex-1">
+        <div className="min-w-0 flex-1 sm:flex-none">
           <DateRangePresetButtons marked={marked} onSelect={onSelectRange} />
         </div>
-        {trailing ? <div className="shrink-0">{trailing}</div> : null}
+        {trailing ? <div className="shrink-0 sm:ml-auto">{trailing}</div> : null}
       </div>
     </div>
   );
