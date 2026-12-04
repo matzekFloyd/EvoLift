@@ -19,6 +19,7 @@ import {
   ACCOUNT_PLACEHOLDER_CLASS,
   ACCOUNT_PLACEHOLDER_ROWS,
 } from "@/app/components/content-placeholder-layout";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { SegmentedTabs } from "@/app/components/segmented-tabs";
 import { AccountDoubleProgressionSection } from "@/app/account/account-double-progression-section";
@@ -187,7 +188,7 @@ function AccountPageContent() {
 
   const accountChrome = (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <h1 className={pageTitleClassName}>Settings</h1>
       <SegmentedTabs
         value={activeSection}
         onChange={setActiveSection}
@@ -271,7 +272,7 @@ function AccountPageContent() {
 function AccountPageFallback() {
   return (
     <PageShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <h1 className={pageTitleClassName}>Settings</h1>
       <ContentPlaceholder
         label="Checking session..."
         rows={ACCOUNT_PLACEHOLDER_ROWS}

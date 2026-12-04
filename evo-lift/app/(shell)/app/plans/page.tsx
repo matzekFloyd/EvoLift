@@ -13,6 +13,8 @@ import { ContentPlaceholder } from "@/app/components/content-placeholder";
 import { NAMED_LIST_PLACEHOLDER_ROWS } from "@/app/components/content-placeholder-layout";
 import { PageAddAction } from "@/app/components/page-add-action";
 import { appPath } from "@/lib/app-paths";
+import { InfoPopover } from "@/app/components/info-popover";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import {
   viewportListPanelClassName,
@@ -25,6 +27,7 @@ import {
   PLAN_LIST_EMPTY_LEAD,
   PLAN_LIST_EMPTY_TAIL,
   PLAN_LIST_INTRO,
+  PLAN_LIST_SUMMARY,
   planEditHref,
   sortPlanListRows,
   type PlanListSort,
@@ -195,14 +198,21 @@ export default function PlansPage() {
 
   return (
     <PageShell viewportFit>
-      <div className="flex shrink-0 items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Plans</h1>
-        <PageAddAction href={appPath("/plans/new")} label="Create plan" />
+      <div className="relative flex shrink-0 items-center justify-between gap-3">
+        <h1 className={pageTitleClassName}>Plans</h1>
+        <div className="flex items-center gap-1">
+          <span className="sm:hidden">
+            <InfoPopover label={PLAN_LIST_SUMMARY} stretch>
+              {PLAN_LIST_INTRO}
+            </InfoPopover>
+          </span>
+          <PageAddAction href={appPath("/plans/new")} label="Create plan" />
+        </div>
       </div>
 
       <section className={viewportListPanelClassName}>
         <div className="shrink-0">
-          <p className="text-sm text-zinc-600">{PLAN_LIST_INTRO}</p>
+          <p className="hidden text-sm leading-snug text-zinc-600 sm:block">{PLAN_LIST_INTRO}</p>
 
           {actionError ? (
             <StatusNotice

@@ -201,8 +201,8 @@ export function SessionExerciseBlock({
           targetSetsMet ? "border-sky-300" : "border-zinc-200"
         }`
       : targetSetsMet
-        ? "rounded-md border border-sky-200/90 bg-sky-50/40 p-5 text-sm"
-        : panelInsetClass("p-5 text-sm");
+        ? "rounded-md border border-sky-200/90 bg-sky-50/40 p-3 text-sm sm:p-5"
+        : panelInsetClass("p-3 text-sm sm:p-5");
   const buttonsRaised = !shouldUseSingleExerciseFlow && !isReadOnly;
 
   return (

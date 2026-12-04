@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiDocsExplorer } from "@/app/docs/api-docs-explorer-loader";
 import { ContentPlaceholder } from "@/app/components/content-placeholder";
 import { DOCS_PLACEHOLDER_CLASS } from "@/app/components/content-placeholder-layout";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { getBrowserAuthSession } from "@/lib/supabase/browser-auth";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
@@ -55,7 +56,7 @@ export default function ApiDocsPage() {
   return (
     <PageShell>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">API docs</h1>
+        <h1 className={pageTitleClassName}>API docs</h1>
         <p className="mt-1 max-w-prose text-sm text-zinc-600">
           Requests use your current session. To try a personal API token instead, use
           Authorize and paste the token value.

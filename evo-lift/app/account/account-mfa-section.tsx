@@ -30,6 +30,7 @@ export function AccountMfaSection({ mfa }: { mfa: AccountMfaState }) {
     <SettingsSection>
       <SettingsSectionHeader
         title="Authenticator app"
+        summary="How authenticator login works"
         description="Optional. When this is on, login asks for a code from your authenticator app after your password. You can turn it off later."
       />
       <SettingsSectionBody>

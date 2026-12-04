@@ -18,6 +18,7 @@ export function AccountHiddenExercisesSection({
     <SettingsSection>
       <SettingsSectionHeader
         title="Hidden exercises"
+        summary="How hidden exercises work"
         description="Hidden exercises stay out of pickers for new workout entries, Insights lists, and Exercises. Past sessions stay the same, and you can still set defaults for all exercises below."
       />
       <SettingsSectionBody>

@@ -494,7 +494,7 @@ export function ActivePlanPanel({
   return (
     <section
       className={[
-        planIsFocal ? "rounded-xl border border-sky-300 bg-sky-50 p-5" : "panel p-5",
+        planIsFocal ? "rounded-xl border border-sky-300 bg-sky-50 p-3 sm:p-5" : "panel p-3 sm:p-5",
         "h-full",
         className,
       ]

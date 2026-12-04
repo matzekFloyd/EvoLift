@@ -8,6 +8,7 @@ import {
   PLAN_LIST_EMPTY_LEAD,
   PLAN_LIST_EMPTY_TAIL,
   PLAN_LIST_INTRO,
+  PLAN_LIST_SUMMARY,
   planEditHref,
   sortPlanListRows,
 } from "./plan-list";
@@ -46,6 +47,7 @@ describe("plan list", () => {
 
   it("links the plan name to the editor", () => {
     assert.equal(planEditHref("plan-1"), "/app/plans/plan-1/edit");
+    assert.equal(PLAN_LIST_SUMMARY, "How plans work");
     assert.equal(
       PLAN_LIST_INTRO,
       "A plan is an ordered cycle of up to 7 days. One plan can be active. From Home, start its next session in one step.",

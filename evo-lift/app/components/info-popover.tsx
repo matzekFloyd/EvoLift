@@ -9,9 +9,20 @@ type InfoPopoverProps = {
   children: ReactNode;
   className?: string;
   panelAlign?: "left" | "right";
+  /**
+   * Size the panel to the nearest positioned ancestor, such as a page header.
+   * The ancestor needs `relative`.
+   */
+  stretch?: boolean;
 };
 
-export function InfoPopover({ label, children, className, panelAlign = "right" }: InfoPopoverProps) {
+export function InfoPopover({
+  label,
+  children,
+  className,
+  panelAlign = "right",
+  stretch = false,
+}: InfoPopoverProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -42,7 +53,7 @@ export function InfoPopover({ label, children, className, panelAlign = "right" }
   }, [open]);
 
   return (
-    <div ref={rootRef} className={`relative inline-flex shrink-0 ${className ?? ""}`.trim()}>
+    <div ref={rootRef} className={`${stretch ? "static" : "relative"} inline-flex shrink-0 ${className ?? ""}`.trim()}>
       <button
         type="button"
         className={[
@@ -66,10 +77,11 @@ export function InfoPopover({ label, children, className, panelAlign = "right" }
         aria-hidden={!open}
         inert={!open}
         className={[
-          "absolute top-full z-30 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs leading-snug text-zinc-700 shadow-md",
+          "absolute top-full z-30 mt-1.5 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs leading-snug text-zinc-700 shadow-md",
           "transition-[opacity,translate] duration-150 ease-out motion-reduce:translate-y-0 motion-reduce:transition-none",
           open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0",
-          panelAlign === "left" ? "left-0" : "right-0",
+          stretch ? "right-0 left-0 w-auto" : "w-[min(22rem,calc(100vw-2rem))]",
+          stretch ? "" : panelAlign === "left" ? "left-0" : "right-0",
         ].join(" ")}
       >
         {children}

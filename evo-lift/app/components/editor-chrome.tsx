@@ -10,8 +10,8 @@ const textButtonClassName =
 export function EditorHeading({ title, back }: { title: string; back?: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <h1 className="min-w-0 break-words text-2xl font-medium tracking-tight text-zinc-900">{title}</h1>
-      {back}
+      <h1 className="min-w-0 break-words text-xl font-medium tracking-tight text-zinc-900 sm:text-2xl">{title}</h1>
+      {back ? <div className="hidden shrink-0 lg:block">{back}</div> : null}
     </div>
   );
 }

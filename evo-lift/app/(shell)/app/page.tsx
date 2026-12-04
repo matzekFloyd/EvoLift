@@ -484,7 +484,7 @@ export default function Home() {
         ) : null}
       </div>
       {createSessionIsFocal ? (
-        <section className="flex items-center justify-between gap-3 rounded-xl border border-sky-300 bg-sky-50 p-5">
+        <section className="flex items-center justify-between gap-3 rounded-xl border border-sky-300 bg-sky-50 p-3 sm:p-5">
           <p className="text-sm text-zinc-700">No workout in progress.</p>
           <ActionLink
             id={PRODUCT_TOUR_TARGET_IDS.createSession}
@@ -506,7 +506,7 @@ export default function Home() {
         />
       ) : null}
       {focalSession ? (
-        <section className="rounded-xl border border-sky-300 bg-sky-50 p-5" aria-label="In progress">
+        <section className="rounded-xl border border-sky-300 bg-sky-50 p-3 sm:p-5" aria-label="In progress">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm text-zinc-600">In progress</p>
@@ -568,7 +568,7 @@ export default function Home() {
           ) : null}
         </section>
       ) : null}
-      <div className="grid items-stretch gap-4 lg:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid items-stretch gap-3 sm:gap-4 lg:grid-cols-[auto_minmax(0,1fr)]">
         {userId ? <HomeOverallLevelBadge userId={userId} /> : null}
         <ActivePlanPanel
           className="lg:only:col-span-2"

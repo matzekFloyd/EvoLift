@@ -336,3 +336,10 @@ html[data-evolift-tour-card="ready"] [data-name="nextstep-card"],
 html[data-evolift-tour-card="center"] [data-name="nextstep-card"] {
   visibility: visible;
 }
+
+/* Phone cards. From the sm breakpoint up, each card keeps its own padding utilities. */
+@media (width < 40rem) {
+  .panel {
+    padding: 0.75rem;
+  }
+}

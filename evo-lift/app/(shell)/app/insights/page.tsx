@@ -22,6 +22,7 @@ import { LiftComparisonPanel } from "@/app/components/lift-comparison-panel";
 import { PersonalBestsPanel } from "@/app/components/personal-bests-panel";
 import { applyDateRangePreset } from "@/app/components/date-range-presets";
 import { DateRangeFields } from "@/app/components/date-range-fields";
+import { pageTitleClassName } from "@/app/components/page-density";
 import { PageShell } from "@/app/components/page-shell";
 import { PanelInset } from "@/app/components/panel-inset";
 import { StatusNotice } from "@/app/components/status-notice";
@@ -373,13 +374,13 @@ function InsightsPageContent() {
   return (
     <PageShell>
       <section id={PRODUCT_TOUR_TARGET_IDS.insights}>
-        <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
+        <h1 className={pageTitleClassName}>Insights</h1>
         <p className="mt-1 text-sm text-zinc-600">
           See which lifts are moving, and which ones have more room than a steady rate.
         </p>
       </section>
 
-      <section className="panel flex min-w-0 flex-col gap-4 p-5">
+      <section className="panel flex min-w-0 flex-col gap-3 p-3 sm:gap-4 sm:p-5">
         <PanelInset className="p-3 sm:p-4">
           <DateRangeFields
             from={dateFrom}
@@ -536,7 +537,7 @@ export default function InsightsPage() {
     <Suspense
       fallback={
         <PageShell>
-          <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
+          <h1 className={pageTitleClassName}>Insights</h1>
           <ContentPlaceholder label="Loading insights..." />
         </PageShell>
       }
