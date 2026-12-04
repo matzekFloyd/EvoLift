@@ -14,6 +14,10 @@ import { appPath } from "@/lib/app-paths";
 import { DateInput } from "@/app/components/date-input";
 import { NotesTextareaField } from "@/app/components/notes-textarea-field";
 import { PageShell } from "@/app/components/page-shell";
+import {
+  viewportListPanelClassName,
+  viewportListScrollClassName,
+} from "@/app/components/viewport-list-layout";
 import { SectionHeading } from "@/app/components/section-heading";
 import { StatusNotice } from "@/app/components/status-notice";
 import { invalidateLoggedHistoryCaches } from "@/lib/logged-history-cache";
@@ -194,37 +198,37 @@ export default function TemplatesPage() {
   }
 
   return (
-    <PageShell>
-      <div className="flex items-center justify-between gap-3">
+    <PageShell viewportFit>
+      <div className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Templates</h1>
         <PageAddAction href={appPath("/templates/new")} label="Create template" />
       </div>
 
-      <section className="panel p-5">
-        <p className="text-sm text-zinc-600">
-          Save a reusable exercise list with targets. Use a template to start a logged workout session
-          in one step, or prefill a planned session from{" "}
-          <Link href={appPath("/sessions/new")} className="font-medium text-sky-800 underline-offset-2 hover:underline">
-            New workout session
-          </Link>
-          .
-        </p>
+      <section className={viewportListPanelClassName}>
+        <div className="shrink-0">
+          <p className="text-sm text-zinc-600">
+            Save a reusable exercise list with targets. Use a template to start a logged workout session
+            in one step, or prefill a planned session from{" "}
+            <Link href={appPath("/sessions/new")} className="font-medium text-sky-800 underline-offset-2 hover:underline">
+              New workout session
+            </Link>
+            .
+          </p>
 
-        {message ? (
-          <StatusNotice
-            message={message}
-            tone={messageTone}
-            onDismiss={clearMessage}
-            className="mt-4"
-          />
-        ) : null}
+          {message ? (
+            <StatusNotice
+              message={message}
+              tone={messageTone}
+              onDismiss={clearMessage}
+              className="mt-4"
+            />
+          ) : null}
+        </div>
 
         {isChecking ? (
-          <ContentPlaceholder
-            label="Checking session..."
-            rows={NAMED_LIST_PLACEHOLDER_ROWS}
-            className="mt-4"
-          />
+          <div className={`mt-4 ${viewportListScrollClassName}`}>
+            <ContentPlaceholder label="Checking session..." rows={NAMED_LIST_PLACEHOLDER_ROWS} />
+          </div>
         ) : loadError ? (
           <StatusNotice className="mt-4" message={loadError} tone="error" />
         ) : templates.length === 0 ? (
@@ -241,6 +245,7 @@ export default function TemplatesPage() {
         ) : (
           <NamedListTable
             className="mt-4"
+            contained
             sortDirection={sort.direction}
             nameSortActive={sort.key === "name"}
             onToggleSort={() => toggleSort("name")}

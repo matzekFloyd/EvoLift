@@ -11,6 +11,7 @@ import {
   appTableThClassName,
 } from "@/app/components/app-table";
 import { TableRowActions } from "@/app/components/table-row-actions";
+import { viewportListScrollClassName } from "@/app/components/viewport-list-layout";
 import type { NamedListSortDirection } from "@/lib/named-list-sort";
 
 type NamedListLayout = "columns" | "embed" | "plan" | "count";
@@ -87,7 +88,7 @@ type NamedListTableProps = {
   actions?: boolean;
   /**
    * Scroll the rows inside the table. The header stays put.
-   * For a long catalog, such as every exercise. A short plan list does not use this.
+   * The scroller fills the leftover height of a viewport-fitted list page.
    */
   contained?: boolean;
   children: ReactNode;
@@ -145,7 +146,7 @@ export function NamedListTable({
   return (
     <NamedListLayoutContext.Provider value={{ layout, actions }}>
       <AppTable
-        className={[contained ? "max-h-[min(42rem,75vh)] overflow-y-auto overscroll-y-contain" : "", className]
+        className={[contained ? viewportListScrollClassName : "", className]
           .filter(Boolean)
           .join(" ")}
         tableClassName={contained ? "border-separate border-spacing-0" : undefined}

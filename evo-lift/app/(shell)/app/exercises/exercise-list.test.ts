@@ -64,7 +64,8 @@ describe("exercise list", () => {
     assert.match(page, /<NamedListTable/);
     assert.match(page, /actions=\{false\}/);
     assert.match(page, /contained/);
-    assert.match(table, /max-h-\[min\(42rem,75vh\)\]/);
+    assert.match(table, /viewportListScrollClassName/);
+    assert.equal(table.includes("75vh"), false);
     assert.match(page, /exerciseDetailHref\(exercise\.slug\)/);
     assert.match(page, /label: "Sessions"/);
     assert.match(page, /tracks: "count"/);
