@@ -14,6 +14,10 @@ import { NAMED_LIST_PLACEHOLDER_ROWS } from "@/app/components/content-placeholde
 import { PageAddAction } from "@/app/components/page-add-action";
 import { appPath } from "@/lib/app-paths";
 import { PageShell } from "@/app/components/page-shell";
+import {
+  viewportListPanelClassName,
+  viewportListScrollClassName,
+} from "@/app/components/viewport-list-layout";
 import { SectionHeading } from "@/app/components/section-heading";
 import { StatusNotice } from "@/app/components/status-notice";
 import {
@@ -190,30 +194,30 @@ export default function PlansPage() {
   }
 
   return (
-    <PageShell>
-      <div className="flex items-center justify-between gap-3">
+    <PageShell viewportFit>
+      <div className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Plans</h1>
         <PageAddAction href={appPath("/plans/new")} label="Create plan" />
       </div>
 
-      <section className="panel p-5">
-        <p className="text-sm text-zinc-600">{PLAN_LIST_INTRO}</p>
+      <section className={viewportListPanelClassName}>
+        <div className="shrink-0">
+          <p className="text-sm text-zinc-600">{PLAN_LIST_INTRO}</p>
 
-        {actionError ? (
-          <StatusNotice
-            className="mt-4"
-            message={actionError}
-            tone="error"
-            onDismiss={() => setActionError(null)}
-          />
-        ) : null}
+          {actionError ? (
+            <StatusNotice
+              className="mt-4"
+              message={actionError}
+              tone="error"
+              onDismiss={() => setActionError(null)}
+            />
+          ) : null}
+        </div>
 
         {isChecking ? (
-          <ContentPlaceholder
-            label="Checking session..."
-            rows={NAMED_LIST_PLACEHOLDER_ROWS}
-            className="mt-4"
-          />
+          <div className={`mt-4 ${viewportListScrollClassName}`}>
+            <ContentPlaceholder label="Checking session..." rows={NAMED_LIST_PLACEHOLDER_ROWS} />
+          </div>
         ) : loadError ? (
           <StatusNotice className="mt-4" message={loadError} tone="error" />
         ) : plans.length === 0 ? (
@@ -230,6 +234,7 @@ export default function PlansPage() {
         ) : (
           <NamedListTable
             className="mt-4"
+            contained
             sortDirection={sort.direction}
             nameSortActive={sort.key === "name"}
             onToggleSort={() => toggleSort("name")}

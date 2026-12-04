@@ -162,6 +162,22 @@ body {
 }
 
 /*
+ * Exercises, Plans, and Templates. The header stays put and the list scrolls.
+ * 100dvh tracks the mobile browser bar. The visual viewport shrinks the page
+ * while the on-screen keyboard is open (KeyboardInset publishes the height).
+ */
+html[data-viewport-fit="list"] {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html[data-viewport-fit="list"] body {
+  height: var(--visual-viewport-height, 100dvh);
+  max-height: var(--visual-viewport-height, 100dvh);
+  overflow: hidden;
+}
+
+/*
  * Loaded (kg), Target weight (kg), reps, and other logging figures stay still
  * while digits change (BRAND_GUIDELINES).
  */

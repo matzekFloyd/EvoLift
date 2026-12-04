@@ -16,7 +16,7 @@ export function AppFooter() {
 
   return (
     <footer
-      className="mt-2 hidden border-t border-zinc-200 text-xs text-zinc-600 md:block"
+      className="mt-2 hidden shrink-0 border-t border-zinc-200 text-xs text-zinc-600 md:block"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3">

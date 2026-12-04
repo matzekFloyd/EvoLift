@@ -7,6 +7,7 @@ import { NAMED_LIST_PLACEHOLDER_ROWS } from "@/app/components/content-placeholde
 import { ExerciseBadgeChip } from "@/app/components/exercise-badge-chip";
 import { NamedListTable, NamedListTableRow } from "@/app/components/named-list-table";
 import { PageShell } from "@/app/components/page-shell";
+import { viewportListPanelClassName, viewportListScrollClassName } from "@/app/components/viewport-list-layout";
 import { SelectField } from "@/app/components/select-field";
 import { StatusNotice } from "@/app/components/status-notice";
 import { TextField } from "@/app/components/text-field";
@@ -86,20 +87,20 @@ function ExerciseListFilters({
 
 function ExercisesLoadingPanel() {
   return (
-    <section className="panel p-5">
-      <p className="text-sm text-zinc-600">{EXERCISE_LIST_INTRO}</p>
-      <ExerciseListFilters
-        searchText=""
-        onSearchTextChange={() => {}}
-        scopeAll={false}
-        onScope={() => {}}
-        disabled
-      />
-      <ContentPlaceholder
-        label="Loading exercises..."
-        rows={NAMED_LIST_PLACEHOLDER_ROWS}
-        className="mt-4"
-      />
+    <section className={viewportListPanelClassName}>
+      <div className="shrink-0">
+        <p className="text-sm text-zinc-600">{EXERCISE_LIST_INTRO}</p>
+        <ExerciseListFilters
+          searchText=""
+          onSearchTextChange={() => {}}
+          scopeAll={false}
+          onScope={() => {}}
+          disabled
+        />
+      </div>
+      <div className={`mt-4 ${viewportListScrollClassName}`}>
+        <ContentPlaceholder label="Loading exercises..." rows={NAMED_LIST_PLACEHOLDER_ROWS} />
+      </div>
     </section>
   );
 }
@@ -285,78 +286,68 @@ function ExercisesMain() {
   }
 
   return (
-    <section className="panel p-5">
-      <p className="text-sm text-zinc-600">{EXERCISE_LIST_INTRO}</p>
-      {errorMessage ? (
-        <StatusNotice className="mt-4" message={errorMessage} tone="error" />
-      ) : isLoading ? (
-        <>
+    <section className={viewportListPanelClassName}>
+      <div className="shrink-0">
+        <p className="text-sm text-zinc-600">{EXERCISE_LIST_INTRO}</p>
+        {errorMessage ? (
+          <StatusNotice className="mt-4" message={errorMessage} tone="error" />
+        ) : (
           <ExerciseListFilters
             searchText={searchText}
             onSearchTextChange={setSearchText}
             scopeAll={scopeAll}
             onScope={setScope}
-            disabled
+            disabled={isLoading}
           />
-          <ContentPlaceholder
-            label="Loading exercises..."
-            rows={NAMED_LIST_PLACEHOLDER_ROWS}
-            className="mt-4"
-          />
-        </>
+        )}
+      </div>
+      {errorMessage ? null : isLoading ? (
+        <div className={`mt-4 ${viewportListScrollClassName}`}>
+          <ContentPlaceholder label="Loading exercises..." rows={NAMED_LIST_PLACEHOLDER_ROWS} />
+        </div>
+      ) : displayItems.length === 0 ? (
+        <p className="mt-4 text-sm text-zinc-600">
+          {scopeAll ? EXERCISE_LIST_EMPTY_ALL : EXERCISE_LIST_EMPTY_USED}
+        </p>
+      ) : visibleItems.length === 0 ? (
+        <p className="mt-4 text-sm text-zinc-600">{EXERCISE_LIST_EMPTY_SEARCH}</p>
       ) : (
-        <>
-          <ExerciseListFilters
-            searchText={searchText}
-            onSearchTextChange={setSearchText}
-            scopeAll={scopeAll}
-            onScope={setScope}
-          />
-          {displayItems.length === 0 ? (
-            <p className="mt-4 text-sm text-zinc-600">
-              {scopeAll ? EXERCISE_LIST_EMPTY_ALL : EXERCISE_LIST_EMPTY_USED}
-            </p>
-          ) : visibleItems.length === 0 ? (
-            <p className="mt-4 text-sm text-zinc-600">{EXERCISE_LIST_EMPTY_SEARCH}</p>
-          ) : (
-            <NamedListTable
-              className="mt-4"
-              sortDirection={sort.direction}
-              nameSortActive={sort.key === "name"}
-              onToggleSort={() => toggleSort("name")}
-              countSort={{
-                label: "Sessions",
-                active: sort.key === "sessions",
-                direction: sort.direction,
-                onToggle: () => toggleSort("sessions"),
-                tracks: "count",
-              }}
-              embedActions
-              actions={false}
-              contained
-            >
-              {visibleItems.map((exercise) => {
-                const href = exerciseDetailHref(exercise.slug);
-                return (
-                  <NamedListTableRow
-                    key={exercise.id}
-                    name={exercise.label}
-                    href={href}
-                    prefetch={false}
-                    onOpenIntent={() => prefetchExercisePage(href)}
-                    leading={<ExerciseBadgeChip slug={exercise.slug} />}
-                    detailInline
-                    detail={
-                      <p className="justify-self-end text-sm whitespace-nowrap text-zinc-600 md:justify-self-start">
-                        {exerciseSessionCountLabel(exercise.sessionCount)}
-                      </p>
-                    }
-                  />
-                );
-              })}
-            </NamedListTable>
-          )}
-        </>
+        <NamedListTable
+          className="mt-4"
+          sortDirection={sort.direction}
+          nameSortActive={sort.key === "name"}
+          onToggleSort={() => toggleSort("name")}
+          countSort={{
+            label: "Sessions",
+            active: sort.key === "sessions",
+            direction: sort.direction,
+            onToggle: () => toggleSort("sessions"),
+            tracks: "count",
+          }}
+          embedActions
+          actions={false}
+          contained
+        >
+          {visibleItems.map((exercise) => {
+            const href = exerciseDetailHref(exercise.slug);
+            return (
+              <NamedListTableRow
+                key={exercise.id}
+                name={exercise.label}
+                href={href}
+                prefetch={false}
+                onOpenIntent={() => prefetchExercisePage(href)}
+                leading={<ExerciseBadgeChip slug={exercise.slug} />}
+                detailInline
+                detail={
+                  <p className="justify-self-end text-sm whitespace-nowrap text-zinc-600 md:justify-self-start">
+                    {exerciseSessionCountLabel(exercise.sessionCount)}
+                  </p>
+                }
+              />
+            );
+          })}
+        </NamedListTable>
       )}
     </section>
   );
@@ -364,8 +355,8 @@ function ExercisesMain() {
 
 export default function ExercisesPage() {
   return (
-    <PageShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Exercises</h1>
+    <PageShell viewportFit>
+      <h1 className="shrink-0 text-2xl font-semibold tracking-tight">Exercises</h1>
       <Suspense fallback={<ExercisesLoadingPanel />}>
         <ExercisesMain />
       </Suspense>
