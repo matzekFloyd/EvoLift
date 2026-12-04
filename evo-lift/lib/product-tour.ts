@@ -75,8 +75,8 @@ export function productTourInsightsPath(): string {
 
 /**
  * Logging, then a plan, then why bodyweight exists (Goals, then Insights),
- * then the field, then a closer on Home. Lift comparison is not on screen
- * until sessions exist, so the Insights step points at the page.
+ * then the field, then a closer on Home. Lift comparison is under Strength
+ * and is not on screen until sessions exist, so the Insights step points at the page.
  */
 export function productTourSteps(): readonly ProductTourStep[] {
   return [
@@ -107,7 +107,7 @@ export function productTourSteps(): readonly ProductTourStep[] {
     {
       id: "insights",
       title: "Insights",
-      body: "After you log, Lift comparison on this page uses bodyweight, sex, and date of birth.",
+      body: "After you log, Lift comparison under Strength uses bodyweight, sex, and date of birth.",
       targetId: PRODUCT_TOUR_TARGET_IDS.insights,
       nextPath: productTourAccountPath(),
       prevPath: productTourGoalsPath(),

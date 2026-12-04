@@ -1,22 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import {
-  INSIGHTS_CHART_VIEWS,
-  INSIGHTS_LIFT_VIEWS,
-  INSIGHTS_MOBILE_TABS,
+  INSIGHTS_VIEWS,
+  INSIGHTS_WEEKLY_METRICS,
   insightsKpiGridClassName,
   insightsActiveE1rmSlug,
-  insightsLiftViewForLevelDetails,
-  insightsMobileTabForLevelDetails,
+  insightsViewForLevelDetails,
 } from "./insights-mobile-layout";
 
-describe("insights mobile layout", () => {
-  it("starts on the summary and moves to lifts when level details are requested", () => {
-    assert.equal(insightsMobileTabForLevelDetails(false), "summary");
-    assert.equal(insightsMobileTabForLevelDetails(true), "lifts");
+describe("insights views", () => {
+  it("starts on Training and opens Strength when level details are requested", () => {
+    assert.equal(insightsViewForLevelDetails(false), "training");
+    assert.equal(insightsViewForLevelDetails(true), "strength");
     assert.deepEqual(
-      INSIGHTS_MOBILE_TABS.map((tab) => tab.label),
-      ["Summary", "Lifts", "Charts"],
+      INSIGHTS_VIEWS.map((view) => view.label),
+      ["Training", "Progress", "Strength"],
     );
   });
 
@@ -26,17 +24,11 @@ describe("insights mobile layout", () => {
     assert.match(insightsKpiGridClassName, /\[&>\*:nth-child\(3\)\]:col-span-2/);
   });
 
-  it("shows one lift view and one chart at a time on a phone", () => {
+  it("switches the weekly chart among sessions, volume, and sets", () => {
     assert.deepEqual(
-      INSIGHTS_LIFT_VIEWS.map((view) => view.label),
-      ["Progress", "Comparison"],
+      INSIGHTS_WEEKLY_METRICS.map((metric) => metric.label),
+      ["Sessions", "Volume", "Sets"],
     );
-    assert.deepEqual(
-      INSIGHTS_CHART_VIEWS.map((view) => view.label),
-      ["1RM", "Sessions", "Volume", "Sets"],
-    );
-    assert.equal(insightsLiftViewForLevelDetails(false), "progress");
-    assert.equal(insightsLiftViewForLevelDetails(true), "comparison");
   });
 
   it("keeps the selected compound chart when that lift is still in the series", () => {

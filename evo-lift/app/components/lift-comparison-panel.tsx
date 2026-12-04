@@ -9,20 +9,15 @@ import {
   progressInsightRow,
   TextWithExRxTableLink,
 } from "@/app/components/insight-row-list";
-import { CollapsibleSection } from "@/app/components/collapsible-section";
 import { InfoPopover } from "@/app/components/info-popover";
+import { PanelInset, panelInsetClass } from "@/app/components/panel-inset";
 import { SectionHeading } from "@/app/components/section-heading";
-import { panelInsetClass } from "@/app/components/panel-inset";
 
 type LiftComparisonPanelProps = {
   report: ExerciseProgressReport;
-  defaultOpen?: boolean;
 };
 
-export function LiftComparisonPanel({
-  report,
-  defaultOpen = false,
-}: LiftComparisonPanelProps) {
+export function LiftComparisonPanel({ report }: LiftComparisonPanelProps) {
   const notes = [...report.publicNotes, ...report.balanceNotes];
   const comparisonInfo = (
     <InfoPopover label="How these comparisons work" panelAlign="right">
@@ -53,15 +48,17 @@ export function LiftComparisonPanel({
   );
 
   return (
-    <CollapsibleSection
-      title="Lift comparison"
-      defaultOpen={defaultOpen}
-      unfoldBelowMd
-      titleId="overall-level-heading"
-      sectionId="overall-level"
-      titleEnd={comparisonInfo}
+    <PanelInset
+      as="section"
+      id="overall-level"
+      aria-labelledby="overall-level-heading"
+      className="scroll-mt-4 p-4"
     >
-      <p className="text-sm text-zinc-800">
+      <div className="flex items-center justify-between gap-2">
+        <SectionHeading id="overall-level-heading">Lift comparison</SectionHeading>
+        {comparisonInfo}
+      </div>
+      <p className="mt-3 text-sm text-zinc-800">
         {notes.length > 0
           ? "How your compounds sit next to each other, and next to published standards."
           : "Log a compound on at least 3 sessions to compare it with your other lifts."}
@@ -79,7 +76,7 @@ export function LiftComparisonPanel({
       {report.comparisonHint ? (
         <p className="mt-3 text-xs text-zinc-600">{report.comparisonHint}</p>
       ) : null}
-    </CollapsibleSection>
+    </PanelInset>
   );
 }
 
