@@ -36,7 +36,7 @@ type OverallLevelProgressExplanationProps = {
   className?: string;
 };
 
-/** Says how the percent is calculated and which lifts are still short of the next level. */
+/** Says how the percentage is calculated and which lifts are still short of the next level. */
 export function OverallLevelProgressExplanation({
   badge,
   progress,

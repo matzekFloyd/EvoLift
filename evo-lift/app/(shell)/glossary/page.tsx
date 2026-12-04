@@ -105,7 +105,7 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "Insights",
     definition:
-      "Charts and notes for a date range: training volume, working sets, Lift comparison, and personal bests.",
+      "Charts and notes for a date range: training volume, working sets, and Lift comparison.",
   },
   {
     term: "Lift",
@@ -131,11 +131,6 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
     term: "Overall level",
     definition:
       "One ExRx level for Barbell Back Squat, Barbell Bench Press, Barbell Deadlift, and Barbell Overhead Press. It is the highest of those levels the average has reached, when at least 3 of the 4 have an estimated 1RM in the last 8 weeks. That estimate is the best inside those 8 weeks. An older best outside the window is left out. Otherwise the overall level stays provisional. Machines and isolation exercises are left out. Each lift counts how far its estimated 1RM sits from its current standard toward the next. A lift on a standard starts at that level. Elite stays at Elite. The percent toward the next level is how far that average sits from the current level to the next. An exact level starts at 0%. Home, Profile, and Insights state that percent. Profile and Insights name the lifts still short of the next level. Home also notes when a finished session reaches a higher level. Profile and Insights show Evolution for that level.",
-  },
-  {
-    term: "Personal best",
-    definition:
-      "On Insights, your strongest working sets in the selected date range. Best set is the highest Total (kg), then reps. Heaviest load is the highest Loaded (kg). Each mark shows the date it was first hit. Warmups do not count. On Assisted Dip and Assisted Pull-Up, Best set is the lowest assistance, then more reps, then the earlier date. Least assistance is the lowest Assistance (kg), then the earlier date. 0 kg is unassisted bodyweight. Set history on an exercise uses that same Best set ranking and marks the set with a medal.",
   },
   {
     term: "Plan",

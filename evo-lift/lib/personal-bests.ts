@@ -156,7 +156,7 @@ function pickHeaviestLoad(
   return { valueKg: best.loadedKg, reps: null, performedOn: best.performedOn };
 }
 
-/** Second mark on Personal bests. Assisted moves show least assistance. */
+/** Second mark beside Best set. Assisted moves show least assistance. */
 export function personalBestLoadMarkLabel(isAssistance: boolean): string {
   return isAssistance ? "Least assistance" : "Heaviest load";
 }

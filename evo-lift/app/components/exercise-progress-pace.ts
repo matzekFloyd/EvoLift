@@ -7,8 +7,8 @@ import { progressReadBadgeTone } from "@/app/components/insight-rows";
 import type { StatusBadgeTone } from "@/app/components/status-badge";
 import { CHART_PRIMARY, CHART_VOLUME } from "@/lib/steel-blue";
 
-/** Same urgency order as the Exercise progress list. */
-const READ_ORDER: readonly ProgressRead[] = ["room", "down", "on-track", "ahead", "early"];
+/** Tab and badge order: wins first, then steady, then room, then down, then no pace. */
+const READ_ORDER: readonly ProgressRead[] = ["ahead", "on-track", "room", "down", "early"];
 
 export type ExerciseProgressPaceBucket = {
   read: ProgressRead;
@@ -18,6 +18,49 @@ export type ExerciseProgressPaceBucket = {
   /** Share of all progress rows, rounded to a whole percent. */
   percent: number;
 };
+
+/** One sentence for the pace group on screen. */
+export function exerciseProgressPaceLine(
+  bucket: Pick<ExerciseProgressPaceBucket, "read" | "count">,
+): string {
+  const count = bucket.count;
+  switch (bucket.read) {
+    case "ahead":
+      return count === 1
+        ? "1 exercise is ahead of a steady rate."
+        : `${count} exercises are ahead of a steady rate.`;
+    case "on-track":
+      return count === 1
+        ? "1 exercise is on a steady rate."
+        : `${count} exercises are on a steady rate.`;
+    case "room":
+      return count === 1
+        ? "1 exercise has room to gain."
+        : `${count} exercises have room to gain.`;
+    case "down":
+      return count === 1
+        ? "1 exercise is down from the start of this range."
+        : `${count} exercises are down from the start of this range.`;
+    case "early":
+      return count === 1
+        ? "1 exercise has no pace yet."
+        : `${count} exercises have no pace yet.`;
+  }
+}
+
+/** Keeps the open group when it still has lifts. Otherwise the first group in list order. */
+export function exerciseProgressActiveRead(
+  buckets: readonly Pick<ExerciseProgressPaceBucket, "read">[],
+  selected: ProgressRead | null,
+): ProgressRead | null {
+  if (buckets.length === 0) {
+    return null;
+  }
+  if (selected != null && buckets.some((bucket) => bucket.read === selected)) {
+    return selected;
+  }
+  return buckets[0]?.read ?? null;
+}
 
 export function exerciseProgressPaceBuckets(
   rows: readonly Pick<ExerciseProgressRow, "read">[],

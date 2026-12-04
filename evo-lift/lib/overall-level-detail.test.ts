@@ -66,7 +66,7 @@ describe("overallLevelProgress", () => {
           { slug: "overhead-press", label: "Barbell Overhead Press", level: "Intermediate", influence: "left-out" },
         ],
       }),
-      "The percent is how far the average of 3 recent main lifts sits from Untrained toward Novice. Each lift counts the same, including how far its estimated 1RM sits from its current standard toward the next. Barbell Overhead Press is outside the last 8 weeks, so it is left out. Barbell Bench Press and Barbell Deadlift are still short of Novice.",
+      "The percentage is how far the average of 3 recent main lifts sits from Untrained toward Novice. Each lift counts the same, including how far its estimated 1RM sits from its current standard toward the next. Barbell Overhead Press is outside the last 8 weeks, so it is left out. Barbell Bench Press and Barbell Deadlift are still short of Novice.",
     );
     assert.equal(
       overallLevelProgressNote({

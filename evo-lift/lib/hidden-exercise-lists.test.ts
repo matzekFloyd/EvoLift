@@ -76,7 +76,7 @@ describe("visible insight exercise sets", () => {
     const chart = buildInsightsCompoundE1rmSeries(listed);
     assert.deepEqual(
       chart.map((series) => series.shortLabel),
-      ["Bench"],
+      ["Barbell Bench Press"],
     );
   });
 

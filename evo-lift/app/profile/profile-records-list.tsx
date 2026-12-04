@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExerciseName } from "@/app/components/exercise-badge-chip";
+import { viewportListScrollClassName } from "@/app/components/viewport-list-layout";
 import { formatPersonalBestDate, formatPersonalBestLoad } from "@/lib/personal-bests";
 import {
   formatProfileEstimated1Rm,
@@ -54,16 +55,16 @@ function columnWeightLabel(rows: ProfileRecordRow[]): string {
 export function ProfileRecordsList({ rows }: { rows: ProfileRecordRow[] }) {
   const weightColumn = columnWeightLabel(rows);
   return (
-    <div className="overflow-hidden rounded-md border border-zinc-200 bg-white">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-zinc-200 bg-white">
       <div
         aria-hidden
-        className="hidden border-b border-zinc-200 px-3 py-2 text-[11px] font-medium text-zinc-500 md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-4"
+        className="hidden shrink-0 border-b border-zinc-200 px-3 py-2 text-[11px] font-medium text-zinc-500 md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-4"
       >
         <span />
         <span>{weightColumn}</span>
         <span>Estimated 1RM</span>
       </div>
-      <ul className="divide-y divide-zinc-200">
+      <ul className={`divide-y divide-zinc-200 ${viewportListScrollClassName}`}>
         {rows.map((row) => {
           const sharedDate = profileRecordSharedDate(row);
           const weightLabel = profileBestWeightLabel(row.isAssistance);

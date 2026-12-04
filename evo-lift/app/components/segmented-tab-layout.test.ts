@@ -21,6 +21,13 @@ describe("segmented tab layout", () => {
     assert.equal(segmentedTabButtonHeightClassName("equal-row", false), "h-9");
   });
 
+  it("keeps a wrapped equal row at two columns until md", () => {
+    const width = segmentedTabButtonWidthClassName("equal-row", true, "md");
+    assert.match(width, /md:flex-1/);
+    assert.equal(width.includes("sm:flex-1"), false);
+    assert.match(width, /whitespace-normal/);
+  });
+
   it("stacks the default layout until sm", () => {
     assert.match(segmentedTabRowClassName("default", false), /sm:inline-flex/);
     assert.match(segmentedTabButtonWidthClassName("default", false), /w-full/);

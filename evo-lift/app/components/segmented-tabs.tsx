@@ -3,6 +3,7 @@ import {
   segmentedTabButtonHeightClassName,
   segmentedTabButtonWidthClassName,
   segmentedTabRowClassName,
+  type SegmentedTabWrapUntil,
 } from "@/app/components/segmented-tab-layout";
 
 export type SegmentedTabOption<T extends string> = {
@@ -25,10 +26,12 @@ type SegmentedTabsProps<T extends string> = {
    */
   buttonLayout?: SegmentedTabsButtonLayout;
   /**
-   * With `equal-row`, two columns below `sm` so a longer label stays inside the control.
-   * From `sm`, one shared row.
+   * With `equal-row`, two columns so a longer label stays inside the control.
+   * One shared row from `equalRowWrapUntil` (default `sm`).
    */
   equalRowWrap?: boolean;
+  /** Breakpoint where a wrapped equal row becomes one shared row. */
+  equalRowWrapUntil?: SegmentedTabWrapUntil;
   /** Overrides the default `aria-label` on the tab list. */
   tabListAriaLabel?: string;
   /**
@@ -46,11 +49,16 @@ export function SegmentedTabs<T extends string>({
   buttonMinWidthClassName = "sm:min-w-36",
   buttonLayout = "default",
   equalRowWrap = false,
+  equalRowWrapUntil = "sm",
   tabListAriaLabel = "Sections",
   a11yIdPrefix,
 }: SegmentedTabsProps<T>) {
   const rowClassName = segmentedTabRowClassName(buttonLayout, equalRowWrap);
-  const buttonWidthClassName = segmentedTabButtonWidthClassName(buttonLayout, equalRowWrap);
+  const buttonWidthClassName = segmentedTabButtonWidthClassName(
+    buttonLayout,
+    equalRowWrap,
+    equalRowWrapUntil,
+  );
   const buttonHeightClassName = segmentedTabButtonHeightClassName(buttonLayout, equalRowWrap);
 
   return (

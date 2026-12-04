@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "vitest";
 import {
   buildPersonalBestRows,
@@ -218,17 +215,4 @@ describe("personal bests", () => {
     );
   });
 
-  it("describes least assistance in the Personal best glossary entry", () => {
-    const glossary = readFileSync(
-      path.join(path.dirname(fileURLToPath(import.meta.url)), "../app/(shell)/glossary/page.tsx"),
-      "utf8",
-    );
-    const entry = glossary.slice(
-      glossary.indexOf('term: "Personal best"'),
-      glossary.indexOf('term: "Plan"'),
-    );
-    assert.match(entry, /Assisted Dip and Assisted Pull-Up/);
-    assert.match(entry, /Least assistance is the lowest Assistance \(kg\)/);
-    assert.match(entry, /0 kg is unassisted bodyweight/);
-  });
 });

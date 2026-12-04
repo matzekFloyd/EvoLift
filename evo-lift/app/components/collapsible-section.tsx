@@ -4,8 +4,10 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode, type SyntheticEvent } from "react";
 import {
   collapsibleSectionCanToggle,
+  collapsibleUnfoldedBodyClassName,
   initialCollapsibleSectionOpen,
   shouldRenderCollapsibleBody,
+  shouldRenderUnfoldedBody,
 } from "@/app/components/collapsible-section-open";
 import { PanelInset } from "@/app/components/panel-inset";
 import { SectionHeading } from "@/app/components/section-heading";
@@ -35,6 +37,11 @@ type CollapsibleSectionProps = {
    */
   titleAside?: ReactNode;
   /**
+   * Trailing control on the header row (e.g. an info button). Stays visible when open.
+   * Sits at the end of the row with `ml-auto`.
+   */
+  titleEnd?: ReactNode;
+  /**
    * When false, render without the muted PanelInset shell (e.g. Goals groups,
    * or grey KPI tiles that already provide the inset surface).
    */
@@ -48,6 +55,16 @@ type CollapsibleSectionProps = {
   titleId?: string;
   /** Scroll target for the whole section, separate from the heading id. */
   sectionId?: string;
+  /**
+   * Below `md`, show the heading and body with no disclosure.
+   * From `md`, keep the toggle. Use this when a phone tab already names the section.
+   */
+  unfoldBelowMd?: boolean;
+  /**
+   * With `unfoldBelowMd`, skip the section title on a phone when a tab already names it.
+   * `titleEnd` (for example an info button) still shows.
+   */
+  hideTitleBelowMd?: boolean;
 };
 
 export function CollapsibleSection({
@@ -59,11 +76,14 @@ export function CollapsibleSection({
   defaultOpen = false,
   headerAside,
   titleAside,
+  titleEnd,
   inset = true,
   titleTone = "section",
   className,
   titleId,
   sectionId,
+  unfoldBelowMd = false,
+  hideTitleBelowMd = false,
 }: CollapsibleSectionProps) {
   const autoId = useId();
   const headingId = titleId ?? autoId;
@@ -111,19 +131,41 @@ export function CollapsibleSection({
     </SectionHeading>
   );
 
+  const desktopInfoBesideBody = Boolean(unfoldBelowMd && titleEnd);
   const body = (
     <>
       {headerAside ? <div className="mt-3">{headerAside}</div> : null}
-      <div className="mt-3">{children}</div>
+      <div className="mt-3">
+        {desktopInfoBesideBody ? (
+          <div className="md:flex md:items-start md:gap-2">
+            <div className="min-w-0 md:flex-1">{children}</div>
+            <span className="hidden shrink-0 md:-mt-2.5 md:block">{titleEnd}</span>
+          </div>
+        ) : (
+          children
+        )}
+      </div>
     </>
   );
+
+  const titleEndNode = titleEnd ? (
+    <span
+      className="absolute top-0.5 right-0 shrink-0"
+      onClick={(event) => {
+        event.preventDefault();
+      }}
+    >
+      {titleEnd}
+    </span>
+  ) : null;
 
   if (!canToggle) {
     const staticContent = (
       <>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <div className={`relative flex flex-wrap items-center gap-x-2 gap-y-1.5${titleEnd ? " pr-10" : ""}`}>
           {titleNode}
           {titleAside}
+          {titleEndNode}
         </div>
         {body}
       </>
@@ -137,20 +179,71 @@ export function CollapsibleSection({
   }
 
   const summaryClassName = [
-    "flex w-full cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1.5",
+    "relative flex w-full cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1.5",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 focus-visible:ring-inset",
     "[&::-webkit-details-marker]:hidden",
     inset ? "px-4 py-4 hover:bg-zinc-100/90" : "rounded-md py-1 hover:bg-zinc-100/60",
-  ].join(" ");
+    titleEnd && !desktopInfoBesideBody ? "pr-12" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  const detailsBody = shouldRenderCollapsibleBody(open)
+  const renderBody = unfoldBelowMd
+    ? shouldRenderUnfoldedBody({ open, unfoldBelowMd })
+    : shouldRenderCollapsibleBody(open);
+  const unfoldedBodyClassName = collapsibleUnfoldedBodyClassName({ open, unfoldBelowMd });
+  const detailsBody = renderBody
     ? inset
-      ? <div className="px-4 pb-4">{body}</div>
-      : body
+      ? (
+          <div
+            className={[
+              "px-4 pb-4",
+              hideTitleBelowMd && !titleEnd ? "max-md:pt-4" : undefined,
+              unfoldedBodyClassName,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {body}
+          </div>
+        )
+      : <div className={unfoldedBodyClassName}>{body}</div>
     : null;
+  const mobileHeading = !unfoldBelowMd
+    ? null
+    : hideTitleBelowMd
+      ? titleEnd
+        ? (
+            <div className="flex justify-end px-2 pt-2 md:hidden">
+              <span
+                className="shrink-0"
+                onClick={(event) => {
+                  event.preventDefault();
+                }}
+              >
+                {titleEnd}
+              </span>
+            </div>
+          )
+        : null
+      : (
+          <div
+            className={`relative flex flex-wrap items-center gap-x-2 gap-y-1.5 px-4 pt-4 md:hidden${
+              titleEnd ? " pr-12" : ""
+            }`}
+          >
+            {isChromeTitle ? (
+              <h3 className={titleClassName}>{titleRow}</h3>
+            ) : (
+              <SectionHeading className={titleClassName}>{titleRow}</SectionHeading>
+            )}
+            {titleAside}
+            {titleEndNode}
+          </div>
+        );
 
   const details = (
-    <details className="group" open={open} onToggle={handleToggle}>
+    <details className={unfoldBelowMd ? "group hidden md:block" : "group"} open={open} onToggle={handleToggle}>
       <summary className={summaryClassName}>
         {isChromeTitle ? (
           <h3 id={headingId} className={titleClassName}>
@@ -170,22 +263,37 @@ export function CollapsibleSection({
           </SectionHeading>
         )}
         {titleAside ? <span className="contents group-open:hidden">{titleAside}</span> : null}
+        {desktopInfoBesideBody ? null : titleEndNode}
       </summary>
-      {detailsBody}
+      {unfoldBelowMd ? null : detailsBody}
     </details>
   );
+  const unfoldedBody = unfoldBelowMd ? detailsBody : null;
 
   if (!inset) {
     return (
       <section id={sectionId} className={className}>
+        {mobileHeading}
         {details}
+        {unfoldedBody}
       </section>
     );
   }
 
   return (
-    <PanelInset id={sectionId} className={["scroll-mt-4 overflow-hidden p-0", className].filter(Boolean).join(" ")}>
+    <PanelInset
+      id={sectionId}
+      className={[
+        "scroll-mt-4 p-0",
+        titleEnd ? "overflow-visible" : "overflow-hidden",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {mobileHeading}
       {details}
+      {unfoldedBody}
     </PanelInset>
   );
 }
