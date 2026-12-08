@@ -48,19 +48,18 @@ describe("cardio exercises", () => {
     const migration = readRepo("supabase", "migrations", "20261208150000_cardio_exercise_kind.sql");
     const exercises = readRepo("supabase", "seeds", "001_exercises.sql");
     const translations = readRepo("supabase", "seeds", "002_exercise_translations.sql");
-    const names = CARDIO_EXERCISES.map(
-      (exercise) => `  ('${exercise.slug}', '${exercise.nameEn}', '${exercise.nameDe}')`,
-    ).join(",\n");
-
     assert.equal(migration.includes("create type public.exercise_kind as enum (\n  'strength',\n  'cardio'\n);"), true);
     assert.equal(migration.includes("default 'strength'"), true);
     assert.equal(migration.includes("workout_cardio_entries"), true);
-    assert.equal(migration.includes(names), true);
-    assert.equal(exercises.includes(names), false);
-    assert.equal(translations.includes(names), true);
+    assert.equal(exercises.trimEnd().endsWith(";"), true);
+    assert.equal(translations.trimEnd().endsWith(";"), true);
+    assert.equal(exercises.split(";").filter((part) => part.trim().length > 0).length, 1);
+    assert.equal(translations.split(";").filter((part) => part.trim().length > 0).length, 1);
     for (const exercise of CARDIO_EXERCISES) {
-      assert.equal(exercises.includes(`'${exercise.slug}'`), true);
-      assert.equal(migration.includes(`'${exercise.slug}'`), true);
+      const names = `('${exercise.slug}', '${exercise.nameEn}', '${exercise.nameDe}')`;
+      assert.equal(exercises.includes(`'${exercise.slug}'`), true, exercise.slug);
+      assert.equal(translations.includes(names), true, exercise.slug);
+      assert.equal(migration.includes(names), true, exercise.slug);
     }
   });
 

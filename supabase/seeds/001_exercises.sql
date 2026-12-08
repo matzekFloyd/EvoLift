@@ -1,6 +1,7 @@
 -- Seed exercise catalog base rows.
 -- Must run before translation seeds.
--- primary_muscle_area is required. secondary_muscle_area is optional and must differ.
+-- Strength rows need a primary muscle area. secondary_muscle_area is optional and must differ.
+-- Cardio rows have no muscle area. This file is one statement: supabase db query cannot run two.
 
 with exercise_seed(slug, primary_muscle_area, secondary_muscle_area) as (
   values
@@ -108,26 +109,32 @@ with exercise_seed(slug, primary_muscle_area, secondary_muscle_area) as (
   ('standing-calf-raise', 'calves', null),
   ('sumo-deadlift', 'hamstrings', 'back'),
   ('trap-bar-deadlift', 'hamstrings', 'back')
+),
+cardio_seed(slug) as (
+  values
+  ('cross-trainer'),
+  ('rower'),
+  ('stationary-bike'),
+  ('stepper'),
+  ('treadmill')
+),
+upsert_strength as (
+  insert into public.exercises (slug, primary_muscle_area, secondary_muscle_area)
+  select
+    slug,
+    primary_muscle_area::public.muscle_area,
+    secondary_muscle_area::public.muscle_area
+  from exercise_seed
+  on conflict (slug) do update
+  set
+    primary_muscle_area = excluded.primary_muscle_area,
+    secondary_muscle_area = excluded.secondary_muscle_area
+  returning slug
 )
-insert into public.exercises (slug, primary_muscle_area, secondary_muscle_area)
-select
-  slug,
-  primary_muscle_area::public.muscle_area,
-  secondary_muscle_area::public.muscle_area
-from exercise_seed
-on conflict (slug) do update
-set
-  primary_muscle_area = excluded.primary_muscle_area,
-  secondary_muscle_area = excluded.secondary_muscle_area;
-
--- Cardio has no muscle area. kind distinguishes it from strength.
 insert into public.exercises (slug, kind, primary_muscle_area, secondary_muscle_area)
-values
-  ('cross-trainer', 'cardio', null, null),
-  ('rower', 'cardio', null, null),
-  ('stationary-bike', 'cardio', null, null),
-  ('stepper', 'cardio', null, null),
-  ('treadmill', 'cardio', null, null)
+select slug, 'cardio'::public.exercise_kind, null, null
+from cardio_seed
+where exists (select 1 from upsert_strength)
 on conflict (slug) do update
 set
   kind = excluded.kind,
