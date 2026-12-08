@@ -40,6 +40,11 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
       "Dated bodyweight entries. The latest entry is the current bodyweight. An open bodyweight goal, Lift comparison, Dip charts, and Assisted Dip and Assisted Pull-Up charts use the latest entry on or before the workout session date.",
   },
   {
+    term: "Cardio",
+    definition:
+      "A time-based exercise, such as Treadmill, Stepper, Cross Trainer, Stationary Bike, or Rower. It uses duration instead of Loaded (kg) and reps.",
+  },
+  {
     term: "Compound",
     definition:
       "A barbell exercise that moves more than one joint. Lift comparison places your compounds next to each other, and next to published standards. The coaching ratios cover Barbell Back Squat, Barbell Deadlift, Barbell Bench Press, Barbell Overhead Press, Barbell Bent Over Row, Barbell Romanian Deadlift, Barbell Close-Grip Bench Press, and Barbell Hip Thrust. Machine, dumbbell, and leg-press loads stay out of those ratios.",

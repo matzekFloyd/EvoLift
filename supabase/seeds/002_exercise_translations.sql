@@ -120,3 +120,23 @@ join public.exercises e
   on e.slug = ts.slug
 on conflict (exercise_id, lang_code) do update
 set name = excluded.name;
+
+with translation_seed(slug, name_en, name_de) as (
+  values
+  ('cross-trainer', 'Cross Trainer', 'Crosstrainer'),
+  ('rower', 'Rower', 'Rudergeraet'),
+  ('stationary-bike', 'Stationary Bike', 'Heimtrainer'),
+  ('stepper', 'Stepper', 'Stepper'),
+  ('treadmill', 'Treadmill', 'Laufband')
+),
+expanded(slug, lang_code, name) as (
+  select slug, 'en'::public.language_code, name_en from translation_seed
+  union all
+  select slug, 'de'::public.language_code, name_de from translation_seed
+)
+insert into public.exercise_translations (exercise_id, lang_code, name)
+select e.id, expanded.lang_code, expanded.name
+from expanded
+join public.exercises e on e.slug = expanded.slug
+on conflict (exercise_id, lang_code) do update
+set name = excluded.name;

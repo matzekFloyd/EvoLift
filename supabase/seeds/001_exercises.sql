@@ -119,3 +119,17 @@ on conflict (slug) do update
 set
   primary_muscle_area = excluded.primary_muscle_area,
   secondary_muscle_area = excluded.secondary_muscle_area;
+
+-- Cardio has no muscle area. kind distinguishes it from strength.
+insert into public.exercises (slug, kind, primary_muscle_area, secondary_muscle_area)
+values
+  ('cross-trainer', 'cardio', null, null),
+  ('rower', 'cardio', null, null),
+  ('stationary-bike', 'cardio', null, null),
+  ('stepper', 'cardio', null, null),
+  ('treadmill', 'cardio', null, null)
+on conflict (slug) do update
+set
+  kind = excluded.kind,
+  primary_muscle_area = excluded.primary_muscle_area,
+  secondary_muscle_area = excluded.secondary_muscle_area;

@@ -107,12 +107,27 @@ export function buildOpenApiSpec(baseUrl: string) {
           properties: {
             id: { type: "string", format: "uuid" },
             slug: { type: "string" },
+            kind: { type: "string", enum: ["strength", "cardio"] },
             translations: {
               type: "array",
               items: { $ref: "#/components/schemas/ExerciseTranslation" },
             },
           },
-          required: ["id", "slug", "translations"],
+          required: ["id", "slug", "kind", "translations"],
+        },
+        CardioEntry: {
+          type: "object",
+          properties: {
+            session_exercise_id: { type: "string", format: "uuid" },
+            duration_seconds: { type: "integer", minimum: 1 },
+            distance_meters: { type: "number", nullable: true },
+            rpe: { type: "integer", minimum: 1, maximum: 10, nullable: true },
+            avg_heart_rate_bpm: { type: "integer", nullable: true },
+            notes: { type: "string", nullable: true },
+            created_at: { type: "string" },
+            updated_at: { type: "string" },
+          },
+          required: ["session_exercise_id", "duration_seconds", "created_at", "updated_at"],
         },
         WorkoutSet: {
           type: "object",
@@ -142,6 +157,7 @@ export function buildOpenApiSpec(baseUrl: string) {
             notes: { type: "string", nullable: true },
             not_done: { type: "boolean" },
             created_at: { type: "string" },
+            cardio: { nullable: true, allOf: [{ $ref: "#/components/schemas/CardioEntry" }] },
             sets: {
               type: "array",
               items: { $ref: "#/components/schemas/WorkoutSet" },
@@ -465,6 +481,64 @@ export function buildOpenApiSpec(baseUrl: string) {
         },
         delete: {
           summary: "Remove an exercise from a session",
+          parameters: [
+            { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+            {
+              name: "sessionExerciseId",
+              in: "path",
+              required: true,
+              schema: { type: "string", format: "uuid" },
+            },
+          ],
+          responses: {
+            "200": {
+              description: "Updated session",
+              ...jsonData({ $ref: "#/components/schemas/WorkoutSession" }),
+            },
+            ...errorResponse,
+          },
+        },
+      },
+      "/api/sessions/{id}/exercises/{sessionExerciseId}/cardio": {
+        put: {
+          summary: "Store a cardio entry",
+          parameters: [
+            { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+            {
+              name: "sessionExerciseId",
+              in: "path",
+              required: true,
+              schema: { type: "string", format: "uuid" },
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["duration_seconds"],
+                  properties: {
+                    duration_seconds: { type: "integer", minimum: 1 },
+                    distance_meters: { type: "number", minimum: 0, nullable: true },
+                    rpe: { type: "integer", minimum: 1, maximum: 10, nullable: true },
+                    avg_heart_rate_bpm: { type: "integer", nullable: true },
+                    notes: { type: "string", maxLength: 500, nullable: true },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Updated session",
+              ...jsonData({ $ref: "#/components/schemas/WorkoutSession" }),
+            },
+            ...errorResponse,
+          },
+        },
+        delete: {
+          summary: "Remove a cardio entry",
           parameters: [
             { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
             {
