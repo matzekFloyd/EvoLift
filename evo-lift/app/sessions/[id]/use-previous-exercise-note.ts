@@ -9,8 +9,8 @@ import {
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
 
 /**
- * Newest note from an earlier session of this exercise.
- * Empty while loading, on failure, or when logging is closed.
+ * Note from the previous session of this exercise.
+ * Empty while loading, on failure, when logging is closed, or when that session has no note.
  */
 export function usePreviousExerciseNote(
   exerciseId: string | undefined,

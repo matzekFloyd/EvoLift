@@ -125,7 +125,7 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "Notes",
     definition:
-      "Text saved on one exercise in a workout session, such as a machine setting or a form cue. Session notes stay on the whole session. While you log an exercise, Last note shows the newest notes from an earlier session of that exercise.",
+      "Text saved on one exercise in a workout session, such as a machine setting or a form cue. Session notes stay on the whole session. While you log an exercise, Last note shows the note from the previous session of that exercise. A previous session with no note stays hidden.",
   },
   {
     term: "Overall level",

@@ -19,7 +19,29 @@ const current = {
 };
 
 describe("latestPreviousExerciseNote", () => {
-  it("returns the newest earlier note and skips a blank newer session", () => {
+  it("returns the note from the previous session", () => {
+    const note = latestPreviousExerciseNote(
+      [
+        row({ sessionId: "today", performedOn: "2026-10-14", notes: "this session" }),
+        row({
+          sessionId: "previous",
+          performedOn: "2026-10-10",
+          sessionCreatedAt: "2026-10-10T10:00:00Z",
+          notes: " Seat 4 ",
+        }),
+        row({
+          sessionId: "older",
+          performedOn: "2026-10-03",
+          sessionCreatedAt: "2026-10-03T10:00:00Z",
+          notes: "old cue",
+        }),
+      ],
+      current,
+    );
+    assert.equal(note, "Seat 4");
+  });
+
+  it("hides Last note when the previous session has a blank note", () => {
     const note = latestPreviousExerciseNote(
       [
         row({ sessionId: "today", performedOn: "2026-10-14", notes: "this session" }),
@@ -38,7 +60,7 @@ describe("latestPreviousExerciseNote", () => {
       ],
       current,
     );
-    assert.equal(note, "Seat 4");
+    assert.equal(note, null);
   });
 
   it("ignores a later session and another session later the same day", () => {
