@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "vitest";
+import { CARDIO_EXERCISES } from "./cardio-exercise";
 import {
   EXERCISE_MUSCLE_AREA_ROWS,
   MUSCLE_AREA_LABELS,
@@ -248,7 +249,12 @@ describe("muscle areas", () => {
     assert.equal(seed.includes("secondary_muscle_area"), true);
 
     const named = translationSlugs(translations);
-    assert.deepEqual(named.sort(), EXERCISE_MUSCLE_AREA_ROWS.map(([slug]) => slug).sort());
+    const cardioSlugs: string[] = CARDIO_EXERCISES.map((exercise) => exercise.slug);
+    assert.deepEqual(
+      named.filter((slug) => !cardioSlugs.includes(slug)).sort(),
+      EXERCISE_MUSCLE_AREA_ROWS.map(([slug]) => slug).sort(),
+    );
+    assert.deepEqual(named.filter((slug) => cardioSlugs.includes(slug)).sort(), [...cardioSlugs].sort());
   });
 });
 

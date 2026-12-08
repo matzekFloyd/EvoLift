@@ -31,6 +31,7 @@ with exercise_seed(slug, name_en, name_de) as (
   ('chin-up', 'Chin-Up', 'Klimmzug im Untergriff'),
   ('close-grip-bench-press', 'Barbell Close-Grip Bench Press', 'Enges Langhantel-Bankdruecken'),
   ('crunch', 'Crunch', 'Crunch'),
+  ('cross-trainer', 'Cross Trainer', 'Crosstrainer'),
   ('deadlift', 'Barbell Deadlift', 'Langhantel-Kreuzheben'),
   ('dip', 'Dip', 'Dip'),
   ('dumbbell-bench-press', 'Dumbbell Bench Press', 'Kurzhantel-Bankdruecken'),
@@ -96,6 +97,7 @@ with exercise_seed(slug, name_en, name_de) as (
   ('push-up', 'Push-Up', 'Liegestuetz'),
   ('reverse-grip-lat-pulldown', 'Reverse-Grip Lat Pulldown', 'Latzug im Untergriff'),
   ('reverse-pec-deck', 'Reverse Pec Deck', 'Reverse Butterfly'),
+  ('rower', 'Rower', 'Rudergeraet'),
   ('seated-calf-raise', 'Seated Calf Raise', 'Sitzendes Wadenheben'),
   ('seated-face-pull', 'Seated Face Pull', 'Sitzender Face Pull'),
   ('seated-leg-curl', 'Seated Leg Curl', 'Sitzender Beinbeuger'),
@@ -105,8 +107,11 @@ with exercise_seed(slug, name_en, name_de) as (
   ('single-leg-leg-extension', 'Single-Leg Leg Extension', 'Einbeiniger Beinstrecker'),
   ('single-leg-lying-leg-curl', 'Single-Leg Lying Leg Curl', 'Einbeiniger liegender Beinbeuger'),
   ('standing-calf-raise', 'Standing Calf Raise', 'Stehendes Wadenheben'),
+  ('stationary-bike', 'Stationary Bike', 'Heimtrainer'),
+  ('stepper', 'Stepper', 'Stepper'),
   ('sumo-deadlift', 'Barbell Sumo Deadlift', 'Sumo-Langhantel-Kreuzheben'),
-  ('trap-bar-deadlift', 'Trap Bar Deadlift', 'Trap-Bar-Kreuzheben')
+  ('trap-bar-deadlift', 'Trap Bar Deadlift', 'Trap-Bar-Kreuzheben'),
+  ('treadmill', 'Treadmill', 'Laufband')
 ),
 translation_seed(slug, lang_code, name) as (
   select slug, 'en'::public.language_code, name_en from exercise_seed
