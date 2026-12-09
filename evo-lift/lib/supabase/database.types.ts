@@ -44,7 +44,8 @@ export type Database = {
         Row: {
           id: string;
           slug: string;
-          primary_muscle_area: MuscleArea;
+          kind: "strength" | "cardio";
+          primary_muscle_area: MuscleArea | null;
           secondary_muscle_area: MuscleArea | null;
           created_at: string;
           updated_at: string;
@@ -52,7 +53,8 @@ export type Database = {
         Insert: {
           id?: string;
           slug: string;
-          primary_muscle_area: MuscleArea;
+          kind?: "strength" | "cardio";
+          primary_muscle_area?: MuscleArea | null;
           secondary_muscle_area?: MuscleArea | null;
           created_at?: string;
           updated_at?: string;
@@ -60,7 +62,8 @@ export type Database = {
         Update: {
           id?: string;
           slug?: string;
-          primary_muscle_area?: MuscleArea;
+          kind?: "strength" | "cardio";
+          primary_muscle_area?: MuscleArea | null;
           secondary_muscle_area?: MuscleArea | null;
           created_at?: string;
           updated_at?: string;
@@ -353,6 +356,39 @@ export type Database = {
           notes?: string | null;
           not_done?: boolean;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      workout_cardio_entries: {
+        Row: {
+          session_exercise_id: string;
+          duration_seconds: number;
+          distance_meters: number | null;
+          rpe: number | null;
+          avg_heart_rate_bpm: number | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          session_exercise_id: string;
+          duration_seconds: number;
+          distance_meters?: number | null;
+          rpe?: number | null;
+          avg_heart_rate_bpm?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          session_exercise_id?: string;
+          duration_seconds?: number;
+          distance_meters?: number | null;
+          rpe?: number | null;
+          avg_heart_rate_bpm?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -803,6 +839,7 @@ export type Database = {
       };
     };
     Enums: {
+      exercise_kind: "strength" | "cardio";
       language_code: LanguageCode;
       muscle_area: MuscleArea;
       profile_sex: "female" | "male";

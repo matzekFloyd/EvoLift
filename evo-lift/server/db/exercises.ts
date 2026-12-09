@@ -5,6 +5,7 @@ import type { Database, LanguageCode } from "@/lib/supabase/database.types";
 type ExerciseWithTranslations = {
   id: string;
   slug: string;
+  kind: "strength" | "cardio";
   translations: Array<{
     lang_code: LanguageCode;
     name: string;
@@ -17,7 +18,7 @@ export async function listExercisesWithTranslations(
 ): Promise<ExerciseWithTranslations[]> {
   const { data: exercises, error: exercisesError } = await client
     .from("exercises")
-    .select("id, slug")
+    .select("id, slug, kind")
     .order("slug", { ascending: true });
 
   if (exercisesError) {
@@ -57,6 +58,7 @@ export async function listExercisesWithTranslations(
   return (exercises ?? []).map((exercise) => ({
     id: exercise.id,
     slug: exercise.slug,
+    kind: exercise.kind,
     translations: translationMap.get(exercise.id) ?? [],
   }));
 }
