@@ -1,3 +1,5 @@
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
+
 export function toExerciseBadge(slug: string): string {
   if (slug === "deadlift" || slug === "sumo-deadlift" || slug === "trap-bar-deadlift") return "DL";
   if (slug === "barbell-romanian-deadlift" || slug === "dumbbell-romanian-deadlift") return "RDL";
@@ -22,7 +24,7 @@ export function toExerciseBadge(slug: string): string {
   }
   if (slug.includes("pull-up") || slug === "chin-up") return "PU";
   if (slug === "dip" || slug === "assisted-dip") return "DIP";
-  if (slug.includes("row")) return "ROW";
+  if (!isCardioExerciseSlug(slug) && slug.includes("row")) return "ROW";
   if (slug.includes("pulldown")) return "PD";
   if (slug.includes("curl")) return "CURL";
   if (slug.includes("tricep")) return "TRI";

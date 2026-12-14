@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { CARDIO_SET_MESSAGE, type CardioEntryFields } from "@/lib/cardio-exercise";
 import type { Database } from "@/lib/supabase/database.types";
 import { isFutureSessionDate } from "@/lib/session-date";
 import { ApiHttpError } from "@/server/api/http";
@@ -8,6 +9,7 @@ export type WorkoutSessionRow = Database["public"]["Tables"]["workout_sessions"]
 export type WorkoutSessionExerciseRow =
   Database["public"]["Tables"]["workout_session_exercises"]["Row"];
 export type WorkoutSetRow = Database["public"]["Tables"]["workout_sets"]["Row"];
+export type WorkoutCardioEntryRow = Database["public"]["Tables"]["workout_cardio_entries"]["Row"];
 
 export type SessionExerciseInput = {
   exerciseId: string;
@@ -24,6 +26,7 @@ export type WorkoutSessionListItem = WorkoutSessionRow & {
 
 export type WorkoutSessionExerciseWithSets = WorkoutSessionExerciseRow & {
   sets: WorkoutSetRow[];
+  cardio: WorkoutCardioEntryRow | null;
 };
 
 export type WorkoutSessionDetail = WorkoutSessionRow & {
@@ -221,6 +224,18 @@ export async function getWorkoutSessionDetail(
     setRows = sets ?? [];
   }
 
+  let cardioRows: WorkoutCardioEntryRow[] = [];
+  if (exerciseIds.length > 0) {
+    const { data: cardio, error: cardioError } = await client
+      .from("workout_cardio_entries")
+      .select("*")
+      .in("session_exercise_id", exerciseIds);
+    if (cardioError) {
+      throw new Error(`Failed to load cardio entries: ${cardioError.message}`);
+    }
+    cardioRows = cardio ?? [];
+  }
+
   const setsByExercise = new Map<string, WorkoutSetRow[]>();
   for (const set of setRows) {
     const current = setsByExercise.get(set.session_exercise_id) ?? [];
@@ -228,11 +243,14 @@ export async function getWorkoutSessionDetail(
     setsByExercise.set(set.session_exercise_id, current);
   }
 
+  const cardioByExercise = new Map(cardioRows.map((row) => [row.session_exercise_id, row]));
+
   return {
     ...session,
     exercises: exerciseRows.map((exercise) => ({
       ...exercise,
       sets: setsByExercise.get(exercise.id) ?? [],
+      cardio: cardioByExercise.get(exercise.id) ?? null,
     })),
   };
 }
@@ -517,6 +535,10 @@ export async function addWorkoutSet(
   if (!sessionExercise) {
     throw new ApiHttpError(404, "Session exercise not found.");
   }
+  const kind = await exerciseKindForSessionExercise(client, sessionExercise.exercise_id);
+  if (kind === "cardio") {
+    throw new ApiHttpError(400, CARDIO_SET_MESSAGE);
+  }
 
   const nextSetNumber =
     sessionExercise.sets.length > 0
@@ -621,6 +643,83 @@ export async function deleteOwnedWorkoutSet(
 
   if (error) {
     throw new Error(`Failed to delete set: ${error.message}`);
+  }
+
+  return requireWorkoutSessionDetail(client, userId, sessionId);
+}
+
+async function exerciseKindForSessionExercise(
+  client: SupabaseClient<Database>,
+  exerciseId: string,
+): Promise<Database["public"]["Tables"]["exercises"]["Row"]["kind"]> {
+  const { data, error } = await client.from("exercises").select("kind").eq("id", exerciseId).maybeSingle();
+  if (error) {
+    throw new Error(`Failed to load exercise kind: ${error.message}`);
+  }
+  if (!data) {
+    throw new ApiHttpError(404, "Exercise not found.");
+  }
+  return data.kind;
+}
+
+export async function saveCardioEntry(
+  client: SupabaseClient<Database>,
+  userId: string,
+  sessionId: string,
+  sessionExerciseId: string,
+  input: CardioEntryFields,
+): Promise<WorkoutSessionDetail> {
+  const session = await requireOwnedWorkoutSession(client, userId, sessionId);
+  if (isFutureSessionDate(session.performed_on)) {
+    throw new ApiHttpError(
+      400,
+      "Upcoming workouts cannot have cardio yet. Log it on or after the session date.",
+    );
+  }
+
+  const detail = await requireWorkoutSessionDetail(client, userId, sessionId);
+  const sessionExercise = detail.exercises.find((row) => row.id === sessionExerciseId);
+  if (!sessionExercise) {
+    throw new ApiHttpError(404, "Session exercise not found.");
+  }
+  const kind = await exerciseKindForSessionExercise(client, sessionExercise.exercise_id);
+  if (kind !== "cardio") {
+    throw new ApiHttpError(400, "Duration is stored on cardio exercises.");
+  }
+
+  const { error } = await client.from("workout_cardio_entries").upsert({
+    session_exercise_id: sessionExerciseId,
+    duration_seconds: input.durationSeconds,
+    distance_meters: input.distanceMeters,
+    rpe: input.rpe,
+    avg_heart_rate_bpm: input.avgHeartRateBpm,
+    notes: input.notes,
+  });
+  if (error) {
+    throw new Error(`Failed to save cardio: ${error.message}`);
+  }
+
+  return requireWorkoutSessionDetail(client, userId, sessionId);
+}
+
+export async function deleteCardioEntry(
+  client: SupabaseClient<Database>,
+  userId: string,
+  sessionId: string,
+  sessionExerciseId: string,
+): Promise<WorkoutSessionDetail> {
+  const detail = await requireWorkoutSessionDetail(client, userId, sessionId);
+  const sessionExercise = detail.exercises.find((row) => row.id === sessionExerciseId);
+  if (!sessionExercise?.cardio) {
+    throw new ApiHttpError(404, "Cardio entry not found.");
+  }
+
+  const { error } = await client
+    .from("workout_cardio_entries")
+    .delete()
+    .eq("session_exercise_id", sessionExerciseId);
+  if (error) {
+    throw new Error(`Failed to delete cardio: ${error.message}`);
   }
 
   return requireWorkoutSessionDetail(client, userId, sessionId);

@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { Database } from "@/lib/supabase/database.types";
 import { isAssistanceExercise } from "@/lib/assistance-exercise";
+import { CARDIO_SET_MESSAGE, isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import { invalidateLoggedHistoryCaches } from "@/lib/logged-history-cache";
 import { invalidateOverallLevelCacheForSlugs } from "@/lib/overall-level-cache";
 import { APP_HOME_PATH } from "@/lib/app-paths";
@@ -297,6 +298,11 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
   }
 
   async function handleAddSet(sessionExerciseId: string) {
+    const sessionExerciseForKind = sessionExercises.find((item) => item.id === sessionExerciseId);
+    if (isCardioExerciseSlug(sessionExerciseForKind ? exerciseSlugById.get(sessionExerciseForKind.exercise_id) : null)) {
+      showError(CARDIO_SET_MESSAGE);
+      return;
+    }
     const draft = resolvedAddDraft(sessionExercises, workoutSets, addDrafts, sessionExerciseId);
     const logged = parseLoggedSetInput(draft.reps, draft.weightKg);
     if (!logged.ok) {
@@ -370,6 +376,11 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
   }
 
   async function handleAddWarmups(sessionExerciseId: string) {
+    const sessionExerciseForKind = sessionExercises.find((item) => item.id === sessionExerciseId);
+    if (isCardioExerciseSlug(sessionExerciseForKind ? exerciseSlugById.get(sessionExerciseForKind.exercise_id) : null)) {
+      showError(CARDIO_SET_MESSAGE);
+      return;
+    }
     const existingSets = setsForSessionExercise(workoutSets, sessionExerciseId);
     if (existingSets.length > 0) {
       return;

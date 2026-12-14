@@ -9,6 +9,7 @@ import {
   EXERCISE_HISTORY_PLACEHOLDER_ROWS,
 } from "@/app/components/content-placeholder-layout";
 import { externalLoadFieldLabel, isAssistanceExercise } from "@/lib/assistance-exercise";
+import { exerciseHistoryEmptyMessage } from "@/lib/cardio-exercise";
 import { isBodyweightPlusLoadExercise } from "@/lib/bodyweight-plus-load";
 import {
   historyPageCount,
@@ -631,7 +632,7 @@ function ExerciseDetailPageContent() {
           </p>
         ) : historyRows.length === 0 ? (
           <p className="text-sm text-zinc-600">
-            No sets logged yet for this exercise.
+            {exerciseHistoryEmptyMessage(slug ?? "")}
           </p>
         ) : (
           <div className="flex flex-col gap-4">

@@ -25,6 +25,10 @@ describe("toExerciseBadge", () => {
 
   it("matches movement words before falling back to initials", () => {
     assert.equal(toExerciseBadge("barbell-bent-over-row"), "ROW");
+    assert.equal(toExerciseBadge("rower"), "R");
+    assert.equal(toExerciseBadge("treadmill"), "T");
+    assert.equal(toExerciseBadge("cross-trainer"), "CT");
+    assert.equal(toExerciseBadge("stationary-bike"), "SB");
     assert.equal(toExerciseBadge("lat-pulldown"), "PD");
     assert.equal(toExerciseBadge("pull-up"), "PU");
     assert.equal(toExerciseBadge("chin-up"), "PU");

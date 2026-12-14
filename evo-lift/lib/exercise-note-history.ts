@@ -53,8 +53,10 @@ function sessionIsBeforeOpenSession(
 }
 
 /**
- * Newest non-empty note from an earlier session of this exercise.
- * A later session is ignored. A blank note on a newer session does not hide an older note.
+ * Note from the previous session of this exercise.
+ * That session is the latest one before the session on screen, the same order
+ * as Previous session. A later session is ignored. A blank note stays hidden
+ * and does not fall back to an older note.
  */
 export function latestPreviousExerciseNote(
   rows: readonly ExerciseNoteHistoryRow[],
@@ -86,13 +88,8 @@ export function latestPreviousExerciseNote(
     }
     return right.sessionId.localeCompare(left.sessionId);
   });
-  for (const row of earlier) {
-    const note = row.notes?.trim();
-    if (note) {
-      return note;
-    }
-  }
-  return null;
+  const note = earlier[0]?.notes?.trim();
+  return note ? note : null;
 }
 
 /** Notes saved on this exercise across the signed-in user's sessions. */

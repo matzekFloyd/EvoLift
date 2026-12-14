@@ -111,7 +111,7 @@ export function useSessionExerciseNote(
 
 type SessionExerciseNoteFieldProps = {
   note: SessionExerciseNoteController;
-  /** Newest note from an earlier session. Shown only while logging. */
+  /** Note from the previous session. Shown only while logging, and hidden when that session has none. */
   lastNote: string | null;
   readOnly: boolean;
   /** Compact logging edits in a dialog and shows the saved note beside that control. */
