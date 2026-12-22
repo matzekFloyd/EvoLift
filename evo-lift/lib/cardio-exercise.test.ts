@@ -10,6 +10,7 @@ import {
   CARDIO_EXERCISES,
   CARDIO_SET_MESSAGE,
   exerciseHistoryEmptyMessage,
+  formatCardioSummary,
   isCardioExerciseSlug,
   isExerciseKind,
   parseCardioEntryFields,
@@ -122,6 +123,43 @@ describe("cardio exercises", () => {
     assert.equal(message({ notes: 1 }), "notes must be a string or null.");
     assert.match(CARDIO_SET_MESSAGE, /duration/);
     assert.match(CARDIO_SET_MESSAGE, /Weight and reps/);
+  });
+
+  it("shows a logged cardio block as one line", () => {
+    assert.equal(
+      formatCardioSummary("Stepper", {
+        durationSeconds: 12 * 60,
+        distanceMeters: null,
+        rpe: 7,
+        avgHeartRateBpm: 142,
+      }),
+      "Stepper · 12 min · RPE 7 · Ø 142 bpm",
+    );
+    assert.equal(
+      formatCardioSummary("Treadmill", {
+        durationSeconds: 90,
+        distanceMeters: 3200.5,
+        rpe: null,
+        avgHeartRateBpm: null,
+      }),
+      "Treadmill · 1 min 30 sec · 3.2 km",
+    );
+    assert.equal(
+      formatCardioSummary("Rower", {
+        durationSeconds: 600,
+        distanceMeters: 800,
+        rpe: null,
+        avgHeartRateBpm: null,
+      }),
+      "Rower · 10 min · 800 m",
+    );
+  });
+
+  it("counts a saved cardio entry as logged on Home", () => {
+    const migration = readRepo("supabase", "migrations", "20261208180000_home_cardio_logged.sql");
+    assert.match(migration, /workout_cardio_entries/);
+    assert.match(migration, /count\(cardio\.session_exercise_id\) > 0/);
+    assert.match(migration, /e\.kind = 'cardio'/);
   });
 });
 

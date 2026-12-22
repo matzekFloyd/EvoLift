@@ -42,7 +42,7 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "Cardio",
     definition:
-      "A time-based exercise, such as Treadmill, Stepper, Cross Trainer, Stationary Bike, or Rower. It uses duration instead of Loaded (kg) and reps.",
+      "A time-based exercise, such as Treadmill, Stepper, Cross Trainer, Stationary Bike, or Rower. Log a duration, and optionally distance, RPE, average heart rate, and a note. It does not use Loaded (kg) or reps. You can place it before or after strength exercises.",
   },
   {
     term: "Compound",
@@ -62,7 +62,7 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "Double progression",
     definition:
-      "An optional target suggestion for the next session. The account setting is the default, and Exercise defaults can turn it on or off for one exercise. It stays off until one of those is on. When the plan has a rep range, a hit adds 1 rep toward the upper reps at the same weight. After every working set reaches the upper reps, the next suggestion adds weight and goes back to the lower reps. When the plan has no range, a hit adds 2 reps at the same weight, then adds weight and goes back to the lower reps. Exercise defaults can set how many kilograms that step uses. Without that, the step stays a share of the load. When the lowest working set reaches the lower reps, the next suggestion uses those reps at the same weight. When a working set is under the lower reps, the next suggestion drops the weight and uses the lower reps. On Assisted Dip and Assisted Pull-Up, that weight step removes assistance after the higher target, and adds assistance when a working set is under the lower reps.",
+      "An optional target suggestion for the next session. The account setting is the default, and Exercise defaults can turn it on or off for one exercise. It stays off until one of those is on. When the plan has a rep range, a hit adds 1 rep toward the upper reps at the same weight. After every working set reaches the upper reps, the next suggestion adds weight and goes back to the lower reps. When the plan has no range, a hit adds 2 reps at the same weight, then adds weight and goes back to the lower reps. Exercise defaults can set how many kilograms that step uses. Without that, the step stays a share of the load. When every working set stays at or above the lower reps, the next suggestion holds the weight and the target reps. One session under the lower reps also holds the weight. Two sessions in a row under the lower reps at the same weight drop the weight and use the lower reps, unless the latest session added reps. On Assisted Dip and Assisted Pull-Up, that weight step removes assistance after the higher target, and adds assistance after two sessions in a row under the lower reps.",
   },
   {
     term: "Evolution",
@@ -158,6 +158,11 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
       "How many times you complete the movement in a set. Written as a number plus reps, for example 5 reps.",
   },
   {
+    term: "RPE",
+    definition:
+      "How hard a cardio block felt, from 1 to 10. 1 is easy and 10 is as hard as you can go. Optional.",
+  },
+  {
     term: "Report",
     definition:
       "A written recap of logged training, either the last 4 weeks or all saved sessions. Creating one sends exercise names, dates, set counts, loaded weight, reps, and notes to the model provider.",
@@ -174,7 +179,7 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "Skipped",
     definition:
-      "A mark on an exercise in a session when you did not do it, such as when you ran out of time. Finish session sets Skipped on every exercise that has no sets. Targets, sets, and history stay on screen under a cover until you clear the mark. On Past workouts, the same colour also means a finished session logged fewer working sets than Target sets. That badge reads the count, such as 2 of 3 sets.",
+      "A mark on an exercise in a session when you did not do it, such as when you ran out of time. Finish session sets Skipped on every strength exercise that has no sets, and on cardio with no duration. Targets, sets, and history stay on screen under a cover until you clear the mark. On Past workouts, the same colour also means a finished session logged fewer working sets than Target sets. That badge reads the count, such as 2 of 3 sets.",
   },
   {
     term: "Suggested target",

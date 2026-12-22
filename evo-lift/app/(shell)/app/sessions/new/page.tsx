@@ -32,6 +32,7 @@ import {
 import {
   createEmptyExerciseRow,
   exerciseDraftRowsFromTemplateLines,
+  sessionExerciseInsertFromDraft,
   type ExerciseDraftRow,
 } from "@/lib/workout-exercise-draft";
 import { invalidateLoggedHistoryCaches } from "@/lib/logged-history-cache";
@@ -347,24 +348,18 @@ function NewSessionPageContent() {
       return;
     }
 
+    const exerciseSlugById = new Map(
+      exerciseOptions.map((option) => [option.id, option.slug] as const),
+    );
     const exerciseInserts: Database["public"]["Tables"]["workout_session_exercises"]["Insert"][] =
-      exerciseRows.map((row, index) => {
-        const parsedSets = row.targetSets ? Number(row.targetSets) : null;
-        const parsedReps = row.targetReps ? Number(row.targetReps) : null;
-        const parsedWeight = row.targetWeightKg ? Number(row.targetWeightKg) : null;
-        const parsedBaseWeight = row.baseWeightKg ? Number(row.baseWeightKg) : null;
-
-        return {
-          session_id: sessionInsert.id,
-          exercise_id: row.exerciseId,
-          position: index + 1,
-          base_weight_kg: Number.isFinite(parsedBaseWeight) ? parsedBaseWeight : null,
-          target_sets: Number.isFinite(parsedSets) ? parsedSets : null,
-          target_reps: Number.isFinite(parsedReps) ? parsedReps : null,
-          target_weight_kg: Number.isFinite(parsedWeight) ? parsedWeight : null,
-          notes: row.notes.trim() ? row.notes.trim() : null,
-        };
-      });
+      exerciseRows.map((row, index) =>
+        sessionExerciseInsertFromDraft(
+          row,
+          exerciseSlugById.get(row.exerciseId),
+          index + 1,
+          sessionInsert.id,
+        ),
+      );
 
     const { error: exercisesInsertError } = await supabaseBrowserClient
       .from("workout_session_exercises")

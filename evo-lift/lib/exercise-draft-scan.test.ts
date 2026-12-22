@@ -53,4 +53,18 @@ describe("exercise draft scan", () => {
     assert.equal(scan.name, "Exercise");
     assert.equal(scan.details, "5 reps");
   });
+
+  it("marks cardio without strength targets", () => {
+    const scan = exerciseDraftScan({
+      label: "Stepper",
+      baseWeightKg: "20",
+      targetSets: "3",
+      targetWeightKg: "60",
+      targetReps: "8",
+      usesAssistance: false,
+      cardio: true,
+    });
+    assert.equal(scan.name, "Stepper");
+    assert.equal(scan.details, "Cardio");
+  });
 });

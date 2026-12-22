@@ -11,6 +11,8 @@ import { NotesTextareaField } from "@/app/components/notes-textarea-field";
 import { TextField } from "@/app/components/text-field";
 import { TargetWeightSuggestion } from "@/app/components/target-weight-suggestion";
 import { isAssistanceExercise, targetWeightFieldLabel } from "@/lib/assistance-exercise";
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
+import { planRepRangeForExercise, type PlanDayExerciseReps } from "@/lib/plan-rep-range";
 import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import {
   applyAddExerciseSelection,
@@ -29,6 +31,7 @@ type AddExerciseFormProps = {
   targetSuggestionsDisabledExerciseIds: ReadonlySet<string>;
   doubleProgressionByExerciseId: ReadonlyMap<string, boolean | null>;
   progressionIncrementKgByExerciseId: ReadonlyMap<string, number | null>;
+  planDayExercises: readonly PlanDayExerciseReps[];
   isAdding: boolean;
   onSubmit: () => void | Promise<void>;
 };
@@ -72,11 +75,19 @@ function AddExerciseSuggestion({
   setField: (key: keyof AddExerciseDraft, value: string) => void;
 }) {
   const { draft } = props;
+  const planRepRange = draft.exerciseId
+    ? planRepRangeForExercise(props.planDayExercises, {
+        exercise_id: draft.exerciseId,
+        position: 0,
+      })
+    : null;
   return (
     <TargetWeightSuggestion
       exerciseId={draft.exerciseId}
       plannedReps={draft.targetReps}
       currentReps={draft.targetReps}
+      planRepsMin={planRepRange ? String(planRepRange.min) : undefined}
+      planRepsMax={planRepRange ? String(planRepRange.max) : undefined}
       currentWeightKg={draft.targetWeightKg}
       excludeSessionId={props.sessionId ?? null}
       enabled={targetSuggestionsEnabled(
@@ -105,6 +116,7 @@ type SessionAddExercisePanelProps = AddExerciseFormProps & {
 export function SessionAddExercisePanel(props: SessionAddExercisePanelProps) {
   const { draft, isAdding, isExpanded, onToggleExpanded, onSubmit } = props;
   const { slug, usesAssistance, selectExercise, setField } = addExerciseFormModel(props);
+  const cardio = isCardioExerciseSlug(slug);
 
   return (
     <section className="panel mt-4 p-3 text-sm sm:p-5">
@@ -138,7 +150,11 @@ export function SessionAddExercisePanel(props: SessionAddExercisePanelProps) {
               Exercise
               <AddExerciseSelect props={props} selectExercise={selectExercise} />
             </label>
-            {usesAssistance ? null : (
+            {cardio ? (
+              <p className="text-sm text-zinc-600 sm:col-span-2">
+                Log duration when you train. Distance, RPE, heart rate, and a note are optional.
+              </p>
+            ) : usesAssistance ? null : (
               <label className="block text-sm font-medium">
                 Base weight (kg)
                 <TextField
@@ -164,57 +180,61 @@ export function SessionAddExercisePanel(props: SessionAddExercisePanelProps) {
                 </div>
               </label>
             )}
-            <p className="text-xs text-zinc-600 sm:col-span-2">
-              Target fields apply to working sets only; warmups do not count.
-            </p>
-            <label className="block text-sm font-medium">
-              Target working sets
-              <TextField
-                type="number"
-                min={1}
-                value={draft.targetSets}
-                onChange={(event) => setField("targetSets", event.target.value)}
-                className="mt-1 w-full"
-                placeholder="e.g. 3"
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              {targetWeightFieldLabel(slug)}
-              <TextField
-                type="number"
-                min={0}
-                step="0.25"
-                value={draft.targetWeightKg}
-                onChange={(event) => setField("targetWeightKg", event.target.value)}
-                className="mt-1 w-full"
-                placeholder="e.g. 60"
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              Target reps (working sets)
-              <TextField
-                type="number"
-                min={1}
-                value={draft.targetReps}
-                onChange={(event) => setField("targetReps", event.target.value)}
-                className="mt-1 w-full"
-                placeholder="e.g. 8"
-              />
-            </label>
-            {draft.exerciseId ? (
-              <div className="sm:col-span-2">
-                <AddExerciseSuggestion props={props} setField={setField} />
-              </div>
-            ) : null}
-            <div className="sm:col-span-2">
-              <NotesTextareaField
-                label="Notes (optional)"
-                value={draft.notes}
-                onChange={(nextValue) => setField("notes", nextValue)}
-                placeholder="Optional exercise notes"
-                maxLength={maxExerciseNotesLength}
-              />
-            </div>
+            {cardio ? null : (
+              <>
+                <p className="text-xs text-zinc-600 sm:col-span-2">
+                  Target fields apply to working sets only; warmups do not count.
+                </p>
+                <label className="block text-sm font-medium">
+                  Target working sets
+                  <TextField
+                    type="number"
+                    min={1}
+                    value={draft.targetSets}
+                    onChange={(event) => setField("targetSets", event.target.value)}
+                    className="mt-1 w-full"
+                    placeholder="e.g. 3"
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  {targetWeightFieldLabel(slug)}
+                  <TextField
+                    type="number"
+                    min={0}
+                    step="0.25"
+                    value={draft.targetWeightKg}
+                    onChange={(event) => setField("targetWeightKg", event.target.value)}
+                    className="mt-1 w-full"
+                    placeholder="e.g. 60"
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Target reps (working sets)
+                  <TextField
+                    type="number"
+                    min={1}
+                    value={draft.targetReps}
+                    onChange={(event) => setField("targetReps", event.target.value)}
+                    className="mt-1 w-full"
+                    placeholder="e.g. 8"
+                  />
+                </label>
+                {draft.exerciseId ? (
+                  <div className="sm:col-span-2">
+                    <AddExerciseSuggestion props={props} setField={setField} />
+                  </div>
+                ) : null}
+                <div className="sm:col-span-2">
+                  <NotesTextareaField
+                    label="Notes (optional)"
+                    value={draft.notes}
+                    onChange={(nextValue) => setField("notes", nextValue)}
+                    placeholder="Optional exercise notes"
+                    maxLength={maxExerciseNotesLength}
+                  />
+                </div>
+              </>
+            )}
           </div>
           <div className="mt-4 flex justify-end">
             <ActionButton
@@ -242,6 +262,7 @@ type SessionAddExerciseSheetProps = AddExerciseFormProps & {
 export function SessionAddExerciseSheet(props: SessionAddExerciseSheetProps) {
   const { draft, isAdding, onClose, onSubmit } = props;
   const { slug, usesAssistance, selectExercise, setField } = addExerciseFormModel(props);
+  const cardio = isCardioExerciseSlug(slug);
 
   return (
     <SessionBottomSheet
@@ -271,6 +292,12 @@ export function SessionAddExerciseSheet(props: SessionAddExerciseSheetProps) {
           Exercise
           <AddExerciseSelect props={props} selectExercise={selectExercise} />
         </label>
+        {cardio ? (
+          <p className="text-sm text-zinc-600">
+            Log duration when you train. Distance, RPE, heart rate, and a note are optional.
+          </p>
+        ) : (
+          <>
         <p className="text-xs text-zinc-600">
           Target fields apply to working sets only; warmups do not count.
         </p>
@@ -331,6 +358,8 @@ export function SessionAddExerciseSheet(props: SessionAddExerciseSheetProps) {
           placeholder="Optional exercise notes"
           maxLength={maxExerciseNotesLength}
         />
+          </>
+        )}
       </div>
     </SessionBottomSheet>
   );

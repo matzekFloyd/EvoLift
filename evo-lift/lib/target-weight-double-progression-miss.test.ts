@@ -21,7 +21,7 @@ describe("double progression", () => {
       true,
     );
     const down = suggest(
-      [...workingSets("older", 14, [8, 8], 8, 8), ...workingSets("newer", 3, [6], 10, 8)],
+      [...workingSets("older", 14, [6], 10, 8), ...workingSets("newer", 3, [6], 10, 8)],
       10,
       null,
       true,
@@ -36,8 +36,8 @@ describe("double progression", () => {
     assert.deepEqual(down, {
       status: "suggestion",
       weightKg: 7.5,
-      reps: 8,
-      rationale: "Previous session was under 8 reps at 8 kg.",
+      reps: 10,
+      rationale: "Previous session was under 10 reps at 8 kg.",
     });
   });
 
@@ -136,12 +136,13 @@ describe("double progression", () => {
       glossary.indexOf('term: "Exercise"'),
     );
 
-    assert.match(definition, /reaches the lower reps/);
-    assert.match(definition, /uses those reps at the same weight/);
+    assert.match(definition, /at or above the lower reps/);
+    assert.match(definition, /holds the weight and the target reps/);
     assert.match(definition, /under the lower reps/);
-    assert.match(definition, /drops the weight and uses the lower reps/);
+    assert.match(definition, /Two sessions in a row under the lower reps/);
+    assert.match(definition, /drop the weight and use the lower reps/);
     assert.match(definition, /removes assistance after the higher target/);
-    assert.match(definition, /adds assistance when a working set is under the lower reps/);
+    assert.match(definition, /adds assistance after two sessions in a row under the lower reps/);
   });
 
   it("steps one rep toward a plan range and adds weight after the upper bound", () => {
@@ -195,6 +196,122 @@ describe("double progression", () => {
     assert.equal(atTwelve.reps, 10);
     assert.equal(equalBounds.weightKg, 63);
     assert.equal(equalBounds.reps, 10);
+  });
+
+  it("holds 22 kg and 10 reps when one set is still inside an 8–10 range", () => {
+    const result = suggestTargetWeight({
+      sets: [
+        ...workingSets("older", 14, [9, 8, 7], 10, 22),
+        ...workingSets("newer", 3, [10, 10, 8], 10, 22),
+      ],
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      equipment: "dumbbell",
+      repRange: { min: 8, max: 10 },
+    });
+
+    assert.deepEqual(result, {
+      status: "suggestion",
+      weightKg: 22,
+      reps: 10,
+      rationale: "Hold 10 reps at 22 kg until every working set hits it.",
+      previousWeightKg: 22,
+      previousReps: 10,
+    });
+  });
+
+  it("holds the weight after one session below the plan range, then steps down after two", () => {
+    const range = { min: 8, max: 10 };
+    const oneBelow = suggestTargetWeight({
+      sets: workingSets("latest", 3, [10, 10, 7], 10, 22),
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      equipment: "dumbbell",
+      repRange: range,
+    });
+    const twoBelow = suggestTargetWeight({
+      sets: [
+        ...workingSets("older", 14, [8, 7, 7], 10, 22),
+        ...workingSets("newer", 3, [8, 7, 6], 10, 22),
+      ],
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      equipment: "dumbbell",
+      repRange: range,
+    });
+
+    assert.equal(oneBelow.status, "suggestion");
+    assert.equal(twoBelow.status, "suggestion");
+    if (oneBelow.status !== "suggestion" || twoBelow.status !== "suggestion") {
+      return;
+    }
+    assert.equal(oneBelow.weightKg, 22);
+    assert.equal(oneBelow.reps, 10);
+    assert.equal(twoBelow.weightKg, 20);
+    assert.equal(twoBelow.reps, 8);
+  });
+
+  it("does not lower the weight when the latest session added reps", () => {
+    const result = suggestTargetWeight({
+      sets: [
+        ...workingSets("older", 14, [7, 7, 6], 10, 22),
+        ...workingSets("newer", 3, [8, 7, 7], 10, 22),
+      ],
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      equipment: "dumbbell",
+      repRange: { min: 8, max: 10 },
+    });
+
+    assert.equal(result.status, "suggestion");
+    if (result.status !== "suggestion") {
+      return;
+    }
+    assert.equal(result.weightKg, 22);
+    assert.equal(result.reps, 10);
+  });
+
+  it("holds assistance when one assisted set stays inside the plan range", () => {
+    const result = suggestTargetWeight({
+      sets: workingSets("latest", 3, [10, 10, 8], 10, 7),
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      assistance: true,
+      repRange: { min: 8, max: 10 },
+    });
+
+    assert.equal(result.status, "suggestion");
+    if (result.status !== "suggestion") {
+      return;
+    }
+    assert.equal(result.weightKg, 7);
+    assert.equal(result.reps, 10);
+  });
+
+  it("adds assistance after two assisted sessions below the plan range", () => {
+    const result = suggestTargetWeight({
+      sets: [
+        ...workingSets("older", 14, [8, 7, 7], 10, 7),
+        ...workingSets("newer", 3, [8, 7, 6], 10, 7),
+      ],
+      plannedReps: 10,
+      today: TODAY,
+      doubleProgression: true,
+      assistance: true,
+      repRange: { min: 8, max: 10 },
+    });
+
+    assert.equal(result.status, "suggestion");
+    if (result.status !== "suggestion") {
+      return;
+    }
+    assert.equal(result.weightKg, 7.5);
+    assert.equal(result.reps, 8);
   });
 
   it("still asks for a logged working set when history is empty", () => {

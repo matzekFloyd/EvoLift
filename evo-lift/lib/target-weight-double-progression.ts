@@ -21,7 +21,6 @@ import {
   LOG_WORKING_SET_MESSAGE,
   MIXED_LOAD_MESSAGE,
   MIXED_REPS_MESSAGE,
-  REP_GAP,
   REP_TARGET_MISMATCH_RATIONALE,
   THIN_HISTORY_MESSAGE,
   targetWeightMessage,
@@ -73,6 +72,14 @@ function sharedLoad(sets: Array<{ loadedKg: number }>): number | null {
   return roundKg(first);
 }
 
+function sessionMinReps(session: ProgressionSession): number {
+  return session.sets.reduce((min, set) => Math.min(min, set.reps), session.sets[0].reps);
+}
+
+function sessionTotalReps(session: ProgressionSession): number {
+  return session.sets.reduce((sum, set) => sum + set.reps, 0);
+}
+
 /**
  * Lowest rep target hit at this Loaded (kg) in the recent streak.
  * Never more than 2 reps under the latest target. A target that is already
@@ -116,11 +123,11 @@ function doubleProgressionBottom(sessions: ProgressionSession[], load: number, p
  * Missing uses the dumbbell rack, a 2.5 kg cable step, or symmetric plates on a barbell.
  * Other equipment keeps the load-based step.
  *
- * A miss of 1 rep holds the weight and the rep target. A miss of 2 or more
- * that still reaches the bottom suggests that bottom at the same weight.
- * A working set under the bottom takes one easier step and sets reps to the
- * bottom. On Assisted Dip and Assisted Pull-Up, harder means less assistance.
- * One completed session is enough. Weight-only mode still needs two.
+ * A working set that still reaches the bottom holds the weight and the rep
+ * target. One session under the bottom also holds the weight. Two sessions in
+ * a row under the bottom at the same load take one easier step and set reps
+ * to the bottom, unless the latest session added reps. On Assisted Dip and
+ * Assisted Pull-Up, harder means less assistance.
  */
 export function suggestDoubleProgression(input: {
   sets: TargetWeightHistorySet[];
@@ -211,7 +218,7 @@ export function suggestDoubleProgression(input: {
     return targetWeightMessage(MIXED_REPS_MESSAGE);
   }
 
-  const achieved = latest.sets.reduce((min, set) => Math.min(min, set.reps), latest.sets[0].reps);
+  const achieved = sessionMinReps(latest);
   const range = resolvePlanRepRange(input.repRange?.min ?? null, input.repRange?.max ?? null);
   const bottom = range?.min ?? doubleProgressionBottom(sessions, load, plannedReps);
   const top = range?.max ?? bottom + DOUBLE_PROGRESSION_REP_STEP;
@@ -242,21 +249,26 @@ export function suggestDoubleProgression(input: {
   }
   const comparedTo = { weightKg: load, reps: plannedReps };
   if (achieved + 1e-9 < plannedReps) {
-    if (achieved > plannedReps - REP_GAP + 1e-9) {
-      return suggestion(
+    const hold = () =>
+      suggestion(
         load,
         `Hold ${formatRepCount(plannedReps)} at ${formatKgAmount(load)} until every working set hits it.`,
         comparedTo,
         plannedReps,
       );
-    }
     if (achieved + 1e-9 >= bottom) {
-      return suggestion(
-        load,
-        `Previous session reached ${formatRepCount(bottom)} at ${formatKgAmount(load)}.`,
-        comparedTo,
-        bottom,
-      );
+      return hold();
+    }
+    const previous = sessions[1];
+    const previousLoad = previous ? sharedLoad(previous.sets) : null;
+    if (
+      previous == null ||
+      previousLoad == null ||
+      !loadsWithin(previousLoad, load) ||
+      sessionMinReps(previous) + 1e-9 >= bottom ||
+      sessionTotalReps(latest) > sessionTotalReps(previous)
+    ) {
+      return hold();
     }
     return suggestion(
       stepBy(load, easierDirection(progress), loadSnap),

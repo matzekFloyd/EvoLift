@@ -22,6 +22,7 @@ import { panelInsetClass } from "@/app/components/panel-inset";
 import { StatusNotice } from "@/app/components/status-notice";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import { workoutSessionPageTitle } from "@/lib/page-title";
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import { toExerciseBadge } from "@/lib/exercise-badge";
 import { planRepRangeForExercise } from "@/lib/plan-rep-range";
 import { exerciseOptionsForPicker } from "@/lib/exercise-picker-options";
@@ -42,8 +43,14 @@ import {
   createSessionDetailActions,
   type SessionExerciseRow,
   type SessionRow,
+  type WorkoutCardioEntryRow,
   type WorkoutSetRow,
 } from "@/app/sessions/[id]/session-detail-actions";
+import {
+  cardioFormFromEntry,
+  cardioFormIsDirty,
+  type CardioFormDraft,
+} from "@/app/sessions/[id]/session-cardio";
 import {
   emptyAddExerciseDraft,
   emptySetDraft,
@@ -110,6 +117,10 @@ function SessionDetailPageContent() {
     openedSession?.sessionExercises ?? [],
   );
   const [workoutSets, setWorkoutSets] = useState<WorkoutSetRow[]>(openedSession?.workoutSets ?? []);
+  const [cardioEntries, setCardioEntries] = useState<WorkoutCardioEntryRow[]>(
+    openedSession?.cardioEntries ?? [],
+  );
+  const [cardioDrafts, setCardioDrafts] = useState<Record<string, CardioFormDraft>>({});
   const [sessionNumber, setSessionNumber] = useState<number | null>(openedSession?.sessionNumber ?? null);
   const [createdFromLabel, setCreatedFromLabel] = useState<string | null>(openedSession?.createdFromLabel ?? null);
   const [exerciseLabels, setExerciseLabels] = useState<Map<string, string>>(
@@ -162,12 +173,20 @@ function SessionDetailPageContent() {
     isSavingTargets ||
     isSavingSessionDetails ||
     isSavingExerciseNote ||
-    isMarkingCompleted;
+    isMarkingCompleted ||
+    Object.entries(cardioDrafts).some(([sessionExerciseId, draft]) => {
+      const entry = cardioEntries.find((row) => row.session_exercise_id === sessionExerciseId) ?? null;
+      return cardioFormIsDirty(draft, entry);
+    });
 
   function applyOpenedSession(snapshot: OpenedSessionSnapshot, keepDrafts = false) {
     setSession(snapshot.session);
     setSessionExercises(snapshot.sessionExercises);
     setWorkoutSets(snapshot.workoutSets);
+    setCardioEntries(snapshot.cardioEntries ?? []);
+    if (!keepDrafts) {
+      setCardioDrafts({});
+    }
     setSessionNumber(snapshot.sessionNumber);
     setCreatedFromLabel(snapshot.createdFromLabel);
     setExerciseLabels(new Map(snapshot.exerciseLabels));
@@ -191,6 +210,8 @@ function SessionDetailPageContent() {
     } else {
       setIsChecking(true);
       setSession(null);
+      setCardioEntries([]);
+      setCardioDrafts({});
     }
   }
 
@@ -330,11 +351,14 @@ function SessionDetailPageContent() {
     moveSessionToToday,
     markSessionCompleted,
     undoSessionCompleted,
+    saveCardio,
+    clearCardio,
   } = createSessionDetailActions({
     session,
     sessionId,
     sessionExercises,
     workoutSets,
+    cardioEntries,
     addDrafts,
     editDraft,
     addExerciseDraft,
@@ -353,6 +377,8 @@ function SessionDetailPageContent() {
     router,
     setIsSavingSet,
     setWorkoutSets,
+    setCardioEntries,
+    setCardioDrafts,
     setAddDrafts,
     setCompactShowExtraSetComposer,
     setPendingCompactSetFocusSessionExerciseId,
@@ -467,9 +493,22 @@ function SessionDetailPageContent() {
   const targetsPlanRepRange = targetsSessionExercise
     ? planRepRangeForExercise(planDayExercises, targetsSessionExercise)
     : null;
+  function cardioLogState(sessionExerciseId: string) {
+    const entry = cardioEntries.find((row) => row.session_exercise_id === sessionExerciseId) ?? null;
+    const draft = cardioDrafts[sessionExerciseId];
+    return {
+      entry,
+      logged: entry != null,
+      dirty: draft != null && cardioFormIsDirty(draft, entry),
+    };
+  }
   const desktopAddSetForwardIndex = shouldUseSingleExerciseFlow
     ? -1
     : sessionExercises.findIndex((sessionExercise) => {
+        if (isCardioExerciseSlug(exerciseSlugById.get(sessionExercise.exercise_id))) {
+          const cardio = cardioLogState(sessionExercise.id);
+          return canManageSets && !sessionExercise.not_done && (!cardio.logged || cardio.dirty);
+        }
         const workingSetCount = workoutSets.filter(
           (set) => set.session_exercise_id === sessionExercise.id && !set.is_warmup,
         ).length;
@@ -489,6 +528,8 @@ function SessionDetailPageContent() {
     sessionExercise: SessionExerciseRow,
     index: number,
   ): SessionLogPrimary => {
+    const cardio = isCardioExerciseSlug(exerciseSlugById.get(sessionExercise.exercise_id));
+    const cardioState = cardio ? cardioLogState(sessionExercise.id) : null;
     const workingSetCount = workoutSets.filter(
       (set) => set.session_exercise_id === sessionExercise.id && !set.is_warmup,
     ).length;
@@ -512,6 +553,9 @@ function SessionDetailPageContent() {
       addRowExpanded: fullViewExpandAddSetRowIds.has(sessionExercise.id),
       hasNextExercise: index < sessionExercises.length - 1,
       canFinish: showMarkCompleted,
+      cardio,
+      cardioLogged: cardioState?.logged ?? false,
+      cardioDirty: cardioState?.dirty ?? false,
       addSetForward: shouldUseSingleExerciseFlow
         ? index === activeExerciseIndex
         : index === desktopAddSetForwardIndex,
@@ -528,10 +572,16 @@ function SessionDetailPageContent() {
     canFinish: showMarkCompleted,
     detailsEditing: isEditingSessionDetails,
   });
+  const activeCardio =
+    activeSessionExercise && isCardioExerciseSlug(exerciseSlugById.get(activeSessionExercise.exercise_id))
+      ? cardioLogState(activeSessionExercise.id)
+      : null;
   const nextLabel = stickyNextLabel({
     singleExerciseFlow: shouldUseSingleExerciseFlow,
     canManageSets,
-    targetSetsMet: isTargetSetsGoalMet(activeSessionExercise, workoutSets),
+    targetSetsMet: activeCardio
+      ? activeCardio.logged && !activeCardio.dirty
+      : isTargetSetsGoalMet(activeSessionExercise, workoutSets),
     showExtraSetComposer: compactShowExtraSetComposer,
     activeExerciseIndex,
     exerciseCount: sessionExercises.length,
@@ -545,6 +595,7 @@ function SessionDetailPageContent() {
     targetSuggestionsDisabledExerciseIds,
     doubleProgressionByExerciseId,
     progressionIncrementKgByExerciseId,
+    planDayExercises,
     isAdding: isAddingExercise,
     onSubmit: addExerciseToSession,
   };
@@ -797,6 +848,32 @@ function SessionDetailPageContent() {
                 )}
                 onShowExtraSets={() => setCompactShowExtraSetComposer(true)}
                 onExpandFullAddSetRow={() => expandFullAddSetRow(sessionExercise.id)}
+                cardioEntry={
+                  cardioEntries.find((entry) => entry.session_exercise_id === sessionExercise.id) ?? null
+                }
+                cardioDraft={cardioDrafts[sessionExercise.id] ?? null}
+                onCardioDraftChange={(key, value) => {
+                  setCardioDrafts((prev) => {
+                    const entry =
+                      cardioEntries.find((row) => row.session_exercise_id === sessionExercise.id) ?? null;
+                    const current = prev[sessionExercise.id] ?? cardioFormFromEntry(entry);
+                    return {
+                      ...prev,
+                      [sessionExercise.id]: { ...current, [key]: value },
+                    };
+                  });
+                }}
+                onSaveCardio={() => {
+                  const entry =
+                    cardioEntries.find((row) => row.session_exercise_id === sessionExercise.id) ?? null;
+                  void saveCardio(
+                    sessionExercise.id,
+                    cardioDrafts[sessionExercise.id] ?? cardioFormFromEntry(entry),
+                  );
+                }}
+                onClearCardio={() => {
+                  void clearCardio(sessionExercise.id);
+                }}
               />
             ))}
           </div>
@@ -829,6 +906,7 @@ function SessionDetailPageContent() {
           }}
           onSetTargets={() => startTargetsEdit(activeSessionExercise, "sheet")}
           onFinish={() => void markSessionCompleted()}
+          showSetTargets={activeCardio == null}
         />
       ) : null}
       {!isReadOnly && isTargetsSheetOpen ? (

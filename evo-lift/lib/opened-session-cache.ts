@@ -6,6 +6,8 @@ export type OpenedSessionSnapshot = {
   session: Database["public"]["Tables"]["workout_sessions"]["Row"];
   sessionExercises: Database["public"]["Tables"]["workout_session_exercises"]["Row"][];
   workoutSets: Database["public"]["Tables"]["workout_sets"]["Row"][];
+  /** Missing on snapshots cached before cardio logging. */
+  cardioEntries?: Database["public"]["Tables"]["workout_cardio_entries"]["Row"][];
   sessionNumber: number | null;
   createdFromLabel: string | null;
   exerciseLabels: Array<[string, string]>;

@@ -63,6 +63,7 @@ export function addSetComposerVisible(input: {
 /**
  * Which control is filled sky for one exercise.
  * An open edit wins, then the targets form.
+ * A skipped exercise fills Next, or Finish on the last exercise.
  * With no target weight yet, Set targets fills. Otherwise Add set fills.
  * Next exercise and Finish fill only after the add-set composer is hidden.
  */
@@ -74,7 +75,7 @@ export function exerciseLoggingPrimary(input: {
   canManageSets: boolean;
   /** False until a target weight is saved. Sets and reps alone still fill Set targets. */
   hasTargets: boolean;
-  /** Skipped exercises keep Set targets disabled, so it does not fill. */
+  /** Skipped exercises fill Next or Finish. Set targets stays disabled. */
   notDone?: boolean;
   targetsMet: boolean;
   singleExerciseFlow: boolean;
@@ -87,7 +88,22 @@ export function exerciseLoggingPrimary(input: {
    * The compact screen shows one exercise, so that exercise stays forward.
    */
   addSetForward?: boolean;
+  /** Cardio logs one duration entry. Save fills until that entry is stored and the form matches it. */
+  cardio?: boolean;
+  cardioLogged?: boolean;
+  cardioDirty?: boolean;
 }): SessionLogPrimary {
+  if (input.cardio) {
+    if (input.notDone) {
+      return forwardLogPrimary(input, true);
+    }
+    const needsSave = input.canManageSets && (!input.cardioLogged || input.cardioDirty === true);
+    if (needsSave && input.addSetForward !== false) {
+      return "save-set";
+    }
+    return forwardLogPrimary(input, Boolean(input.cardioLogged) && input.cardioDirty !== true);
+  }
+
   const composers = addSetComposerVisible(input);
   const addSetVisible = input.singleExerciseFlow ? composers.compact : composers.desktop;
 
@@ -97,7 +113,10 @@ export function exerciseLoggingPrimary(input: {
   if (input.targetsOpen || input.targetsSheetOpen) {
     return "save-targets";
   }
-  if (!input.hasTargets && !input.notDone && input.addSetForward !== false) {
+  if (input.notDone) {
+    return forwardLogPrimary(input, true);
+  }
+  if (!input.hasTargets && input.addSetForward !== false) {
     return "set-targets";
   }
   if (addSetVisible && input.addSetForward !== false) {
@@ -112,6 +131,32 @@ export function exerciseLoggingPrimary(input: {
     return "next-exercise";
   }
   if (input.canFinish && input.singleExerciseFlow && input.targetsMet && !input.hasNextExercise) {
+    return "finish";
+  }
+  if (input.canFinish && !input.singleExerciseFlow) {
+    return "finish";
+  }
+  return "none";
+}
+
+function forwardLogPrimary(
+  input: {
+    canManageSets: boolean;
+    singleExerciseFlow: boolean;
+    hasNextExercise: boolean;
+    canFinish: boolean;
+  },
+  readyForNext: boolean,
+): SessionLogPrimary {
+  if (
+    input.singleExerciseFlow &&
+    input.canManageSets &&
+    readyForNext &&
+    input.hasNextExercise
+  ) {
+    return "next-exercise";
+  }
+  if (input.canFinish && input.singleExerciseFlow && readyForNext && !input.hasNextExercise) {
     return "finish";
   }
   if (input.canFinish && !input.singleExerciseFlow) {

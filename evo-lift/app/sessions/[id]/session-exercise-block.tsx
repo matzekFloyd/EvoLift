@@ -9,6 +9,7 @@ import { panelInsetClass } from "@/app/components/panel-inset";
 import { TargetWeightSuggestion } from "@/app/components/target-weight-suggestion";
 import { WarmupSuggestion } from "@/app/components/warmup-suggestion";
 import { isAssistanceExercise, targetWeightFieldLabel } from "@/lib/assistance-exercise";
+import { formatCardioSummary, isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import { formatSessionRepTargetChip, type PlanRepRange } from "@/lib/plan-rep-range";
 import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import { warmupSuggestionsEnabled } from "@/lib/warmup-suggestion";
@@ -33,6 +34,8 @@ import {
 import { usePreviousExerciseNote } from "./use-previous-exercise-note";
 import { usePreviousSessionWorkingSets } from "./use-last-session-set-comparison";
 import { SetTargetsFields } from "./set-targets-fields";
+import { SessionCardioForm } from "./session-cardio-form";
+import { cardioFormFromEntry, type CardioFormDraft, type SavedCardioFields } from "./session-cardio";
 import { SessionExerciseSets } from "./session-set-form";
 import type { SessionSetDraft } from "./session-set-draft";
 import type { SessionExerciseRow, WorkoutSetRow } from "./session-detail-actions";
@@ -98,6 +101,11 @@ type SessionExerciseBlockProps = {
   logPrimary: SessionLogPrimary;
   onShowExtraSets: () => void;
   onExpandFullAddSetRow: () => void;
+  cardioEntry: SavedCardioFields | null;
+  cardioDraft: CardioFormDraft | null;
+  onCardioDraftChange: (key: keyof CardioFormDraft, value: string) => void;
+  onSaveCardio: () => void;
+  onClearCardio: () => void;
 };
 
 export function SessionExerciseBlock({
@@ -153,6 +161,11 @@ export function SessionExerciseBlock({
   logPrimary,
   onShowExtraSets,
   onExpandFullAddSetRow,
+  cardioEntry,
+  cardioDraft,
+  onCardioDraftChange,
+  onSaveCardio,
+  onClearCardio,
 }: SessionExerciseBlockProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
@@ -204,6 +217,16 @@ export function SessionExerciseBlock({
         ? "rounded-md border border-sky-200/90 bg-sky-50/40 p-3 text-sm sm:p-5"
         : panelInsetClass("p-3 text-sm sm:p-5");
   const buttonsRaised = !shouldUseSingleExerciseFlow && !isReadOnly;
+  const cardio = isCardioExerciseSlug(exerciseSlug);
+  const cardioSummary =
+    cardio && cardioEntry
+      ? formatCardioSummary(exerciseLabel, {
+          durationSeconds: cardioEntry.duration_seconds,
+          distanceMeters: cardioEntry.distance_meters,
+          rpe: cardioEntry.rpe,
+          avgHeartRateBpm: cardioEntry.avg_heart_rate_bpm,
+        })
+      : null;
 
   return (
     <section id={`exercise-${sessionExercise.id}`} className={`${exercisePanelClass} scroll-mt-4`}>
@@ -244,12 +267,14 @@ export function SessionExerciseBlock({
           </span>
         </span>
       </div>
+      {cardio ? null : (
       <SessionExerciseNoteField
         note={exerciseNote}
         lastNote={lastExerciseNote}
         readOnly={isReadOnly}
         hideEditor={shouldUseSingleExerciseFlow}
       />
+      )}
       {sessionExercise.not_done && !isReadOnly && !shouldUseSingleExerciseFlow ? (
         <div className="mt-1 flex justify-end">
           <SkipExerciseButton
@@ -262,6 +287,49 @@ export function SessionExerciseBlock({
       ) : null}
       <div className="relative">
         <div inert={sessionExercise.not_done ? true : undefined}>
+      {cardio ? (
+        <>
+        {shouldUseSingleExerciseFlow ? null : (
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+            {exerciseSlug && !isReadOnly ? (
+              <ActionButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                raised={buttonsRaised}
+                onClick={() => setHistoryOpen(true)}
+                aria-haspopup="dialog"
+              >
+                <History className="h-3.5 w-3.5" aria-hidden />
+                Open history
+              </ActionButton>
+            ) : null}
+            {!isReadOnly && !sessionExercise.not_done ? (
+              <SkipExerciseButton
+                skipped={false}
+                disabled={isSavingNotDone}
+                onClick={onToggleNotDone}
+                raised={buttonsRaised}
+              />
+            ) : null}
+          </div>
+        )}
+        <SessionCardioForm
+          exerciseLabel={exerciseLabel}
+          summary={cardioSummary}
+          note={cardioEntry?.notes ?? null}
+          draft={cardioDraft ?? cardioFormFromEntry(cardioEntry)}
+          canEdit={canManageSets && !sessionExercise.not_done}
+          isSaving={isSavingSet}
+          logPrimary={logPrimary}
+          hasEntry={cardioEntry != null}
+          onChange={onCardioDraftChange}
+          onSave={onSaveCardio}
+          onClear={onClearCardio}
+        />
+        </>
+      ) : (
+      <>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="inline-flex h-9 items-center text-sm font-medium text-zinc-600">Targets:</span>
@@ -400,6 +468,8 @@ export function SessionExerciseBlock({
           onAdd={() => onAddWarmups(sessionExercise.id)}
         />
       ) : null}
+      </>
+      )}
 
       {historyOpen && exerciseSlug ? (
         <SessionExerciseHistoryDialog
@@ -421,6 +491,7 @@ export function SessionExerciseBlock({
         />
       ) : null}
 
+      {cardio ? null : (
       <SessionExerciseSets
         sessionExerciseId={sessionExercise.id}
         exerciseSlug={exerciseSlug}
@@ -453,10 +524,12 @@ export function SessionExerciseBlock({
         onExpandFullAddSetRow={onExpandFullAddSetRow}
         previousWorkingSets={previousWorkingSets}
       />
+      )}
       {shouldUseSingleExerciseFlow ? (
         <div className="mt-3 space-y-1">
-          <SessionExerciseNoteReadout text={exerciseNote.saved} />
+          {cardio ? null : <SessionExerciseNoteReadout text={exerciseNote.saved} />}
           <div className="flex flex-wrap items-center gap-x-4">
+          {cardio ? null : (
           <button
             type="button"
             className={quietLogActionClassName}
@@ -470,6 +543,7 @@ export function SessionExerciseBlock({
             <Pencil className="h-3.5 w-3.5" aria-hidden />
             {exerciseNote.saved ? "Edit notes" : "Add notes"}
           </button>
+          )}
           {exerciseSlug ? (
             <button
               type="button"

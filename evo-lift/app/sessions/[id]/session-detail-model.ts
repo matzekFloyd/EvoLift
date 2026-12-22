@@ -1,4 +1,5 @@
 import { isAssistanceExercise } from "@/lib/assistance-exercise";
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import {
   resolveSuggestedAddDraft,
   type SessionExerciseTargets,
@@ -179,10 +180,14 @@ export function applyAddExerciseSelection(
   exerciseId: string,
   slug: string | undefined,
 ): AddExerciseDraft {
+  const cardio = isCardioExerciseSlug(slug);
   return {
     ...draft,
     exerciseId,
-    baseWeightKg: isAssistanceExercise(slug) ? "" : draft.baseWeightKg,
+    baseWeightKg: cardio || isAssistanceExercise(slug) ? "" : draft.baseWeightKg,
+    targetSets: cardio ? "" : draft.targetSets,
+    targetReps: cardio ? "" : draft.targetReps,
+    targetWeightKg: cardio ? "" : draft.targetWeightKg,
   };
 }
 

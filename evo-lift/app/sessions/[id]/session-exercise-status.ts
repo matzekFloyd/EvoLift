@@ -35,14 +35,21 @@ export function setsToShowForSkippedExercise<T extends { is_warmup: boolean }>(
   return [...sets];
 }
 
-/** Exercises with no logged sets are Skipped when the session is finished. */
+/**
+ * Exercises with nothing logged are Skipped when the session is finished.
+ * A cardio entry counts as logged, the same way a set does.
+ */
 export function exerciseIdsToSkipOnComplete(
   exercises: readonly { id: string; notDone: boolean }[],
   sets: readonly { sessionExerciseId: string }[],
+  cardioExerciseIds: readonly string[] = [],
 ): string[] {
-  const exerciseIdsWithSets = new Set(sets.map((set) => set.sessionExerciseId));
+  const loggedExerciseIds = new Set([
+    ...sets.map((set) => set.sessionExerciseId),
+    ...cardioExerciseIds,
+  ]);
   return exercises
-    .filter((exercise) => !exercise.notDone && !exerciseIdsWithSets.has(exercise.id))
+    .filter((exercise) => !exercise.notDone && !loggedExerciseIds.has(exercise.id))
     .map((exercise) => exercise.id);
 }
 
