@@ -6,6 +6,8 @@ export type ExerciseDraftScanInput = {
   targetReps: string;
   targetRepsMax?: string;
   usesAssistance: boolean;
+  /** Cardio has no weight or reps targets. */
+  cardio?: boolean;
 };
 
 export type ExerciseDraftScan = {
@@ -21,6 +23,9 @@ function present(value: string): string | null {
 /** Lift name, then the targets a collapsed row can show. */
 export function exerciseDraftScan(input: ExerciseDraftScanInput): ExerciseDraftScan {
   const name = input.label?.trim() || "Exercise";
+  if (input.cardio) {
+    return { name, details: "Cardio" };
+  }
   const parts: string[] = [];
   const base = present(input.baseWeightKg);
   if (base && !input.usesAssistance) {

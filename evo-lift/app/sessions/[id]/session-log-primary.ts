@@ -87,7 +87,22 @@ export function exerciseLoggingPrimary(input: {
    * The compact screen shows one exercise, so that exercise stays forward.
    */
   addSetForward?: boolean;
+  /** Cardio logs one duration entry. Save fills until that entry is stored and the form matches it. */
+  cardio?: boolean;
+  cardioLogged?: boolean;
+  cardioDirty?: boolean;
 }): SessionLogPrimary {
+  if (input.cardio) {
+    if (input.notDone) {
+      return cardioForwardPrimary(input, true);
+    }
+    const needsSave = input.canManageSets && (!input.cardioLogged || input.cardioDirty === true);
+    if (needsSave && input.addSetForward !== false) {
+      return "save-set";
+    }
+    return cardioForwardPrimary(input, Boolean(input.cardioLogged) && input.cardioDirty !== true);
+  }
+
   const composers = addSetComposerVisible(input);
   const addSetVisible = input.singleExerciseFlow ? composers.compact : composers.desktop;
 
@@ -112,6 +127,32 @@ export function exerciseLoggingPrimary(input: {
     return "next-exercise";
   }
   if (input.canFinish && input.singleExerciseFlow && input.targetsMet && !input.hasNextExercise) {
+    return "finish";
+  }
+  if (input.canFinish && !input.singleExerciseFlow) {
+    return "finish";
+  }
+  return "none";
+}
+
+function cardioForwardPrimary(
+  input: {
+    canManageSets: boolean;
+    singleExerciseFlow: boolean;
+    hasNextExercise: boolean;
+    canFinish: boolean;
+  },
+  readyForNext: boolean,
+): SessionLogPrimary {
+  if (
+    input.singleExerciseFlow &&
+    input.canManageSets &&
+    readyForNext &&
+    input.hasNextExercise
+  ) {
+    return "next-exercise";
+  }
+  if (input.canFinish && input.singleExerciseFlow && readyForNext && !input.hasNextExercise) {
     return "finish";
   }
   if (input.canFinish && !input.singleExerciseFlow) {

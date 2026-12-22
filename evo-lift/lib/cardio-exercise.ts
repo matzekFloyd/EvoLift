@@ -171,3 +171,74 @@ function decimalPlaces(value: number): number {
   const dot = text.indexOf(".");
   return dot === -1 ? 0 : text.length - dot - 1;
 }
+
+export type CardioDisplayFields = {
+  durationSeconds: number;
+  distanceMeters: number | string | null;
+  rpe: number | null;
+  avgHeartRateBpm: number | null;
+};
+
+/** Compact log without the exercise name, such as "12 min · RPE 7 · Ø 142 bpm". */
+export function formatCardioCompactLine(entry: CardioDisplayFields): string {
+  const parts = [formatCardioDuration(entry.durationSeconds)];
+  const distance = formatCardioDistance(entry.distanceMeters);
+  if (distance) {
+    parts.push(distance);
+  }
+  if (entry.rpe != null) {
+    parts.push(`RPE ${entry.rpe}`);
+  }
+  if (entry.avgHeartRateBpm != null) {
+    parts.push(`Ø ${entry.avgHeartRateBpm} bpm`);
+  }
+  return parts.join(" · ");
+}
+
+/** Session and history line, such as "Stepper · 12 min · RPE 7 · Ø 142 bpm". */
+export function formatCardioSummary(name: string, entry: CardioDisplayFields): string {
+  const line = formatCardioCompactLine(entry);
+  const label = name.trim();
+  return label ? `${label} · ${line}` : line;
+}
+
+export function formatCardioDuration(durationSeconds: number): string {
+  const hours = Math.floor(durationSeconds / 3600);
+  const minutes = Math.floor((durationSeconds % 3600) / 60);
+  const seconds = durationSeconds % 60;
+  const parts: string[] = [];
+  if (hours > 0) {
+    parts.push(`${hours} h`);
+  }
+  if (minutes > 0) {
+    parts.push(`${minutes} min`);
+  }
+  if (seconds > 0 || parts.length === 0) {
+    parts.push(`${seconds} sec`);
+  }
+  return parts.join(" ");
+}
+
+export function formatCardioDistance(distanceMeters: number | string | null): string | null {
+  const meters = finiteNumber(distanceMeters);
+  if (meters == null || meters <= 0) {
+    return null;
+  }
+  if (meters >= 1000) {
+    return `${trimNumber(meters / 1000)} km`;
+  }
+  return `${trimNumber(meters)} m`;
+}
+
+function finiteNumber(value: number | string | null | undefined): number | null {
+  if (value == null || value === "") {
+    return null;
+  }
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function trimNumber(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  return rounded.toFixed(2).replace(/\.?0+$/, "");
+}

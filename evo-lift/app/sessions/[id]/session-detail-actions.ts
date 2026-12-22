@@ -38,6 +38,7 @@ import {
   setsForSessionExercise,
   type AddExerciseDraft,
 } from "./session-detail-model";
+import { parseCardioForm, type CardioFormDraft } from "./session-cardio";
 import { compactComposerAfterSavedSet } from "./session-log-primary";
 import {
   parseYyyyMmDdDateOnly,
@@ -51,6 +52,7 @@ import {
 export type SessionRow = Database["public"]["Tables"]["workout_sessions"]["Row"];
 export type SessionExerciseRow = Database["public"]["Tables"]["workout_session_exercises"]["Row"];
 export type WorkoutSetRow = Database["public"]["Tables"]["workout_sets"]["Row"];
+export type WorkoutCardioEntryRow = Database["public"]["Tables"]["workout_cardio_entries"]["Row"];
 
 type RouterReplace = {
   replace: (href: string) => void;
@@ -61,6 +63,7 @@ export type SessionDetailActionDeps = {
   sessionId: string | undefined;
   sessionExercises: SessionExerciseRow[];
   workoutSets: WorkoutSetRow[];
+  cardioEntries: WorkoutCardioEntryRow[];
   addDrafts: Record<string, Partial<SessionSetDraft>>;
   editDraft: SessionSetDraft;
   addExerciseDraft: AddExerciseDraft;
@@ -79,6 +82,8 @@ export type SessionDetailActionDeps = {
   router: RouterReplace;
   setIsSavingSet: Dispatch<SetStateAction<boolean>>;
   setWorkoutSets: Dispatch<SetStateAction<WorkoutSetRow[]>>;
+  setCardioEntries: Dispatch<SetStateAction<WorkoutCardioEntryRow[]>>;
+  setCardioDrafts: Dispatch<SetStateAction<Record<string, CardioFormDraft>>>;
   setAddDrafts: Dispatch<SetStateAction<Record<string, Partial<SessionSetDraft>>>>;
   setCompactShowExtraSetComposer: Dispatch<SetStateAction<boolean>>;
   setPendingCompactSetFocusSessionExerciseId: Dispatch<SetStateAction<string | null>>;
@@ -122,6 +127,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     sessionId,
     sessionExercises,
     workoutSets,
+    cardioEntries,
     addDrafts,
     editDraft,
     addExerciseDraft,
@@ -140,6 +146,8 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     router,
     setIsSavingSet,
     setWorkoutSets,
+    setCardioEntries,
+    setCardioDrafts,
     setAddDrafts,
     setCompactShowExtraSetComposer,
     setPendingCompactSetFocusSessionExerciseId,
@@ -632,6 +640,9 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
       omitBaseWeight: isAssistanceExercise(
         exerciseSlugById.get(addExerciseDraft.exerciseId),
       ),
+      omitStrengthTargets: isCardioExerciseSlug(
+        exerciseSlugById.get(addExerciseDraft.exerciseId),
+      ),
     });
     if (!added.ok) {
       if (added.tone === "warning") {
@@ -914,6 +925,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     const skippedExerciseIds = exerciseIdsToSkipOnComplete(
       sessionExercises.map((exercise) => ({ id: exercise.id, notDone: exercise.not_done })),
       workoutSets.map((set) => ({ sessionExerciseId: set.session_exercise_id })),
+      cardioEntries.map((entry) => entry.session_exercise_id),
     );
     if (skippedExerciseIds.length > 0) {
       const { error: skipError } = await supabaseBrowserClient
@@ -1044,6 +1056,79 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     deps.onSessionReopened?.();
   }
 
+  async function saveCardio(sessionExerciseId: string, draft: CardioFormDraft) {
+    if (!isCardioExerciseSlug(slugForSessionExercise(sessionExerciseId))) {
+      showError(CARDIO_SET_MESSAGE);
+      return;
+    }
+    const parsed = parseCardioForm(draft);
+    if (!parsed.ok) {
+      showError(parsed.message);
+      return;
+    }
+
+    setIsSavingSet(true);
+    const prepared = await prepareSessionForLogging();
+    if (!prepared) {
+      setIsSavingSet(false);
+      return;
+    }
+
+    const { data, error } = await supabaseBrowserClient
+      .from("workout_cardio_entries")
+      .upsert({
+        session_exercise_id: sessionExerciseId,
+        duration_seconds: parsed.value.durationSeconds,
+        distance_meters: parsed.value.distanceMeters,
+        rpe: parsed.value.rpe,
+        avg_heart_rate_bpm: parsed.value.avgHeartRateBpm,
+        notes: parsed.value.notes,
+      })
+      .select("*")
+      .single();
+
+    if (error || !data) {
+      showError(`Could not save cardio: ${error?.message ?? "Unknown error"}`);
+      setIsSavingSet(false);
+      return;
+    }
+
+    invalidateLoggedHistoryCaches();
+    setCardioEntries((prev) => [
+      ...prev.filter((entry) => entry.session_exercise_id !== sessionExerciseId),
+      data,
+    ]);
+    setCardioDrafts((prev) => {
+      const next = { ...prev };
+      delete next[sessionExerciseId];
+      return next;
+    });
+    clearMessage();
+    setIsSavingSet(false);
+  }
+
+  async function clearCardio(sessionExerciseId: string) {
+    setIsSavingSet(true);
+    const { error } = await supabaseBrowserClient
+      .from("workout_cardio_entries")
+      .delete()
+      .eq("session_exercise_id", sessionExerciseId);
+    if (error) {
+      showError(`Could not clear cardio: ${error.message}`);
+      setIsSavingSet(false);
+      return;
+    }
+    invalidateLoggedHistoryCaches();
+    setCardioEntries((prev) => prev.filter((entry) => entry.session_exercise_id !== sessionExerciseId));
+    setCardioDrafts((prev) => {
+      const next = { ...prev };
+      delete next[sessionExerciseId];
+      return next;
+    });
+    clearMessage();
+    setIsSavingSet(false);
+  }
+
   return {
     handleAddSet,
     handleAddWarmups,
@@ -1063,5 +1148,7 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     moveSessionToToday,
     markSessionCompleted,
     undoSessionCompleted,
+    saveCardio,
+    clearCardio,
   };
 }
