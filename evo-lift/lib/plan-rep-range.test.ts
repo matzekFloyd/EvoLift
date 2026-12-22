@@ -90,6 +90,29 @@ describe("nextRepsAfterHit", () => {
   });
 });
 
+describe("plan rep range on target suggestions", () => {
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+  function readRepo(...parts: string[]): string {
+    return readFileSync(path.join(repoRoot, ...parts), "utf8").replace(/\r\n/g, "\n");
+  }
+
+  it("passes the plan range into every target suggestion", () => {
+    const logging = readRepo("evo-lift", "app", "sessions", "[id]", "session-exercise-block.tsx");
+    const sheet = readRepo("evo-lift", "app", "sessions", "[id]", "session-targets-sheet.tsx");
+    const addExercise = readRepo("evo-lift", "app", "sessions", "[id]", "session-add-exercise.tsx");
+    const draftList = readRepo("evo-lift", "app", "components", "workout-exercise-draft-list.tsx");
+    const sessionPage = readRepo("evo-lift", "app", "(shell)", "app", "sessions", "[id]", "page.tsx");
+
+    for (const source of [logging, sheet, addExercise, draftList]) {
+      assert.match(source, /planRepsMin=/);
+      assert.match(source, /planRepsMax=/);
+    }
+    assert.match(sessionPage, /planDayExercises,/);
+    assert.match(addExercise, /planRepRangeForExercise/);
+  });
+});
+
 describe("plan rep range migration", () => {
   it("copies the stored target onto both bounds", () => {
     const migration = readFileSync(

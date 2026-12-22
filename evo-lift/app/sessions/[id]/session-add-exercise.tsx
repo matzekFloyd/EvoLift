@@ -12,6 +12,7 @@ import { TextField } from "@/app/components/text-field";
 import { TargetWeightSuggestion } from "@/app/components/target-weight-suggestion";
 import { isAssistanceExercise, targetWeightFieldLabel } from "@/lib/assistance-exercise";
 import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
+import { planRepRangeForExercise, type PlanDayExerciseReps } from "@/lib/plan-rep-range";
 import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import {
   applyAddExerciseSelection,
@@ -30,6 +31,7 @@ type AddExerciseFormProps = {
   targetSuggestionsDisabledExerciseIds: ReadonlySet<string>;
   doubleProgressionByExerciseId: ReadonlyMap<string, boolean | null>;
   progressionIncrementKgByExerciseId: ReadonlyMap<string, number | null>;
+  planDayExercises: readonly PlanDayExerciseReps[];
   isAdding: boolean;
   onSubmit: () => void | Promise<void>;
 };
@@ -73,11 +75,19 @@ function AddExerciseSuggestion({
   setField: (key: keyof AddExerciseDraft, value: string) => void;
 }) {
   const { draft } = props;
+  const planRepRange = draft.exerciseId
+    ? planRepRangeForExercise(props.planDayExercises, {
+        exercise_id: draft.exerciseId,
+        position: 0,
+      })
+    : null;
   return (
     <TargetWeightSuggestion
       exerciseId={draft.exerciseId}
       plannedReps={draft.targetReps}
       currentReps={draft.targetReps}
+      planRepsMin={planRepRange ? String(planRepRange.min) : undefined}
+      planRepsMax={planRepRange ? String(planRepRange.max) : undefined}
       currentWeightKg={draft.targetWeightKg}
       excludeSessionId={props.sessionId ?? null}
       enabled={targetSuggestionsEnabled(

@@ -288,7 +288,7 @@ describe("assisted exercises", () => {
     });
   });
 
-  it("adds assistance when a working set is under the lower reps", () => {
+  it("holds assistance after one session under the lower reps", () => {
     const older = [8, 8].map((reps, index) =>
       assisted({
         sessionId: "older",
@@ -313,9 +313,31 @@ describe("assisted exercises", () => {
 
     assert.deepEqual(result, {
       status: "suggestion",
+      weightKg: 7,
+      reps: 10,
+      rationale: "Hold 10 reps at 7 kg until every working set hits it.",
+    });
+  });
+
+  it("adds assistance after two sessions under the lower reps", () => {
+    const at = (sessionId: string, days: number, reps: number[]) =>
+      reps.map((setReps, index) =>
+        assisted({
+          sessionId,
+          performedOn: daysBefore(days),
+          sessionCreatedAt: `${daysBefore(days)}T10:00:00Z`,
+          setNumber: index + 1,
+          reps: setReps,
+          targetReps: 10,
+        }),
+      );
+    const result = suggest([...at("older", 14, [10, 6]), ...at("newer", 3, [10, 6])], 10, null, true, true);
+
+    assert.deepEqual(result, {
+      status: "suggestion",
       weightKg: 7.5,
-      reps: 8,
-      rationale: "Previous session was under 8 reps at 7 kg.",
+      reps: 10,
+      rationale: "Previous session was under 10 reps at 7 kg.",
     });
   });
 

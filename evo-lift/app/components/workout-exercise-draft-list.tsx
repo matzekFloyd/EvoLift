@@ -225,13 +225,14 @@ export function WorkoutExerciseDraftList({
     if (!targetSuggestionsEnabled(exerciseDefaultsById.get(row.exerciseId)?.suggest_target)) {
       return null;
     }
+    const openRepRange = row.targetRepsMax.trim() !== "" && row.targetRepsMax !== row.targetReps;
     return (
       <TargetWeightSuggestion
         exerciseId={row.exerciseId}
         plannedReps={row.targetReps}
         currentReps={row.targetReps}
-        planRepsMin={showRepRange ? row.targetReps : undefined}
-        planRepsMax={showRepRange ? row.targetRepsMax : undefined}
+        planRepsMin={openRepRange ? row.targetReps : undefined}
+        planRepsMax={openRepRange ? row.targetRepsMax : undefined}
         currentWeightKg={row.targetWeightKg}
         exerciseDoubleProgression={
           exerciseDefaultsById.get(row.exerciseId)?.double_progression
