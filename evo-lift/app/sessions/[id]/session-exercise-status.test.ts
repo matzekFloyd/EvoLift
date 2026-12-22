@@ -53,6 +53,20 @@ describe("exerciseIdsToSkipOnComplete", () => {
       ),
     ).toEqual(["empty"]);
   });
+
+  it("leaves a cardio exercise that has a duration", () => {
+    expect(
+      exerciseIdsToSkipOnComplete(
+        [
+          { id: "stepper", notDone: false },
+          { id: "squat", notDone: false },
+          { id: "bike", notDone: false },
+        ],
+        [{ sessionExerciseId: "squat" }],
+        ["stepper"],
+      ),
+    ).toEqual(["bike"]);
+  });
 });
 
 describe("showSessionExerciseTargetsMet", () => {

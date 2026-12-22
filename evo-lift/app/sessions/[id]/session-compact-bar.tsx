@@ -23,6 +23,8 @@ type SessionCompactBarProps = {
   onToggleNotDone: () => void;
   onSetTargets: () => void;
   onFinish: () => void;
+  /** Cardio has no working-set targets. */
+  showSetTargets?: boolean;
 };
 
 /** Compact sticky bar: Skip and Set targets, previous / next, and a quiet Finish. */
@@ -41,6 +43,7 @@ export function SessionCompactBar({
   onToggleNotDone,
   onSetTargets,
   onFinish,
+  showSetTargets = true,
 }: SessionCompactBarProps) {
   const finishChrome = compactFinishChrome({ showFinish, finishPrimary });
   const finishLabel = isMarkingCompleted ? "Saving..." : "Finish";
@@ -68,6 +71,7 @@ export function SessionCompactBar({
             onClick={onToggleNotDone}
             className="!h-11 !w-auto min-w-0 flex-1"
           />
+          {showSetTargets ? (
           <ActionButton
             type="button"
             variant={setTargetsPrimary ? "primary" : "secondary"}
@@ -83,6 +87,7 @@ export function SessionCompactBar({
             <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="truncate">Set targets</span>
           </ActionButton>
+          ) : null}
         </>
       }
       center={

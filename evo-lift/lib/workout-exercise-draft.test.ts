@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import {
+  applyExerciseDraftSelection,
   createEmptyExerciseRow,
   exerciseDraftRowsFromTemplateLines,
   insertExerciseRowAfter,
+  sessionExerciseInsertFromDraft,
   shiftIndexesAfterInsert,
 } from "./workout-exercise-draft";
 
@@ -88,5 +90,49 @@ describe("workout exercise drafts", () => {
     assert.equal(rows[0]?.targetRepsMax, "12");
     assert.equal(rows[1]?.targetReps, "8");
     assert.equal(rows[1]?.targetRepsMax, "8");
+  });
+
+  it("clears strength fields when the draft picks cardio", () => {
+    const row = {
+      ...createEmptyExerciseRow(),
+      baseWeightKg: "20",
+      targetSets: "3",
+      targetReps: "8",
+      targetRepsMax: "10",
+      targetWeightKg: "60",
+      notes: "keep for strength",
+    };
+    assert.deepEqual(applyExerciseDraftSelection(row, "bike-id", "stationary-bike", undefined), {
+      ...row,
+      exerciseId: "bike-id",
+      baseWeightKg: "",
+      targetSets: "",
+      targetReps: "",
+      targetRepsMax: "",
+      targetWeightKg: "",
+      notes: "",
+    });
+  });
+
+  it("stores no strength targets when a new session row is cardio", () => {
+    const row = {
+      ...createEmptyExerciseRow(),
+      exerciseId: "stepper-id",
+      baseWeightKg: "20",
+      targetSets: "3",
+      targetReps: "8",
+      targetWeightKg: "60",
+      notes: "ignore",
+    };
+    assert.deepEqual(sessionExerciseInsertFromDraft(row, "stepper", 2, "session-1"), {
+      session_id: "session-1",
+      exercise_id: "stepper-id",
+      position: 2,
+      base_weight_kg: null,
+      target_sets: null,
+      target_reps: null,
+      target_weight_kg: null,
+      notes: null,
+    });
   });
 });

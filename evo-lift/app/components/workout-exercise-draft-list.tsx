@@ -22,6 +22,7 @@ import { NotesTextareaField } from "@/app/components/notes-textarea-field";
 import { TextField } from "@/app/components/text-field";
 import { TargetWeightSuggestion } from "@/app/components/target-weight-suggestion";
 import {
+  applyExerciseDraftSelection,
   createEmptyExerciseRow,
   insertExerciseRowAfter,
   shiftIndexesAfterInsert,
@@ -29,6 +30,7 @@ import {
   type ExerciseDraftRow,
 } from "@/lib/workout-exercise-draft";
 import { isAssistanceExercise, targetWeightFieldLabel } from "@/lib/assistance-exercise";
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import { exerciseDraftScan } from "@/lib/exercise-draft-scan";
 import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import { exerciseOptionsForPicker } from "@/lib/exercise-picker-options";
@@ -169,39 +171,12 @@ export function WorkoutExerciseDraftList({
         if (currentIndex !== index) {
           return row;
         }
-
-        const defaults = exerciseDefaultsById.get(selectedExerciseId);
-        const selectedSlug = exerciseSlugById.get(selectedExerciseId);
-        const assistance = isAssistanceExercise(selectedSlug);
-        if (!defaults) {
-          return {
-            ...row,
-            exerciseId: selectedExerciseId,
-            baseWeightKg: assistance ? "" : row.baseWeightKg,
-          };
-        }
-
-        return {
-          ...row,
-          exerciseId: selectedExerciseId,
-          baseWeightKg: assistance
-            ? ""
-            : row.baseWeightKg || defaults.default_base_weight_kg == null
-              ? row.baseWeightKg
-              : String(defaults.default_base_weight_kg),
-          targetSets:
-            row.targetSets || defaults.default_target_sets == null
-              ? row.targetSets
-              : String(defaults.default_target_sets),
-          targetReps:
-            row.targetReps || defaults.default_target_reps == null
-              ? row.targetReps
-              : String(defaults.default_target_reps),
-          targetWeightKg:
-            row.targetWeightKg || defaults.default_target_weight_kg == null
-              ? row.targetWeightKg
-              : String(defaults.default_target_weight_kg),
-        };
+        return applyExerciseDraftSelection(
+          row,
+          selectedExerciseId,
+          exerciseSlugById.get(selectedExerciseId),
+          exerciseDefaultsById.get(selectedExerciseId),
+        );
       }),
     );
   }
@@ -243,6 +218,10 @@ export function WorkoutExerciseDraftList({
     if (!showTargetWeightSuggestion || !row.exerciseId) {
       return null;
     }
+    const slug = exerciseSlugById.get(row.exerciseId);
+    if (isCardioExerciseSlug(slug)) {
+      return null;
+    }
     if (!targetSuggestionsEnabled(exerciseDefaultsById.get(row.exerciseId)?.suggest_target)) {
       return null;
     }
@@ -260,8 +239,8 @@ export function WorkoutExerciseDraftList({
         progressionIncrementKg={
           exerciseDefaultsById.get(row.exerciseId)?.progression_increment_kg ?? null
         }
-        exerciseSlug={exerciseSlugById.get(row.exerciseId)}
-        assistance={isAssistanceExercise(exerciseSlugById.get(row.exerciseId))}
+        exerciseSlug={slug}
+        assistance={isAssistanceExercise(slug)}
         onApply={({ weightKg, reps }) => {
           updateExerciseRow(index, "targetWeightKg", weightKg);
           if (reps != null) {
@@ -366,7 +345,9 @@ export function WorkoutExerciseDraftList({
       ) : null}
       {visibleExerciseRows.map(({ row, index }) => {
         const rowSlug = row.exerciseId ? exerciseSlugById.get(row.exerciseId) : undefined;
+        const rowIsCardio = isCardioExerciseSlug(rowSlug);
         const rowUsesAssistance = isAssistanceExercise(rowSlug);
+        const hideBaseWeight = rowUsesAssistance || rowIsCardio;
         const selectedLabel = row.exerciseId
           ? (exerciseOptions.find((option) => option.id === row.exerciseId)?.label ?? null)
           : null;
@@ -378,6 +359,7 @@ export function WorkoutExerciseDraftList({
           targetReps: row.targetReps,
           targetRepsMax: showRepRange ? row.targetRepsMax : undefined,
           usesAssistance: rowUsesAssistance,
+          cardio: rowIsCardio,
         });
         const exerciseCollapsed = collapsedExercises.has(row.rowId);
         return (
@@ -439,7 +421,7 @@ export function WorkoutExerciseDraftList({
             <>
               <div className="mt-5 grid grid-cols-12 items-start gap-2">
                 <label
-                  className={`${rowUsesAssistance ? "col-span-12" : "col-span-8"} block text-xs font-medium`}
+                  className={`${hideBaseWeight ? "col-span-12" : "col-span-8"} block text-xs font-medium`}
                 >
                   <span className="inline-flex items-center gap-1">
                     Exercise
@@ -458,7 +440,7 @@ export function WorkoutExerciseDraftList({
                     onChange={(exerciseId) => handleExerciseSelect(index, exerciseId)}
                   />
                 </label>
-                {rowUsesAssistance ? null : (
+                {hideBaseWeight ? null : (
                   <label className="col-span-4 block text-xs font-medium">
                     Base weight (kg)
                     <TextField
@@ -494,6 +476,12 @@ export function WorkoutExerciseDraftList({
                   </label>
                 )}
               </div>
+              {rowIsCardio ? (
+                <p className="mt-5 text-sm text-zinc-600">
+                  Log duration when you train. Distance, RPE, heart rate, and a note are optional.
+                </p>
+              ) : (
+              <>
               <div className="mt-5">
                 <div className="mb-2 flex items-center gap-1">
                   <p className="text-sm font-semibold text-zinc-800">Targets</p>
@@ -595,6 +583,8 @@ export function WorkoutExerciseDraftList({
                   />
                 ) : null}
               </div>
+              </>
+              )}
               <div className="mt-4 flex flex-col gap-1 border-t border-zinc-200 pt-3">
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <ActionButton
@@ -658,7 +648,7 @@ export function WorkoutExerciseDraftList({
               <div className="mt-5">
                 <div className="grid grid-cols-12 items-start gap-2">
                   <label
-                    className={`${rowUsesAssistance ? "col-span-12" : "col-span-8"} block text-sm font-medium`}
+                    className={`${hideBaseWeight ? "col-span-12" : "col-span-8"} block text-sm font-medium`}
                   >
                     <span className="inline-flex items-center gap-1">
                       Exercise
@@ -676,7 +666,7 @@ export function WorkoutExerciseDraftList({
                       onChange={(exerciseId) => handleExerciseSelect(index, exerciseId)}
                     />
                   </label>
-                  {rowUsesAssistance ? null : (
+                  {hideBaseWeight ? null : (
                     <label className="col-span-4 block text-sm font-medium">
                       Base weight (kg)
                       <TextField
@@ -712,6 +702,12 @@ export function WorkoutExerciseDraftList({
                   )}
                 </div>
               </div>
+              {rowIsCardio ? (
+                <p className="mt-5 text-sm text-zinc-600">
+                  Log duration when you train. Distance, RPE, heart rate, and a note are optional.
+                </p>
+              ) : (
+              <>
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1">
@@ -809,6 +805,8 @@ export function WorkoutExerciseDraftList({
                   />
                 ) : null}
               </div>
+              </>
+              )}
               <div className="mt-5 flex flex-col items-end gap-1 border-t border-zinc-200 pt-4">
                 <div className="flex w-full flex-col items-stretch justify-end gap-2 sm:w-1/3 sm:flex-row sm:items-center">
                   <ActionButton
