@@ -595,6 +595,7 @@ function SessionDetailPageContent() {
     targetSuggestionsDisabledExerciseIds,
     doubleProgressionByExerciseId,
     progressionIncrementKgByExerciseId,
+    planDayExercises,
     isAdding: isAddingExercise,
     onSubmit: addExerciseToSession,
   };

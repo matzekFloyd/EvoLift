@@ -183,6 +183,9 @@ export async function loadSessionSnapshot(input: {
   if (hiddenResult.error) {
     return { status: "error", message: "Could not load exercise visibility." };
   }
+  if (planDayResult.error) {
+    return { status: "error", message: "Could not load the plan rep range." };
+  }
 
   const sessionRow = sessionData as SessionRow;
   return {
@@ -200,7 +203,7 @@ export async function loadSessionSnapshot(input: {
       ),
       exerciseMetadata: metadataResult.rows,
       hiddenExerciseRows: hiddenResult.data ?? [],
-      planDayExercises: planDayResult.error ? [] : (planDayResult.data ?? []),
+      planDayExercises: planDayResult.data ?? [],
     }),
   };
 }
