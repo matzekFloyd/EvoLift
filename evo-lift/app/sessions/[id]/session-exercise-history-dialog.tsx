@@ -6,6 +6,8 @@ import { ActionButton } from "@/app/components/action-button";
 import { AppDialog } from "@/app/components/app-dialog";
 import { SectionHeading } from "@/app/components/section-heading";
 import { StatusNotice } from "@/app/components/status-notice";
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
+import { loadCardioHistoryRows, type CardioHistoryRow } from "@/lib/cardio-history";
 import { formatDateOnlyForLocale } from "@/lib/date-format";
 import { appPath } from "@/lib/app-paths";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
@@ -39,11 +41,36 @@ export function SessionExerciseHistoryDialog({
 }: SessionExerciseHistoryDialogProps) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [sessions, setSessions] = useState<ShortExerciseHistorySession[]>([]);
+  const [cardioRows, setCardioRows] = useState<CardioHistoryRow[]>([]);
   const [hasMore, setHasMore] = useState(false);
+  const cardio = isCardioExerciseSlug(exerciseSlug);
 
   useEffect(() => {
     let cancelled = false;
     setStatus("loading");
+    if (isCardioExerciseSlug(exerciseSlug)) {
+      loadCardioHistoryRows(supabaseBrowserClient, exerciseId, exerciseLabel, {
+        excludeSessionId: currentSessionId,
+        limit: 4,
+      })
+        .then((history) => {
+          if (cancelled) {
+            return;
+          }
+          setCardioRows(history.rows);
+          setHasMore(history.hasMore);
+          setStatus("ready");
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setStatus("error");
+          }
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     Promise.all([
       loadTargetWeightHistory(supabaseBrowserClient, exerciseId),
       loadExerciseNoteHistory(supabaseBrowserClient, exerciseId).catch(() => []),
@@ -73,7 +100,7 @@ export function SessionExerciseHistoryDialog({
     return () => {
       cancelled = true;
     };
-  }, [currentSessionId, exerciseId]);
+  }, [currentSessionId, exerciseId, exerciseLabel, exerciseSlug]);
 
   return (
     <AppDialog
@@ -83,7 +110,9 @@ export function SessionExerciseHistoryDialog({
     >
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
-          <SectionHeading id="session-exercise-history-title">Recent sets</SectionHeading>
+          <SectionHeading id="session-exercise-history-title">
+            {cardio ? "Recent cardio" : "Recent sets"}
+          </SectionHeading>
           <p className="mt-0.5 truncate text-xs text-zinc-600 sm:text-sm">{exerciseLabel}</p>
         </div>
         <ActionButton type="button" variant="secondary" size="sm" onClick={onClose}>
@@ -101,10 +130,25 @@ export function SessionExerciseHistoryDialog({
           className="mt-2 sm:mt-3"
         />
       ) : null}
-      {status === "ready" && sessions.length === 0 ? (
-        <p className="mt-2 text-sm text-zinc-600 sm:mt-3">{SHORT_EXERCISE_HISTORY_EMPTY}</p>
+      {status === "ready" && (cardio ? cardioRows.length === 0 : sessions.length === 0) ? (
+        <p className="mt-2 text-sm text-zinc-600 sm:mt-3">
+          {cardio ? "No earlier cardio for this exercise." : SHORT_EXERCISE_HISTORY_EMPTY}
+        </p>
       ) : null}
-      {status === "ready" && sessions.length > 0 ? (
+      {status === "ready" && cardio && cardioRows.length > 0 ? (
+        <ul className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto sm:mt-3 sm:space-y-2">
+          {cardioRows.map((row) => (
+            <li key={row.sessionId} className="rounded-md border border-zinc-200 px-2 py-1.5 sm:px-3 sm:py-2">
+              <p className="text-xs font-medium tabular-nums text-zinc-900 sm:text-sm">
+                {formatDateOnlyForLocale(row.performedOn)}
+              </p>
+              <p className="mt-0.5 text-sm text-zinc-800">{row.line}</p>
+              {row.notes ? <p className="mt-1 text-xs text-zinc-600">{row.notes}</p> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {status === "ready" && !cardio && sessions.length > 0 ? (
         <ul className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto sm:mt-3 sm:space-y-2">
           {sessions.map((session) => {
             const workingInline = shortExerciseHistoryWorkingSetsInline(session.workingSets);

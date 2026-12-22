@@ -113,6 +113,8 @@ export function parseAddedSessionExercise(input: {
   baseWeightKg: string;
   /** Assisted Dip / Assisted Pull-Up: no bar base; always store null. */
   omitBaseWeight?: boolean;
+  /** Cardio has no weight, reps, or base. Those drafts are ignored. */
+  omitStrengthTargets?: boolean;
 }):
   | { ok: false; tone: "error" | "warning"; message: string }
   | {
@@ -127,6 +129,15 @@ export function parseAddedSessionExercise(input: {
   }
   if (input.alreadyInSession) {
     return { ok: false, tone: "warning", message: "That exercise is already in this session." };
+  }
+  if (input.omitStrengthTargets) {
+    return {
+      ok: true,
+      targetSets: null,
+      targetReps: null,
+      targetWeightKg: null,
+      baseWeightKg: null,
+    };
   }
   const targets = parseSessionTargets(input);
   if (!targets.ok) {

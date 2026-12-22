@@ -36,6 +36,7 @@ export function buildSessionSnapshot(input: {
   joined: SessionJoinedNames;
   sessionExercises: OpenedSessionSnapshot["sessionExercises"];
   workoutSets: OpenedSessionSnapshot["workoutSets"];
+  cardioEntries?: OpenedSessionSnapshot["cardioEntries"];
   sessionNumber: number | null;
   exerciseMetadata: SessionExerciseMetadata[];
   hiddenExerciseRows: Array<{ exercise_id: string }>;
@@ -68,6 +69,7 @@ export function buildSessionSnapshot(input: {
     },
     sessionExercises: input.sessionExercises,
     workoutSets: input.workoutSets,
+    cardioEntries: input.cardioEntries ?? [],
     sessionNumber: input.sessionNumber,
     createdFromLabel:
       formatPlanSessionSource(joinedName(joined.workout_plans), joinedName(joined.workout_plan_days)) ??

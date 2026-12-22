@@ -15,4 +15,9 @@ describe("exercise list build actions", () => {
     assert.equal((source.match(/iconColor="sky"/g) ?? []).length, 4);
     assert.match(source, /!bg-sky-50 !text-sky-800/);
   });
+
+  it("hides strength targets when the draft exercise is cardio", () => {
+    assert.match(source, /isCardioExerciseSlug/);
+    assert.match(source, /Log duration when you train/);
+  });
 });

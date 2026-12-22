@@ -188,6 +188,17 @@ describe("applyAddExerciseSelection", () => {
       baseWeightKg: "",
     });
   });
+
+  it("clears strength targets when the selection is cardio", () => {
+    assert.deepEqual(applyAddExerciseSelection(draft, "bike-id", "stationary-bike"), {
+      ...draft,
+      exerciseId: "bike-id",
+      baseWeightKg: "",
+      targetSets: "",
+      targetReps: "",
+      targetWeightKg: "",
+    });
+  });
 });
 
 describe("resolveTargetsExercise", () => {
