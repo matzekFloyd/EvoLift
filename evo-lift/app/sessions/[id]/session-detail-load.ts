@@ -5,7 +5,12 @@ import {
 import type { OpenedSessionSnapshot } from "@/lib/opened-session-cache";
 import type { createPageLoadPerfTracker } from "@/lib/page-load-perf";
 import { supabaseBrowserClient } from "@/lib/supabase/browser";
-import type { SessionExerciseRow, SessionRow, WorkoutSetRow } from "./session-detail-actions";
+import type {
+  SessionExerciseRow,
+  SessionRow,
+  WorkoutCardioEntryRow,
+  WorkoutSetRow,
+} from "./session-detail-actions";
 import {
   buildSessionSnapshot,
   computeSessionNumber,
@@ -129,8 +134,19 @@ export async function loadSessionSnapshot(input: {
             .in("session_exercise_id", sessionExerciseIds)
             .order("set_number", { ascending: true }),
         );
+  const cardioPromise =
+    sessionExerciseResult.error || sessionExerciseIds.length === 0
+      ? Promise.resolve({ data: [] as WorkoutCardioEntryRow[], error: null })
+      : perf.trackQuery("workout_cardio_entries.selectBySessionExerciseIds", () =>
+          supabaseBrowserClient
+            .from("workout_cardio_entries")
+            .select(
+              "session_exercise_id, duration_seconds, distance_meters, rpe, avg_heart_rate_bpm, notes, created_at, updated_at",
+            )
+            .in("session_exercise_id", sessionExerciseIds),
+        );
 
-  const [priorResult, sameCreatedAtResult, metadataResult, hiddenResult, setsResult, planDayResult] =
+  const [priorResult, sameCreatedAtResult, metadataResult, hiddenResult, setsResult, planDayResult, cardioResult] =
     await Promise.all([
       priorSessionsPromise,
       sameCreatedAtPromise,
@@ -138,6 +154,7 @@ export async function loadSessionSnapshot(input: {
       hiddenPromise,
       setsPromise,
       planDayExercisesPromise,
+      cardioPromise,
     ]);
 
   if (!isActive()) {
@@ -152,6 +169,9 @@ export async function loadSessionSnapshot(input: {
   if (setsResult.error) {
     return { status: "error", message: "Could not load workout sets." };
   }
+  if (cardioResult.error) {
+    return { status: "error", message: "Could not load cardio." };
+  }
   if (metadataResult.error) {
     const metadataError = metadataResult.error;
     return {
@@ -163,6 +183,9 @@ export async function loadSessionSnapshot(input: {
   if (hiddenResult.error) {
     return { status: "error", message: "Could not load exercise visibility." };
   }
+  if (planDayResult.error) {
+    return { status: "error", message: "Could not load the plan rep range." };
+  }
 
   const sessionRow = sessionData as SessionRow;
   return {
@@ -172,6 +195,7 @@ export async function loadSessionSnapshot(input: {
       joined: sessionData as unknown as SessionJoinedNames,
       sessionExercises: sessionExerciseData,
       workoutSets: (setsResult.data ?? []) as WorkoutSetRow[],
+      cardioEntries: (cardioResult.data ?? []) as WorkoutCardioEntryRow[],
       sessionNumber: computeSessionNumber(
         priorResult.count,
         (sameCreatedAtResult.data ?? []) as Array<{ id: string }>,
@@ -179,7 +203,7 @@ export async function loadSessionSnapshot(input: {
       ),
       exerciseMetadata: metadataResult.rows,
       hiddenExerciseRows: hiddenResult.data ?? [],
-      planDayExercises: planDayResult.error ? [] : (planDayResult.data ?? []),
+      planDayExercises: planDayResult.data ?? [],
     }),
   };
 }

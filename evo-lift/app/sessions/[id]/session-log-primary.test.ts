@@ -142,7 +142,7 @@ describe("exerciseLoggingPrimary", () => {
       exerciseLoggingPrimary({ ...logging, hasTargets: false, targetsSheetOpen: true }),
     ).toBe("save-targets");
     expect(exerciseLoggingPrimary({ ...logging, hasTargets: false, notDone: true })).toBe(
-      "add-set",
+      "next-exercise",
     );
     expect(
       exerciseLoggingPrimary({
@@ -162,6 +162,44 @@ describe("exerciseLoggingPrimary", () => {
 
   it("fills Save on the targets form when no set is being edited", () => {
     expect(exerciseLoggingPrimary({ ...logging, targetsOpen: true })).toBe("save-targets");
+  });
+
+  it("fills Next after Skip when another exercise follows, and restores Add set or Set targets when Skipped is cleared", () => {
+    expect(exerciseLoggingPrimary({ ...logging, notDone: true })).toBe("next-exercise");
+    expect(exerciseLoggingPrimary({ ...logging, notDone: true, hasTargets: false })).toBe(
+      "next-exercise",
+    );
+    expect(exerciseLoggingPrimary({ ...logging, notDone: false })).toBe("add-set");
+    expect(exerciseLoggingPrimary({ ...logging, notDone: false, hasTargets: false })).toBe(
+      "set-targets",
+    );
+  });
+
+  it("fills Finish after Skip on the last exercise", () => {
+    expect(
+      exerciseLoggingPrimary({
+        ...logging,
+        notDone: true,
+        hasNextExercise: false,
+      }),
+    ).toBe("finish");
+    expect(
+      exerciseLoggingPrimary({
+        ...logging,
+        notDone: false,
+        hasNextExercise: false,
+      }),
+    ).toBe("add-set");
+  });
+
+  it("keeps Save filled while a skipped exercise still has an open edit or targets form", () => {
+    expect(exerciseLoggingPrimary({ ...logging, notDone: true, editingSet: true })).toBe("save-set");
+    expect(exerciseLoggingPrimary({ ...logging, notDone: true, targetsOpen: true })).toBe(
+      "save-targets",
+    );
+    expect(exerciseLoggingPrimary({ ...logging, notDone: true, targetsSheetOpen: true })).toBe(
+      "save-targets",
+    );
   });
 
   it("fills Next exercise after the target working sets, when another exercise follows", () => {
@@ -241,6 +279,33 @@ describe("exerciseLoggingPrimary", () => {
         targetsMet: true,
       }),
     ).toBe("none");
+  });
+
+  it("fills Save for cardio until a duration is stored, then Next or Finish", () => {
+    expect(exerciseLoggingPrimary({ ...logging, cardio: true, cardioLogged: false })).toBe("save-set");
+    expect(
+      exerciseLoggingPrimary({ ...logging, cardio: true, cardioLogged: true, cardioDirty: true }),
+    ).toBe("save-set");
+    expect(
+      exerciseLoggingPrimary({ ...logging, cardio: true, cardioLogged: true, cardioDirty: false }),
+    ).toBe("next-exercise");
+    expect(
+      exerciseLoggingPrimary({
+        ...logging,
+        cardio: true,
+        cardioLogged: true,
+        hasNextExercise: false,
+      }),
+    ).toBe("finish");
+    expect(
+      exerciseLoggingPrimary({
+        ...logging,
+        cardio: true,
+        cardioLogged: false,
+        hasTargets: false,
+        targetsMet: false,
+      }),
+    ).toBe("save-set");
   });
 });
 

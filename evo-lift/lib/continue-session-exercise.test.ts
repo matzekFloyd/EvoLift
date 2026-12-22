@@ -103,4 +103,21 @@ describe("continueSessionExerciseId", () => {
   it("returns null when the session has no exercises", () => {
     assert.equal(continueSessionExerciseId([], []), null);
   });
+
+  it("treats a logged cardio entry as finished", () => {
+    const withCardio: ContinueSessionExercise[] = [
+      { id: "stepper", position: 1, targetSets: null, notDone: false },
+      { id: "bench", position: 2, targetSets: 3, notDone: false },
+      { id: "bike", position: 3, targetSets: null, notDone: false },
+    ];
+    assert.equal(continueSessionExerciseId(withCardio, [], ["stepper"]), "bench");
+    assert.equal(
+      continueSessionExerciseId(withCardio, workingSets("bench", 3), ["stepper"]),
+      "bike",
+    );
+    assert.equal(
+      continueSessionExerciseId(withCardio, workingSets("bench", 3), ["stepper", "bike"]),
+      null,
+    );
+  });
 });

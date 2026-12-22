@@ -236,7 +236,7 @@ describe("double progression", () => {
     });
   });
 
-  it("suggests the bottom at the same weight when a 2-rep miss still reaches it", () => {
+  it("holds the weight and the rep target when a miss still reaches the bottom", () => {
     const result = suggest(
       [...workingSets("older", 14, [8, 8], 8), ...workingSets("newer", 3, [10, 8], 10)],
       10,
@@ -247,12 +247,12 @@ describe("double progression", () => {
     assert.deepEqual(result, {
       status: "suggestion",
       weightKg: 60,
-      reps: 8,
-      rationale: "Previous session reached 8 reps at 60 kg.",
+      reps: 10,
+      rationale: "Hold 10 reps at 60 kg until every working set hits it.",
     });
   });
 
-  it("drops one weight step and uses the bottom when a working set is under it", () => {
+  it("holds the weight after one session under the bottom", () => {
     const result = suggest(
       [...workingSets("older", 14, [8, 8], 8), ...workingSets("newer", 3, [10, 6], 10)],
       10,
@@ -262,27 +262,43 @@ describe("double progression", () => {
 
     assert.deepEqual(result, {
       status: "suggestion",
-      weightKg: 57,
-      reps: 8,
-      rationale: "Previous session was under 8 reps at 60 kg.",
+      weightKg: 60,
+      reps: 10,
+      rationale: "Hold 10 reps at 60 kg until every working set hits it.",
     });
   });
 
-  it("drops one weight step and keeps the reps when the target is already the bottom", () => {
+  it("holds the weight when the only session is under the bottom", () => {
     const atTen = suggest(workingSets("latest", 3, [10, 8], 10), 10, null, true);
     const atBottom = suggest(workingSets("latest", 3, [6, 6], 8), 8, null, true);
 
     assert.deepEqual(atTen, {
       status: "suggestion",
-      weightKg: 57,
+      weightKg: 60,
       reps: 10,
-      rationale: "Previous session was under 10 reps at 60 kg.",
+      rationale: "Hold 10 reps at 60 kg until every working set hits it.",
     });
     assert.deepEqual(atBottom, {
       status: "suggestion",
-      weightKg: 57,
+      weightKg: 60,
       reps: 8,
-      rationale: "Previous session was under 8 reps at 60 kg.",
+      rationale: "Hold 8 reps at 60 kg until every working set hits it.",
+    });
+  });
+
+  it("drops one weight step after two sessions under the bottom", () => {
+    const result = suggest(
+      [...workingSets("older", 14, [10, 6], 10), ...workingSets("newer", 3, [10, 6], 10)],
+      10,
+      null,
+      true,
+    );
+
+    assert.deepEqual(result, {
+      status: "suggestion",
+      weightKg: 57,
+      reps: 10,
+      rationale: "Previous session was under 10 reps at 60 kg.",
     });
   });
 });

@@ -9,7 +9,9 @@ import {
   EXERCISE_HISTORY_PLACEHOLDER_ROWS,
 } from "@/app/components/content-placeholder-layout";
 import { externalLoadFieldLabel, isAssistanceExercise } from "@/lib/assistance-exercise";
-import { exerciseHistoryEmptyMessage } from "@/lib/cardio-exercise";
+import { exerciseHistoryEmptyMessage, isCardioExerciseSlug } from "@/lib/cardio-exercise";
+import { loadCardioHistoryRows, type CardioHistoryRow } from "@/lib/cardio-history";
+import { CardioHistorySection } from "@/app/exercises/[slug]/cardio-history-section";
 import { isBodyweightPlusLoadExercise } from "@/lib/bodyweight-plus-load";
 import {
   historyPageCount,
@@ -143,6 +145,7 @@ function ExerciseDetailPageContent() {
   const [isNotFound, setIsNotFound] = useState(false);
   const [exerciseLabel, setExerciseLabel] = useState(openedHistory?.label ?? "");
   const [historyRows, setHistoryRows] = useState<ExerciseSetHistoryRow[]>(openedHistory?.rows ?? []);
+  const [cardioRows, setCardioRows] = useState<CardioHistoryRow[]>([]);
   const [insightSamples, setInsightSamples] = useState<ExerciseWorkingSetSample[]>([]);
   const [lifterProfile, setLifterProfile] = useState<LifterProfile>({
     sex: null,
@@ -278,6 +281,30 @@ function ExerciseDetailPageContent() {
       }
 
       const exercise = exerciseData as ExerciseRow;
+
+      if (isCardioExerciseSlug(slug)) {
+        try {
+          const history = await loadCardioHistoryRows(
+            supabaseBrowserClient,
+            exercise.id,
+            exerciseData.label,
+          );
+          if (!isMounted || startedEpoch !== openedExerciseHistoryEpoch()) {
+            return;
+          }
+          setExerciseLabel(exerciseData.label);
+          setCardioRows(history.rows);
+          setHistoryRows([]);
+          setIsLoading(false);
+        } catch (error) {
+          if (!keepCached) {
+            setErrorMessage(error instanceof Error ? error.message : "Could not load cardio history.");
+          }
+          setIsLoading(false);
+        }
+        perf.flush();
+        return;
+      }
 
       const { data: sessionExerciseRows, error: sessionExercisesError } = await perf.trackQuery(
         "workout_session_exercises.selectByExerciseId",
@@ -630,6 +657,12 @@ function ExerciseDetailPageContent() {
           <p className="text-sm text-zinc-600">
             Exercise not found. Please check the link or open an exercise from the list.
           </p>
+        ) : isCardioExerciseSlug(slug) ? (
+          cardioRows.length === 0 ? (
+            <p className="text-sm text-zinc-600">{exerciseHistoryEmptyMessage(slug ?? "")}</p>
+          ) : (
+            <CardioHistorySection rows={cardioRows} />
+          )
         ) : historyRows.length === 0 ? (
           <p className="text-sm text-zinc-600">
             {exerciseHistoryEmptyMessage(slug ?? "")}
