@@ -1,3 +1,5 @@
+import { isAssistanceExercise } from "@/lib/assistance-exercise";
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type ExerciseDraftRow = {
@@ -12,6 +14,104 @@ export type ExerciseDraftRow = {
 };
 
 export type ExerciseDefaultsRow = Database["public"]["Tables"]["user_exercise_defaults"]["Row"];
+
+/**
+ * Fill a draft row after the lifter picks an exercise.
+ * Cardio clears strength fields. Assistance clears base weight.
+ */
+export function applyExerciseDraftSelection(
+  row: ExerciseDraftRow,
+  exerciseId: string,
+  slug: string | undefined,
+  defaults: ExerciseDefaultsRow | undefined,
+): ExerciseDraftRow {
+  const cardio = isCardioExerciseSlug(slug);
+  const assistance = isAssistanceExercise(slug);
+  if (cardio) {
+    return {
+      ...row,
+      exerciseId,
+      baseWeightKg: "",
+      targetSets: "",
+      targetReps: "",
+      targetRepsMax: "",
+      targetWeightKg: "",
+      notes: "",
+    };
+  }
+  if (!defaults) {
+    return {
+      ...row,
+      exerciseId,
+      baseWeightKg: assistance ? "" : row.baseWeightKg,
+    };
+  }
+  return {
+    ...row,
+    exerciseId,
+    baseWeightKg: assistance
+      ? ""
+      : row.baseWeightKg || defaults.default_base_weight_kg == null
+        ? row.baseWeightKg
+        : String(defaults.default_base_weight_kg),
+    targetSets:
+      row.targetSets || defaults.default_target_sets == null
+        ? row.targetSets
+        : String(defaults.default_target_sets),
+    targetReps:
+      row.targetReps || defaults.default_target_reps == null
+        ? row.targetReps
+        : String(defaults.default_target_reps),
+    targetWeightKg:
+      row.targetWeightKg || defaults.default_target_weight_kg == null
+        ? row.targetWeightKg
+        : String(defaults.default_target_weight_kg),
+  };
+}
+
+/** Session insert fields. Cardio never stores weight, sets, or reps targets. */
+export function sessionExerciseInsertFromDraft(
+  row: ExerciseDraftRow,
+  slug: string | undefined,
+  position: number,
+  sessionId: string,
+): {
+  session_id: string;
+  exercise_id: string;
+  position: number;
+  base_weight_kg: number | null;
+  target_sets: number | null;
+  target_reps: number | null;
+  target_weight_kg: number | null;
+  notes: string | null;
+} {
+  if (isCardioExerciseSlug(slug)) {
+    return {
+      session_id: sessionId,
+      exercise_id: row.exerciseId,
+      position,
+      base_weight_kg: null,
+      target_sets: null,
+      target_reps: null,
+      target_weight_kg: null,
+      notes: null,
+    };
+  }
+  const parsedSets = row.targetSets ? Number(row.targetSets) : null;
+  const parsedReps = row.targetReps ? Number(row.targetReps) : null;
+  const parsedWeight = row.targetWeightKg ? Number(row.targetWeightKg) : null;
+  const parsedBaseWeight = row.baseWeightKg ? Number(row.baseWeightKg) : null;
+  return {
+    session_id: sessionId,
+    exercise_id: row.exerciseId,
+    position,
+    base_weight_kg: Number.isFinite(parsedBaseWeight) ? parsedBaseWeight : null,
+    target_sets: Number.isFinite(parsedSets) ? parsedSets : null,
+    target_reps: Number.isFinite(parsedReps) ? parsedReps : null,
+    target_weight_kg: Number.isFinite(parsedWeight) ? parsedWeight : null,
+    notes: row.notes.trim() ? row.notes.trim() : null,
+  };
+}
 
 let nextExerciseRowId = 1;
 

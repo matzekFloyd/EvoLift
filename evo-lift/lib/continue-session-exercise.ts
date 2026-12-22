@@ -15,10 +15,12 @@ export type ContinueSessionSet = {
  * The first unfinished exercise in session order. Null when that exercise is first,
  * or when every exercise is skipped or has already met its target working sets.
  * Warmup sets do not count toward the target.
+ * A cardio entry counts as finished the same way a met working-set target does.
  */
 export function continueSessionExerciseId(
   exercises: readonly ContinueSessionExercise[],
   sets: readonly ContinueSessionSet[],
+  cardioLoggedExerciseIds: readonly string[] = [],
 ): string | null {
   if (exercises.length === 0) {
     return null;
@@ -39,9 +41,13 @@ export function continueSessionExerciseId(
       (workingCountByExerciseId.get(set.sessionExerciseId) ?? 0) + 1,
     );
   }
+  const cardioLogged = new Set(cardioLoggedExerciseIds);
 
   const unfinishedIndex = ordered.findIndex((exercise) => {
     if (exercise.notDone) {
+      return false;
+    }
+    if (cardioLogged.has(exercise.id)) {
       return false;
     }
     const targetSets = exercise.targetSets;

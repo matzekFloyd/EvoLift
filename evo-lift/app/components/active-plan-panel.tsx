@@ -63,14 +63,19 @@ async function lookupContinueSessionExerciseId(sessionId: string): Promise<strin
     return null;
   }
 
-  const { data: sets, error: setsError } = await supabaseBrowserClient
-    .from("workout_sets")
-    .select("session_exercise_id, is_warmup")
-    .in(
-      "session_exercise_id",
-      exercises.map((exercise) => exercise.id),
-    );
-  if (setsError || !sets) {
+  const exerciseIds = exercises.map((exercise) => exercise.id);
+  const [{ data: sets, error: setsError }, { data: cardioEntries, error: cardioError }] =
+    await Promise.all([
+      supabaseBrowserClient
+        .from("workout_sets")
+        .select("session_exercise_id, is_warmup")
+        .in("session_exercise_id", exerciseIds),
+      supabaseBrowserClient
+        .from("workout_cardio_entries")
+        .select("session_exercise_id")
+        .in("session_exercise_id", exerciseIds),
+    ]);
+  if (setsError || !sets || cardioError || !cardioEntries) {
     return null;
   }
 
@@ -85,6 +90,7 @@ async function lookupContinueSessionExerciseId(sessionId: string): Promise<strin
       sessionExerciseId: set.session_exercise_id,
       isWarmup: set.is_warmup,
     })),
+    cardioEntries.map((entry) => entry.session_exercise_id),
   );
 }
 
