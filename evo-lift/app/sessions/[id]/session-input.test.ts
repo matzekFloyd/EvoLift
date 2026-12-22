@@ -134,5 +134,23 @@ describe("session input", () => {
         baseWeightKg: null,
       },
     );
+    assert.deepEqual(
+      parseAddedSessionExercise({
+        exerciseId: "bike",
+        alreadyInSession: false,
+        targetSets: "3",
+        targetReps: "8",
+        targetWeightKg: "7",
+        baseWeightKg: "20",
+        omitStrengthTargets: true,
+      }),
+      {
+        ok: true,
+        targetSets: null,
+        targetReps: null,
+        targetWeightKg: null,
+        baseWeightKg: null,
+      },
+    );
   });
 });

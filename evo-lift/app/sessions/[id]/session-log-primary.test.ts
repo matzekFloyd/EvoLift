@@ -242,6 +242,33 @@ describe("exerciseLoggingPrimary", () => {
       }),
     ).toBe("none");
   });
+
+  it("fills Save for cardio until a duration is stored, then Next or Finish", () => {
+    expect(exerciseLoggingPrimary({ ...logging, cardio: true, cardioLogged: false })).toBe("save-set");
+    expect(
+      exerciseLoggingPrimary({ ...logging, cardio: true, cardioLogged: true, cardioDirty: true }),
+    ).toBe("save-set");
+    expect(
+      exerciseLoggingPrimary({ ...logging, cardio: true, cardioLogged: true, cardioDirty: false }),
+    ).toBe("next-exercise");
+    expect(
+      exerciseLoggingPrimary({
+        ...logging,
+        cardio: true,
+        cardioLogged: true,
+        hasNextExercise: false,
+      }),
+    ).toBe("finish");
+    expect(
+      exerciseLoggingPrimary({
+        ...logging,
+        cardio: true,
+        cardioLogged: false,
+        hasTargets: false,
+        targetsMet: false,
+      }),
+    ).toBe("save-set");
+  });
 });
 
 describe("shownLogPrimary", () => {
