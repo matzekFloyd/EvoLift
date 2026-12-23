@@ -58,7 +58,48 @@ describe("normalizePlanDraft", () => {
       targetWeightKg: 60,
       baseWeightKg: 20,
       notes: "Pause",
+      targetDurationSeconds: null,
     });
+  });
+
+  it("keeps an optional cardio target duration", () => {
+    const result = normalizePlanDraft({
+      name: "Plan",
+      notes: "",
+      isActive: false,
+      days: [
+        {
+          id: null,
+          name: "Day A",
+          exerciseRows: [
+            row({
+              exerciseId: EXERCISE_ID,
+              targetDurationMinutes: "12",
+            }),
+          ],
+        },
+      ],
+    });
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.value.days[0]?.exercises[0]?.targetDurationSeconds, 720);
+    }
+    const invalid = normalizePlanDraft({
+      name: "Plan",
+      notes: "",
+      isActive: false,
+      days: [
+        {
+          id: null,
+          name: "Day A",
+          exerciseRows: [row({ exerciseId: EXERCISE_ID, targetDurationMinutes: "0" })],
+        },
+      ],
+    });
+    assert.equal(invalid.ok, false);
+    if (!invalid.ok) {
+      assert.equal(invalid.message, "Please enter a valid target duration.");
+    }
   });
 
   it("requires a plan name, a day name, and an exercise when a row has targets", () => {

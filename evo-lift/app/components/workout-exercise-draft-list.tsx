@@ -150,6 +150,7 @@ export function WorkoutExerciseDraftList({
       | "targetReps"
       | "targetRepsMax"
       | "targetWeightKg"
+      | "targetDurationMinutes"
       | "notes",
     value: string,
   ) {
@@ -361,6 +362,7 @@ export function WorkoutExerciseDraftList({
           targetRepsMax: showRepRange ? row.targetRepsMax : undefined,
           usesAssistance: rowUsesAssistance,
           cardio: rowIsCardio,
+          targetDurationMinutes: row.targetDurationMinutes,
         });
         const exerciseCollapsed = collapsedExercises.has(row.rowId);
         return (
@@ -478,9 +480,25 @@ export function WorkoutExerciseDraftList({
                 )}
               </div>
               {rowIsCardio ? (
-                <p className="mt-5 text-sm text-zinc-600">
-                  Log duration when you train. Distance, RPE, heart rate, and a note are optional.
-                </p>
+                <label className="mt-5 block text-xs font-medium">
+                  Target duration (min)
+                  <TextField
+                    type="number"
+                    min={1}
+                    max={1440}
+                    inputMode="numeric"
+                    value={row.targetDurationMinutes}
+                    onChange={(event) =>
+                      updateExerciseRow(index, "targetDurationMinutes", event.target.value)
+                    }
+                    size="compact"
+                    className="mt-1 w-full"
+                    placeholder="e.g. 12"
+                  />
+                  <p className="mt-2 text-sm font-normal text-zinc-600">
+                    Log duration when you train. Distance, RPE, heart rate, and a note are optional.
+                  </p>
+                </label>
               ) : (
               <>
               <div className="mt-5">
@@ -704,9 +722,24 @@ export function WorkoutExerciseDraftList({
                 </div>
               </div>
               {rowIsCardio ? (
-                <p className="mt-5 text-sm text-zinc-600">
-                  Log duration when you train. Distance, RPE, heart rate, and a note are optional.
-                </p>
+                <label className="mt-5 block text-sm font-medium">
+                  Target duration (min)
+                  <TextField
+                    type="number"
+                    min={1}
+                    max={1440}
+                    inputMode="numeric"
+                    value={row.targetDurationMinutes}
+                    onChange={(event) =>
+                      updateExerciseRow(index, "targetDurationMinutes", event.target.value)
+                    }
+                    className="mt-1 w-full"
+                    placeholder="e.g. 12"
+                  />
+                  <p className="mt-2 text-sm font-normal text-zinc-600">
+                    Log duration when you train. Distance, RPE, heart rate, and a note are optional.
+                  </p>
+                </label>
               ) : (
               <>
               <div className="mt-5">

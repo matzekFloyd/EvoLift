@@ -1,14 +1,21 @@
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
+
 export type ExerciseListScope = "used" | "all";
 
 /** Working-set samples for Insights lists: progress, lift comparison, and the 1RM chart. */
-export function visibleInsightExerciseSets<T extends { exerciseId: string }>(
+export function visibleInsightExerciseSets<T extends { exerciseId: string; slug?: string }>(
   samples: readonly T[],
   hiddenExerciseIds: ReadonlySet<string>,
 ): T[] {
-  if (hiddenExerciseIds.size === 0) {
-    return [...samples];
-  }
-  return samples.filter((sample) => !hiddenExerciseIds.has(sample.exerciseId));
+  return samples.filter((sample) => {
+    if (isCardioExerciseSlug(sample.slug)) {
+      return false;
+    }
+    if (hiddenExerciseIds.size === 0) {
+      return true;
+    }
+    return !hiddenExerciseIds.has(sample.exerciseId);
+  });
 }
 
 /**

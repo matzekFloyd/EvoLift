@@ -1,3 +1,4 @@
+import { parseOptionalTargetDurationSeconds } from "@/lib/cardio-exercise";
 import type { PlanDaySaveInput, PlanExerciseInput, PlanSaveInput } from "@/lib/plan-draft";
 import { validatePlanSave } from "@/lib/plan-draft";
 import { ApiHttpError } from "@/server/api/http";
@@ -34,6 +35,10 @@ function parsePlanExercise(value: unknown): PlanExerciseInput {
   }
   const targetReps = optionalNullableInt(body.target_reps);
   const targetRepsMax = optionalNullableInt(body.target_reps_max);
+  const duration = parseOptionalTargetDurationSeconds(body.target_duration_seconds);
+  if (!duration.ok) {
+    throw new ApiHttpError(400, duration.message);
+  }
   return {
     exerciseId,
     targetSets: optionalNullableInt(body.target_sets),
@@ -42,6 +47,7 @@ function parsePlanExercise(value: unknown): PlanExerciseInput {
     targetWeightKg: optionalNullableNumber(body.target_weight_kg),
     baseWeightKg: optionalNullableNumber(body.base_weight_kg),
     notes: typeof body.notes === "string" ? body.notes : null,
+    targetDurationSeconds: duration.seconds,
   };
 }
 

@@ -192,6 +192,11 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
       "On Assisted Dip and Assisted Pull-Up, the assistance you plan for working sets. Enter it as a positive number. Blank or 0 means unassisted bodyweight. Warmup sets do not use this target.",
   },
   {
+    term: "Target duration",
+    definition:
+      "How long you plan a cardio exercise, in minutes. Leave it blank if you do not want a target. It does not use Loaded (kg) or reps.",
+  },
+  {
     term: "Target reps",
     definition:
       "How many reps you plan on each working set, written as 8 reps. In a plan this is the lower bound of the range. Warmup sets do not count.",

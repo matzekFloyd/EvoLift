@@ -6,6 +6,7 @@ import {
   exerciseDraftRowsFromTemplateLines,
   insertExerciseRowAfter,
   sessionExerciseInsertFromDraft,
+  sessionExercisesFromPlannedLines,
   shiftIndexesAfterInsert,
 } from "./workout-exercise-draft";
 
@@ -48,6 +49,7 @@ describe("workout exercise drafts", () => {
         targetReps: "",
         targetRepsMax: "",
         targetWeightKg: "",
+        targetDurationMinutes: "",
         notes: "",
       },
     );
@@ -101,6 +103,7 @@ describe("workout exercise drafts", () => {
       targetRepsMax: "10",
       targetWeightKg: "60",
       notes: "keep for strength",
+      targetDurationMinutes: "12",
     };
     assert.deepEqual(applyExerciseDraftSelection(row, "bike-id", "stationary-bike", undefined), {
       ...row,
@@ -110,6 +113,7 @@ describe("workout exercise drafts", () => {
       targetReps: "",
       targetRepsMax: "",
       targetWeightKg: "",
+      targetDurationMinutes: "12",
       notes: "",
     });
   });
@@ -123,6 +127,7 @@ describe("workout exercise drafts", () => {
       targetReps: "8",
       targetWeightKg: "60",
       notes: "ignore",
+      targetDurationMinutes: "12",
     };
     assert.deepEqual(sessionExerciseInsertFromDraft(row, "stepper", 2, "session-1"), {
       session_id: "session-1",
@@ -133,6 +138,49 @@ describe("workout exercise drafts", () => {
       target_reps: null,
       target_weight_kg: null,
       notes: null,
+      target_duration_seconds: 720,
     });
+  });
+
+  it("keeps cardio in the same position when a template starts a session", () => {
+    const sessionRows = sessionExercisesFromPlannedLines([
+      {
+        exercise_id: "squat",
+        position: 1,
+        base_weight_kg: 20,
+        target_sets: 3,
+        target_reps: 5,
+        target_weight_kg: 100,
+        notes: null,
+        target_duration_seconds: null,
+      },
+      {
+        exercise_id: "treadmill",
+        position: 2,
+        base_weight_kg: null,
+        target_sets: null,
+        target_reps: null,
+        target_weight_kg: null,
+        notes: null,
+        target_duration_seconds: 720,
+      },
+      {
+        exercise_id: "bench",
+        position: 3,
+        base_weight_kg: 20,
+        target_sets: 3,
+        target_reps: 8,
+        target_weight_kg: 60,
+        notes: null,
+      },
+    ]);
+    assert.deepEqual(
+      sessionRows.map((row) => [row.position, row.exercise_id, row.target_duration_seconds]),
+      [
+        [1, "squat", null],
+        [2, "treadmill", 720],
+        [3, "bench", null],
+      ],
+    );
   });
 });

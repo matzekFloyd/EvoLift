@@ -6,6 +6,7 @@ import {
   parseOptionalUuid,
   requireUuid,
 } from "@/server/api/http";
+import { parseOptionalTargetDurationSeconds } from "@/lib/cardio-exercise";
 import type { SessionExerciseInput } from "@/server/db/workouts";
 
 function parseExerciseFields(
@@ -28,6 +29,10 @@ function parseExerciseFields(
   );
   const baseWeightKg = parseOptionalNonNegativeNumber(body.base_weight_kg, "base_weight_kg");
   const notes = parseOptionalNotes(body.notes, "notes");
+  const duration = parseOptionalTargetDurationSeconds(body.target_duration_seconds);
+  if (!duration.ok) {
+    throw new ApiHttpError(400, duration.message);
+  }
 
   return {
     exerciseId,
@@ -36,6 +41,7 @@ function parseExerciseFields(
     targetWeightKg: targetWeightKg === undefined ? null : targetWeightKg,
     baseWeightKg: baseWeightKg === undefined ? null : baseWeightKg,
     notes: notes === undefined ? null : notes,
+    targetDurationSeconds: duration.seconds,
   };
 }
 

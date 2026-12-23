@@ -18,6 +18,7 @@ export type SessionExerciseInput = {
   targetWeightKg: number | null;
   baseWeightKg: number | null;
   notes: string | null;
+  targetDurationSeconds?: number | null;
 };
 
 export type WorkoutSessionListItem = WorkoutSessionRow & {
@@ -293,6 +294,7 @@ async function insertSessionExercises(
       target_reps: row.targetReps,
       target_weight_kg: row.targetWeightKg,
       notes: row.notes,
+      target_duration_seconds: row.targetDurationSeconds ?? null,
     }));
 
   const { error } = await client.from("workout_session_exercises").insert(exerciseRows);

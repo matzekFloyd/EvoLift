@@ -424,6 +424,7 @@ function NewSessionPageContent() {
           target_weight_kg,
           base_weight_kg,
           notes,
+          target_duration_seconds,
           created_at
         )
       `,

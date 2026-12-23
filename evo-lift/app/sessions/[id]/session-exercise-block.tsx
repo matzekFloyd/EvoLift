@@ -9,7 +9,7 @@ import { panelInsetClass } from "@/app/components/panel-inset";
 import { TargetWeightSuggestion } from "@/app/components/target-weight-suggestion";
 import { WarmupSuggestion } from "@/app/components/warmup-suggestion";
 import { isAssistanceExercise, targetWeightFieldLabel } from "@/lib/assistance-exercise";
-import { formatCardioSummary, isCardioExerciseSlug } from "@/lib/cardio-exercise";
+import { formatCardioSummary, formatTargetDuration, isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import { formatSessionRepTargetChip, type PlanRepRange } from "@/lib/plan-rep-range";
 import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import { warmupSuggestionsEnabled } from "@/lib/warmup-suggestion";
@@ -317,6 +317,12 @@ export function SessionExerciseBlock({
         <SessionCardioForm
           exerciseLabel={exerciseLabel}
           summary={cardioSummary}
+          targetDuration={
+            sessionExercise.target_duration_seconds != null &&
+            sessionExercise.target_duration_seconds > 0
+              ? formatTargetDuration(sessionExercise.target_duration_seconds)
+              : null
+          }
           note={cardioEntry?.notes ?? null}
           draft={cardioDraft ?? cardioFormFromEntry(cardioEntry)}
           canEdit={canManageSets && !sessionExercise.not_done}

@@ -1,3 +1,4 @@
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import { estimateEpley1Rm } from "@/lib/exercise-progress-insights";
 import { INSIGHTS_COMPOUND_E1RM_LIFTS } from "@/lib/insights-compound-e1rm";
 import { MUSCLE_AREAS, muscleAreaLabel, type MuscleArea } from "@/lib/muscle-areas";
@@ -149,7 +150,7 @@ function adherence(sessions: readonly PlanInsightSession[], exercises: readonly 
 function liftChange(sets: readonly PlanInsightSet[], slug: string, label: string): PlanInsightLift {
   const bySession = new Map<string, { performedOn: string; e1rmKg: number }>();
   for (const set of sets) {
-    if (set.slug !== slug) {
+    if (isCardioExerciseSlug(set.slug) || set.slug !== slug) {
       continue;
     }
     const estimate = estimateEpley1Rm(set.totalKg, set.reps);
@@ -211,7 +212,7 @@ function weeklyVolume(sets: readonly PlanInsightSet[], activeDays: number): Plan
   }
   const totals = new Map<MuscleArea, number>();
   for (const set of sets) {
-    if (set.primaryMuscle == null || set.totalKg <= 0) {
+    if (isCardioExerciseSlug(set.slug) || set.primaryMuscle == null || set.totalKg <= 0) {
       continue;
     }
     totals.set(set.primaryMuscle, (totals.get(set.primaryMuscle) ?? 0) + set.totalKg);

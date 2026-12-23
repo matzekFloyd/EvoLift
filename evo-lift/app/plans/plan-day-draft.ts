@@ -20,6 +20,7 @@ type PlanDayExerciseSource = {
   target_reps_max?: number | null;
   target_weight_kg: number | null;
   notes: string | null;
+  target_duration_seconds?: number | null;
 };
 
 export type PlanDaySource = {
@@ -87,6 +88,7 @@ function comparableExercise(row: ExerciseDraftRow) {
     targetReps: row.targetReps.trim(),
     targetRepsMax: row.targetRepsMax.trim(),
     targetWeightKg: row.targetWeightKg.trim(),
+    targetDurationMinutes: row.targetDurationMinutes.trim(),
     notes: row.notes.trim(),
   };
 }
@@ -132,6 +134,7 @@ export function planDraftChanged(saved: PlanDraftComparable, current: PlanDraftC
         left.targetReps !== right.targetReps ||
         left.targetRepsMax !== right.targetRepsMax ||
         left.targetWeightKg !== right.targetWeightKg ||
+        left.targetDurationMinutes !== right.targetDurationMinutes ||
         left.notes !== right.notes
       ) {
         return true;

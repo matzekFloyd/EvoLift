@@ -25,12 +25,62 @@ export const CARDIO_NOTES_MAX_LENGTH = 500;
 export const CARDIO_SET_MESSAGE =
   "Cardio is logged with duration. Weight and reps stay on strength exercises.";
 
+export const CARDIO_TARGET_DURATION_MESSAGE = "Please enter a valid target duration.";
+
+export const CARDIO_TARGET_DURATION_MAX_MINUTES = CARDIO_DURATION_MAX_SECONDS / 60;
+
 export function isExerciseKind(value: string): value is ExerciseKind {
   return (EXERCISE_KINDS as readonly string[]).includes(value);
 }
 
 export function isCardioExerciseSlug(slug: string | null | undefined): boolean {
   return slug != null && CARDIO_SLUGS.has(slug);
+}
+
+/** Drop cardio rows so volume, 1RM, pace, comparisons, and overall level stay on strength. */
+export function omitCardioInsightSamples<T extends { slug: string }>(samples: readonly T[]): T[] {
+  return samples.filter((sample) => !isCardioExerciseSlug(sample.slug));
+}
+
+/** Blank is allowed. A filled target is whole minutes from 1 to 24 hours. */
+export function parseOptionalTargetDurationMinutes(
+  raw: string,
+): { ok: true; seconds: number | null } | { ok: false; message: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { ok: true, seconds: null };
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return { ok: false, message: CARDIO_TARGET_DURATION_MESSAGE };
+  }
+  const minutes = Number(trimmed);
+  if (!Number.isInteger(minutes) || minutes <= 0 || minutes > CARDIO_TARGET_DURATION_MAX_MINUTES) {
+    return { ok: false, message: CARDIO_TARGET_DURATION_MESSAGE };
+  }
+  return { ok: true, seconds: minutes * 60 };
+}
+
+export function parseOptionalTargetDurationSeconds(
+  value: unknown,
+): { ok: true; seconds: number | null } | { ok: false; message: string } {
+  if (value === undefined || value === null || value === "") {
+    return { ok: true, seconds: null };
+  }
+  if (typeof value !== "number" || !Number.isInteger(value) || value <= 0 || value > CARDIO_DURATION_MAX_SECONDS) {
+    return { ok: false, message: CARDIO_TARGET_DURATION_MESSAGE };
+  }
+  return { ok: true, seconds: value };
+}
+
+export function targetDurationMinutesFromSeconds(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) {
+    return "";
+  }
+  return String(Math.round(seconds / 60));
+}
+
+export function formatTargetDuration(seconds: number): string {
+  return `Target ${formatCardioDuration(seconds)}`;
 }
 
 export function exerciseHistoryEmptyMessage(slug: string): string {

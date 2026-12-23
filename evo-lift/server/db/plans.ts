@@ -7,6 +7,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { ApiHttpError, MAX_SESSION_NOTES_LENGTH } from "@/server/api/http";
 import { planWriteFailure } from "@/server/db/plan-write-error";
 import { assertApiUserId } from "@/server/db/owned";
+import { sessionExercisesFromPlannedLines } from "@/lib/workout-exercise-draft";
 import { createWorkoutSession, requireWorkoutSessionDetail } from "@/server/db/workouts";
 
 export type WorkoutPlanListItem = {
@@ -136,6 +137,7 @@ function planDaysPayload(input: PlanSaveInput): Json {
       target_weight_kg: exercise.targetWeightKg,
       base_weight_kg: exercise.baseWeightKg,
       notes: exercise.notes,
+      target_duration_seconds: exercise.targetDurationSeconds,
     })),
   }));
 }
@@ -265,6 +267,7 @@ export async function duplicatePlan(
         targetWeightKg: exercise.target_weight_kg,
         baseWeightKg: exercise.base_weight_kg,
         notes: exercise.notes,
+        targetDurationSeconds: exercise.target_duration_seconds,
       })),
     })),
   });
@@ -345,15 +348,9 @@ export async function instantiatePlanDay(
   }
 
   const exerciseRows: Database["public"]["Tables"]["workout_session_exercises"]["Insert"][] =
-    day.exercises.map((row) => ({
+    sessionExercisesFromPlannedLines(day.exercises).map((row) => ({
       session_id: session.id,
-      exercise_id: row.exercise_id,
-      position: row.position,
-      target_sets: row.target_sets,
-      target_reps: row.target_reps,
-      target_weight_kg: row.target_weight_kg,
-      base_weight_kg: row.base_weight_kg,
-      notes: row.notes,
+      ...row,
     }));
 
   const { error: exercisesError } = await client

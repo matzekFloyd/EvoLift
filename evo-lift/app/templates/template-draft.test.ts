@@ -36,6 +36,13 @@ describe("template draft", () => {
       "Please enter a valid base weight for each exercise.",
     );
     assert.equal(templateSaveError(ready), null);
+    assert.equal(
+      templateSaveError({
+        ...ready,
+        exerciseRows: [{ exerciseId: "ex-1", baseWeightKg: "", targetDurationMinutes: "0" }],
+      }),
+      "Please enter a valid target duration.",
+    );
   });
 
   it("stays unchanged until a saved field differs", () => {
@@ -49,6 +56,7 @@ describe("template draft", () => {
           targetSets: "4",
           targetReps: "5",
           targetWeightKg: "80",
+          targetDurationMinutes: "",
           notes: "",
         },
       ],

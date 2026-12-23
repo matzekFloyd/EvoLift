@@ -9,11 +9,15 @@ import {
   CARDIO_DURATION_MAX_SECONDS,
   CARDIO_EXERCISES,
   CARDIO_SET_MESSAGE,
+  CARDIO_TARGET_DURATION_MESSAGE,
   exerciseHistoryEmptyMessage,
   formatCardioSummary,
+  formatTargetDuration,
   isCardioExerciseSlug,
   isExerciseKind,
+  omitCardioInsightSamples,
   parseCardioEntryFields,
+  parseOptionalTargetDurationMinutes,
 } from "./cardio-exercise";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -160,6 +164,38 @@ describe("cardio exercises", () => {
     assert.match(migration, /workout_cardio_entries/);
     assert.match(migration, /count\(cardio\.session_exercise_id\) > 0/);
     assert.match(migration, /e\.kind = 'cardio'/);
+  });
+
+  it("stores an optional target duration on templates, plans, and sessions", () => {
+    const migration = readRepo("supabase", "migrations", "20261222120000_cardio_target_duration.sql");
+    assert.match(migration, /workout_template_exercises[\s\S]*target_duration_seconds/);
+    assert.match(migration, /workout_plan_day_exercises[\s\S]*target_duration_seconds/);
+    assert.match(migration, /workout_session_exercises[\s\S]*target_duration_seconds/);
+    assert.match(migration, /wte\.position/);
+  });
+
+  it("reads a blank or whole-minute target duration", () => {
+    assert.deepEqual(parseOptionalTargetDurationMinutes(""), { ok: true, seconds: null });
+    assert.deepEqual(parseOptionalTargetDurationMinutes("12"), { ok: true, seconds: 720 });
+    assert.equal(parseOptionalTargetDurationMinutes("0").ok, false);
+    assert.equal(
+      parseOptionalTargetDurationMinutes("1.5").ok
+        ? ""
+        : (parseOptionalTargetDurationMinutes("1.5") as { message: string }).message,
+      CARDIO_TARGET_DURATION_MESSAGE,
+    );
+    assert.equal(formatTargetDuration(720), "Target 12 min");
+  });
+
+  it("drops cardio samples from strength insight lists", () => {
+    assert.deepEqual(
+      omitCardioInsightSamples([
+        { slug: "deadlift" },
+        { slug: "treadmill" },
+        { slug: "back-squat" },
+      ]).map((row) => row.slug),
+      ["deadlift", "back-squat"],
+    );
   });
 });
 

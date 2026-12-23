@@ -49,6 +49,28 @@ describe("buildPlanInsights", () => {
     assert.deepEqual(insights.weeklyVolume, []);
   });
 
+  it("leaves plan estimated 1RM and weekly volume unchanged when a cardio set is present", () => {
+    const strength = buildPlanInsights({
+      activations: [{ activatedOn: "2026-01-01", deactivatedOn: null }],
+      sessions: [{ id: "s1", performedOn: "2026-01-10", completed: true }],
+      exercises: [exercise({ sessionId: "s1" })],
+      sets: [set({ sessionId: "s1", slug: "back-squat" })],
+      today,
+    });
+    const withCardio = buildPlanInsights({
+      activations: [{ activatedOn: "2026-01-01", deactivatedOn: null }],
+      sessions: [{ id: "s1", performedOn: "2026-01-10", completed: true }],
+      exercises: [exercise({ sessionId: "s1" })],
+      sets: [
+        set({ sessionId: "s1", slug: "back-squat" }),
+        set({ sessionId: "s1", slug: "treadmill", totalKg: 999, primaryMuscle: "quads" }),
+      ],
+      today,
+    });
+    assert.deepEqual(withCardio.lifts, strength.lifts);
+    assert.deepEqual(withCardio.weeklyVolume, strength.weeklyVolume);
+  });
+
   it("sums each activation and keeps an open plan running through today", () => {
     const insights = buildPlanInsights({
       activations: [
