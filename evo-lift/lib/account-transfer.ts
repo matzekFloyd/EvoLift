@@ -36,6 +36,7 @@ export type TransferExercise = {
   targetWeightKg: number | null;
   baseWeightKg: number | null;
   notes: string | null;
+  targetDurationSeconds: number | null;
 };
 
 export type TransferSet = {
@@ -500,6 +501,7 @@ function prescription(exercise: TransferExercise, exerciseId: string) {
     target_weight_kg: exercise.targetWeightKg,
     base_weight_kg: exercise.baseWeightKg,
     notes: exercise.notes,
+    target_duration_seconds: exercise.targetDurationSeconds ?? null,
   };
 }
 
@@ -903,7 +905,21 @@ function parseExercise(row: unknown, where: string): TransferExercise {
     targetWeightKg: optionalKg(body.targetWeightKg, `target weight for ${exercise}`),
     baseWeightKg: optionalKg(body.baseWeightKg, `base weight for ${exercise}`),
     notes: optionalText(body.notes, `Notes for ${exercise}`),
+    targetDurationSeconds:
+      body.targetDurationSeconds === undefined
+        ? null
+        : optionalTargetDurationSeconds(body.targetDurationSeconds, exercise),
   };
+}
+
+function optionalTargetDurationSeconds(value: unknown, exercise: string): number | null {
+  if (value === null) {
+    return null;
+  }
+  if (typeof value !== "number" || !Number.isInteger(value) || value <= 0 || value > 86400) {
+    throw new AccountTransferError(`Please enter a valid target duration for ${exercise}.`);
+  }
+  return value;
 }
 
 function parseSets(rows: unknown[], where: string, exercise: string): TransferSet[] {

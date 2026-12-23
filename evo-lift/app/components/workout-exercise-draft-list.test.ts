@@ -19,5 +19,6 @@ describe("exercise list build actions", () => {
   it("hides strength targets when the draft exercise is cardio", () => {
     assert.match(source, /isCardioExerciseSlug/);
     assert.match(source, /Log duration when you train/);
+    assert.match(source, /Target duration \(min\)/);
   });
 });

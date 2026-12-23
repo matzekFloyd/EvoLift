@@ -46,6 +46,7 @@ const TEMPLATE_EXERCISE_COLUMNS = [
   "target_weight_kg",
   "base_weight_kg",
   "notes",
+  "target_duration_seconds",
 ] as const;
 const PLAN_COLUMNS = ["ref", "name", "notes", "active"] as const;
 const PLAN_DAY_COLUMNS = ["ref", "plan_ref", "position", "name"] as const;
@@ -59,6 +60,7 @@ const PLAN_EXERCISE_COLUMNS = [
   "target_weight_kg",
   "base_weight_kg",
   "notes",
+  "target_duration_seconds",
 ] as const;
 const SESSION_COLUMNS = [
   "ref",
@@ -80,6 +82,7 @@ const SESSION_EXERCISE_COLUMNS = [
   "base_weight_kg",
   "notes",
   "not_done",
+  "target_duration_seconds",
 ] as const;
 const SET_COLUMNS = [
   "session_ref",
@@ -222,8 +225,9 @@ export function accountTransferToCsvFiles(document: AccountTransfer): Array<{ na
           session.exercises.map((exercise, index) => [
             session.ref,
             String(index + 1),
-            ...exerciseCells(exercise),
+            ...exerciseCells(exercise).slice(0, -1),
             cell(exercise.notDone),
+            cell(exercise.targetDurationSeconds ?? null),
           ]),
         ),
       ),
@@ -505,6 +509,7 @@ function exerciseCells(exercise: TransferExercise): string[] {
     cell(exercise.targetWeightKg),
     cell(exercise.baseWeightKg),
     cell(exercise.notes),
+    cell(exercise.targetDurationSeconds ?? null),
   ];
 }
 
@@ -517,6 +522,7 @@ function planExerciseCells(exercise: TransferExercise): string[] {
     cell(exercise.targetWeightKg),
     cell(exercise.baseWeightKg),
     cell(exercise.notes),
+    cell(exercise.targetDurationSeconds ?? null),
   ];
 }
 
@@ -532,6 +538,7 @@ function exerciseFromRow(row: Record<string, string>) {
     targetWeightKg: numberOrNull(row.target_weight_kg),
     baseWeightKg: numberOrNull(row.base_weight_kg),
     notes: emptyToNull(row.notes),
+    targetDurationSeconds: numberOrNull(row.target_duration_seconds ?? ""),
   };
 }
 
@@ -545,20 +552,23 @@ function readTable<const Columns extends readonly string[]>(
     throw new AccountTransferError(`${name} is missing its header.`);
   }
   const header = rows[0]?.map((cell) => cell.trim()) ?? [];
-  if (header.length !== columns.length || header.some((column, index) => column !== columns[index])) {
-    const missing = columns.find((column) => !header.includes(column));
+  const required = columns.filter((column) => column !== "target_duration_seconds");
+  const hasDuration = header.includes("target_duration_seconds");
+  const expected = hasDuration ? columns : required;
+  if (header.length !== expected.length || header.some((column, index) => column !== expected[index])) {
+    const missing = expected.find((column) => !header.includes(column));
     throw new AccountTransferError(
       missing ? `${name} is missing the ${missing} column.` : `${name} has an unexpected column.`,
     );
   }
   return rows.slice(1).map((cells, index) => {
-    if (cells.length !== columns.length) {
+    if (cells.length !== expected.length) {
       throw new AccountTransferError(`${name} row ${index + 2} does not match the header.`);
     }
     const record = {} as Record<Columns[number], string>;
-    for (let columnIndex = 0; columnIndex < columns.length; columnIndex += 1) {
-      const column = columns[columnIndex] as Columns[number];
-      record[column] = cells[columnIndex]?.trim() ?? "";
+    for (const column of columns) {
+      const columnIndex = expected.indexOf(column);
+      record[column as Columns[number]] = columnIndex < 0 ? "" : (cells[columnIndex]?.trim() ?? "");
     }
     return record;
   });

@@ -19,6 +19,7 @@ type TemplateExercisePayload = {
   targetWeightKg: number | null;
   baseWeightKg: number | null;
   notes: string | null;
+  targetDurationSeconds: number | null;
 };
 
 async function userClient(accessToken: string) {

@@ -22,6 +22,7 @@ import { MuscleAreaCoverageChart } from "@/app/components/muscle-area-coverage-c
 import { WorkoutExerciseDraftList } from "@/app/components/workout-exercise-draft-list";
 import type { Database } from "@/lib/supabase/database.types";
 import { appPath } from "@/lib/app-paths";
+import { parseOptionalTargetDurationMinutes } from "@/lib/cardio-exercise";
 import {
   createEmptyExerciseRow,
   exerciseDraftRowsFromTemplateLines,
@@ -229,6 +230,7 @@ export function TemplateEditorClient(props: Props) {
       const parsedReps = row.targetReps ? Number(row.targetReps) : null;
       const parsedWeight = row.targetWeightKg ? Number(row.targetWeightKg) : null;
       const parsedBase = row.baseWeightKg ? Number(row.baseWeightKg) : null;
+      const duration = parseOptionalTargetDurationMinutes(row.targetDurationMinutes);
       return {
         exerciseId: row.exerciseId,
         targetSets: Number.isFinite(parsedSets) ? parsedSets : null,
@@ -236,6 +238,7 @@ export function TemplateEditorClient(props: Props) {
         targetWeightKg: Number.isFinite(parsedWeight) ? parsedWeight : null,
         baseWeightKg: Number.isFinite(parsedBase) ? parsedBase : null,
         notes: row.notes.trim() ? row.notes.trim() : null,
+        targetDurationSeconds: duration.ok ? duration.seconds : null,
       };
     });
 

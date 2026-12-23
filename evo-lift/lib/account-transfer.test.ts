@@ -54,6 +54,7 @@ function sample(): AccountTransfer {
             targetWeightKg: 100,
             baseWeightKg: 20,
             notes: null,
+            targetDurationSeconds: null,
           },
         ],
       },
@@ -77,6 +78,7 @@ function sample(): AccountTransfer {
                 targetWeightKg: 100,
                 baseWeightKg: 20,
                 notes: null,
+                targetDurationSeconds: null,
               },
             ],
           },
@@ -101,6 +103,7 @@ function sample(): AccountTransfer {
             targetWeightKg: 100,
             baseWeightKg: 20,
             notes: null,
+            targetDurationSeconds: null,
             notDone: false,
             sets: [
               {
@@ -213,6 +216,7 @@ describe("account transfer", () => {
       targetWeightKg: null,
       baseWeightKg: null,
       notes: null,
+      targetDurationSeconds: null,
       notDone: false,
       sets: [],
     });

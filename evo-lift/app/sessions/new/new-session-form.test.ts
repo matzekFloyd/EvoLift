@@ -34,5 +34,12 @@ describe("new session form", () => {
       "Please enter a valid base weight for each exercise.",
     );
     assert.equal(newSessionCreateError(ready), null);
+    assert.equal(
+      newSessionCreateError({
+        ...ready,
+        exerciseRows: [{ exerciseId: "ex-1", baseWeightKg: "", targetDurationMinutes: "nope" }],
+      }),
+      "Please enter a valid target duration.",
+    );
   });
 });

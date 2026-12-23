@@ -87,8 +87,36 @@ describe("buildExerciseProgressReport", () => {
       NO_PROFILE,
     );
     assert.equal(report.rows[0]?.read, "ahead");
+
     assert.match(report.rows[0]?.detail ?? "", /A steady rate for this lift is about 1\.5 kg per month/);
     assert.doesNotMatch(report.rows[0]?.detail ?? "", /Over /);
+  });
+
+  it("leaves pace and estimated 1RM unchanged when a cardio sample is present", () => {
+    const strength = [
+      sample({ sessionId: "s1", performedOn: "2026-01-01", totalKg: 100 }),
+      sample({ sessionId: "s2", performedOn: "2026-01-15", totalKg: 110 }),
+      sample({ sessionId: "s3", performedOn: "2026-02-01", totalKg: 140 }),
+    ];
+    const withoutCardio = buildExerciseProgressReport(strength, RANGE, NO_PROFILE);
+    const withCardio = buildExerciseProgressReport(
+      [
+        ...strength,
+        sample({
+          exerciseId: "ex-treadmill",
+          slug: "treadmill",
+          label: "Treadmill",
+          sessionId: "s4",
+          performedOn: "2026-02-02",
+          totalKg: 999,
+        }),
+      ],
+      RANGE,
+      NO_PROFILE,
+    );
+    assert.deepEqual(withCardio.rows, withoutCardio.rows);
+    assert.equal(withCardio.summary, withoutCardio.summary);
+    assert.equal(withCardio.overallLevel?.badge, withoutCardio.overallLevel?.badge);
   });
 
   it("does not use assisted-dip or assisted-pull-up assistance as a strength estimate", () => {

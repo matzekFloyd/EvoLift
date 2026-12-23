@@ -67,4 +67,18 @@ describe("exercise draft scan", () => {
     assert.equal(scan.name, "Stepper");
     assert.equal(scan.details, "Cardio");
   });
+
+  it("shows a cardio target duration on a collapsed row", () => {
+    const scan = exerciseDraftScan({
+      label: "Treadmill",
+      baseWeightKg: "",
+      targetSets: "",
+      targetWeightKg: "",
+      targetReps: "",
+      usesAssistance: false,
+      cardio: true,
+      targetDurationMinutes: "12",
+    });
+    assert.equal(scan.details, "Target 12 min");
+  });
 });

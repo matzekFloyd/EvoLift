@@ -1,4 +1,5 @@
 import { isAssistanceExercise } from "@/lib/assistance-exercise";
+import { isCardioExerciseSlug, omitCardioInsightSamples } from "@/lib/cardio-exercise";
 import { latestBodyweightEntry, type BodyweightLogEntry } from "@/lib/bodyweight-log";
 import { getDefaultDateRange } from "@/lib/session-date";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -331,9 +332,12 @@ export async function loadInsightsHistory(
       if (!performedOn) {
         continue;
       }
-      setsBySessionId.set(sessionId, (setsBySessionId.get(sessionId) ?? 0) + 1);
       const sessionExercise = exerciseBySessionExerciseId.get(setRow.session_exercise_id);
       const slug = sessionExercise ? slugById.get(sessionExercise.exercise_id) : undefined;
+      if (isCardioExerciseSlug(slug)) {
+        continue;
+      }
+      setsBySessionId.set(sessionId, (setsBySessionId.get(sessionId) ?? 0) + 1);
       const assistanceSet = isAssistanceExercise(slug);
       if (setRow.weight_kg != null && setRow.reps > 0 && !assistanceSet) {
         loadedKgBySessionId.set(
@@ -417,7 +421,7 @@ export async function loadInsightsHistory(
         sessionCount: value.sessionIds.size,
       }))
       .sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
-    exerciseSets: samples,
+    exerciseSets: omitCardioInsightSamples(samples),
   };
 }
 
