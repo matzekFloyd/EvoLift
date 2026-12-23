@@ -9,6 +9,7 @@ import { StatusNotice } from "@/app/components/status-notice";
 import { useOverallLevelCache } from "@/app/components/use-overall-level-cache";
 import { appPath } from "@/lib/app-paths";
 import { clearOverallLevelHint, readOverallLevelHint } from "@/lib/overall-level-hint-storage";
+import { overallLevelLastSessionGain } from "@/lib/overall-level-session-gain";
 
 type HomeOverallLevelBadgeProps = {
   userId: string;
@@ -40,6 +41,13 @@ export function HomeOverallLevelBadge({ userId }: HomeOverallLevelBadgeProps) {
   const level = snapshot?.level ?? null;
   const overall = level?.overall ?? null;
   const marked = markedOverallLevel(overall?.badge ?? null);
+  const lastSessionGain = overall
+    ? overallLevelLastSessionGain({
+        badge: overall.badge,
+        progress: overall.progress,
+        before: snapshot?.lastSessionBefore ?? null,
+      })
+    : null;
   if (!ready) {
     return (
       <div className="grid gap-4">
@@ -106,7 +114,7 @@ export function HomeOverallLevelBadge({ userId }: HomeOverallLevelBadgeProps) {
                   <p className="text-lg font-medium text-zinc-950">{overall.badge}</p>
                   {overall.progress.nextLabel ? (
                     <div className="mt-2">
-                      <OverallLevelProgressBar progress={overall.progress} />
+                      <OverallLevelProgressBar progress={overall.progress} lastSessionGain={lastSessionGain} />
                     </div>
                   ) : null}
                   {overall.progress.fraction == null ? (

@@ -1,13 +1,17 @@
 import { resolveLifterAge } from "@/lib/body-metrics";
-import { buildExerciseProgressReport, type LifterProfile } from "@/lib/exercise-progress-insights";
-import { visibleInsightExerciseSets } from "@/lib/hidden-exercise-lists";
+import { type LifterProfile } from "@/lib/exercise-progress-insights";
 import {
   loadCachedInsightsHistory,
   loadUserStrengthProfile,
   type ExerciseWorkingSetSample,
 } from "@/lib/insights-data";
 import { overallLevelUpMessage } from "@/lib/overall-level-detail";
-import { overallLevelSnapshotFromInputs, rememberOverallLevelCache } from "@/lib/overall-level-cache";
+import {
+  loadCompletedOverallLevelSessions,
+  overallLevelSnapshotFromInputs,
+  rememberOverallLevelCache,
+} from "@/lib/overall-level-cache";
+import { overallLevelAroundSession } from "@/lib/overall-level-session-gain";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -19,15 +23,8 @@ export function sessionLevelUpMessage(input: {
   sessionId: string;
   today: string;
 }): string | null {
-  const visible = visibleInsightExerciseSets(input.samples, input.hiddenExerciseIds);
-  const range = { from: "", to: input.today };
-  const after = buildExerciseProgressReport(visible, range, input.profile);
-  const before = buildExerciseProgressReport(
-    visible.filter((sample) => sample.sessionId !== input.sessionId),
-    range,
-    input.profile,
-  );
-  return overallLevelUpMessage(before.overallLevel?.badge ?? null, after.overallLevel?.badge ?? null);
+  const { before, after } = overallLevelAroundSession(input);
+  return overallLevelUpMessage(before?.badge ?? null, after?.badge ?? null);
 }
 
 export async function loadSessionLevelUpMessage(
@@ -36,10 +33,11 @@ export async function loadSessionLevelUpMessage(
   sessionId: string,
   today: string,
 ): Promise<string | null> {
-  const [history, profile, hidden] = await Promise.all([
+  const [history, profile, hidden, completedSessions] = await Promise.all([
     loadCachedInsightsHistory(client, userId, { from: "", to: "" }, { fresh: true }),
     loadUserStrengthProfile(client, userId),
     client.from("user_hidden_exercises").select("exercise_id").eq("user_id", userId),
+    loadCompletedOverallLevelSessions(client, userId).catch(() => undefined),
   ]);
   if (hidden.error) {
     return null;
@@ -52,6 +50,7 @@ export async function loadSessionLevelUpMessage(
       hiddenExerciseIds,
       profile,
       today,
+      completedSessions,
     }),
   );
   const age = resolveLifterAge({

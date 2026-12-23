@@ -60,7 +60,7 @@ function emptyClient() {
     from() {
       const builder: Record<string, unknown> = {};
       const chain = () => builder;
-      for (const name of ["select", "eq", "order", "gte", "lte", "in", "range"]) {
+      for (const name of ["select", "eq", "order", "gte", "lte", "in", "range", "not", "is"]) {
         builder[name] = chain;
       }
       builder.then = (onFulfilled: (value: unknown) => unknown) =>
@@ -98,6 +98,36 @@ describe("overall level cache", () => {
     assert.ok(snapshot.recentPublicNotes.length >= 3);
   });
 
+  it("stores the overall percentage from before the last counted session", () => {
+    const later = [
+      ...samples,
+      {
+        exerciseId: "ex-back-squat",
+        slug: "back-squat",
+        label: "Barbell Back Squat",
+        sessionId: "later",
+        performedOn: "2026-02-10",
+        reps: 1,
+        loadedKg: 210,
+        totalKg: 210,
+      },
+    ];
+    const snapshot = overallLevelSnapshotFromInputs({
+      samples: later,
+      hiddenExerciseIds: new Set(),
+      profile: PROFILE,
+      today: "2026-03-01",
+    });
+    const before = overallLevelSnapshotFromInputs({
+      samples,
+      hiddenExerciseIds: new Set(),
+      profile: PROFILE,
+      today: "2026-03-01",
+    });
+    assert.equal(snapshot.lastSessionBefore?.badge, before.level.overall?.badge);
+    assert.equal(snapshot.lastSessionBefore?.fraction, before.level.overall?.progress.fraction);
+  });
+
   it("returns the saved level for that lifter and drops it for a main lift or bodyweight change", () => {
     const snapshot = overallLevelSnapshotFromInputs({
       samples,
@@ -128,10 +158,10 @@ describe("overall level cache", () => {
     });
     rememberOverallLevelCache("user-1", snapshot);
     invalidateOverallLevelCache();
-    const raw = window.localStorage.getItem("evolift.overall-level.v2");
+    const raw = window.localStorage.getItem("evolift.overall-level.v3");
     assert.equal(raw, null);
     window.localStorage.setItem(
-      "evolift.overall-level.v2",
+      "evolift.overall-level.v3",
       JSON.stringify({ userId: "user-1", ...snapshot }),
     );
     assert.equal(peekOverallLevelCache("user-1")?.asOf, "2026-03-01");

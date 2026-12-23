@@ -12,12 +12,18 @@ import {
   type UserStrengthProfile,
 } from "@/lib/insights-data";
 import { OVERALL_LEVEL_RECENT_DAYS } from "@/lib/overall-level-detail";
+import {
+  overallLevelLastSessionBefore,
+  type OverallLevelCompletedSession,
+  type OverallLevelLastSessionBefore,
+} from "@/lib/overall-level-session-gain";
 import { isPublicStandardLift } from "@/lib/strength-standards";
+import { fetchAllPages } from "@/lib/supabase/chunked-query";
 import type { Database } from "@/lib/supabase/database.types";
 import { createUserMemoryCache } from "@/lib/user-memory-cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const STORAGE_KEY = "evolift.overall-level.v2";
+const STORAGE_KEY = "evolift.overall-level.v3";
 
 /** Current overall level and the per-exercise levels behind it, for one lifter and day. */
 export type OverallLevelCacheSnapshot = {
@@ -27,7 +33,11 @@ export type OverallLevelCacheSnapshot = {
   /** Per-exercise levels for the last 8 weeks through `asOf`. */
   recentPublicNotes: LiftBalanceNote[];
   standardsCaption: string | null;
+  /** Badge and fraction before the last counted session. Null when there is none. */
+  lastSessionBefore: OverallLevelLastSessionBefore | null;
 };
+
+export type { OverallLevelCompletedSession };
 
 type StoredOverallLevel = OverallLevelCacheSnapshot & {
   userId: string;
@@ -56,7 +66,11 @@ function isSnapshot(value: unknown): value is OverallLevelCacheSnapshot {
     snapshot.level != null &&
     typeof snapshot.level === "object" &&
     Array.isArray(snapshot.publicNotes) &&
-    Array.isArray(snapshot.recentPublicNotes)
+    Array.isArray(snapshot.recentPublicNotes) &&
+    (snapshot.lastSessionBefore == null ||
+      (typeof snapshot.lastSessionBefore === "object" &&
+        (snapshot.lastSessionBefore.badge == null || typeof snapshot.lastSessionBefore.badge === "string") &&
+        (snapshot.lastSessionBefore.fraction == null || typeof snapshot.lastSessionBefore.fraction === "number")))
   );
 }
 
@@ -103,11 +117,41 @@ function clearStored() {
 }
 
 /** Overall level for every session through `today`, the same figure Home, Profile, and Insights share. */
+export async function loadCompletedOverallLevelSessions(
+  client: SupabaseClient<Database>,
+  userId: string,
+): Promise<OverallLevelCompletedSession[]> {
+  const { data, error } = await fetchAllPages<{
+    id: string;
+    performed_on: string;
+    completed_at: string | null;
+  }>((from, to) =>
+    client
+      .from("workout_sessions")
+      .select("id, performed_on, completed_at")
+      .eq("user_id", userId)
+      .not("completed_at", "is", null)
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+  if (error) {
+    throw new Error("Could not load completed sessions.");
+  }
+  return data
+    .filter((row) => row.completed_at)
+    .map((row) => ({
+      id: row.id,
+      performedOn: String(row.performed_on).slice(0, 10),
+      completedAt: row.completed_at as string,
+    }));
+}
+
 export function overallLevelSnapshotFromInputs(input: {
   samples: readonly ExerciseWorkingSetSample[];
   hiddenExerciseIds: ReadonlySet<string>;
   profile: UserStrengthProfile | null;
   today: string;
+  completedSessions?: readonly OverallLevelCompletedSession[];
 }): OverallLevelCacheSnapshot {
   const level = profileOverallLevel(input);
   const visible = visibleInsightExerciseSets(input.samples, input.hiddenExerciseIds);
@@ -130,6 +174,13 @@ export function overallLevelSnapshotFromInputs(input: {
     publicNotes: report.publicNotes,
     recentPublicNotes: recentReport.publicNotes,
     standardsCaption: report.standardsCaption,
+    lastSessionBefore: overallLevelLastSessionBefore({
+      samples: input.samples,
+      hiddenExerciseIds: input.hiddenExerciseIds,
+      profile: lifter,
+      today: input.today,
+      completedSessions: input.completedSessions,
+    }),
   };
 }
 
@@ -230,10 +281,11 @@ export async function loadOverallLevelCache(
   const snapshot = await memory.load(
     userId,
     async () => {
-      const [history, profile, hidden] = await Promise.all([
+      const [history, profile, hidden, completedSessions] = await Promise.all([
         loadCachedInsightsHistory(client, userId, { from: "", to: "" }, { fresh: true }),
         loadUserStrengthProfile(client, userId),
         client.from("user_hidden_exercises").select("exercise_id").eq("user_id", userId),
+        loadCompletedOverallLevelSessions(client, userId),
       ]);
       if (hidden.error) {
         throw new Error("Could not load exercise visibility.");
@@ -243,6 +295,7 @@ export async function loadOverallLevelCache(
         hiddenExerciseIds: new Set((hidden.data ?? []).map((row) => row.exercise_id)),
         profile,
         today,
+        completedSessions,
       });
     },
     { fresh: true },
