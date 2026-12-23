@@ -1,3 +1,4 @@
+import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
 import { exerciseMuscleAreas } from "@/lib/muscle-areas";
 import {
   buildPlanInsights,
@@ -126,7 +127,14 @@ export async function loadPlanInsights(
       const sessionExercise = exerciseById.get(setRow.session_exercise_id);
       const sessionId = sessionExercise?.session_id;
       const slug = sessionExercise ? slugById.get(sessionExercise.exercise_id) : undefined;
-      if (!sessionExercise || !sessionId || !slug || setRow.weight_kg == null || setRow.reps <= 0) {
+      if (
+        !sessionExercise ||
+        !sessionId ||
+        !slug ||
+        isCardioExerciseSlug(slug) ||
+        setRow.weight_kg == null ||
+        setRow.reps <= 0
+      ) {
         continue;
       }
       const loaded = Number(setRow.weight_kg);
@@ -146,6 +154,10 @@ export async function loadPlanInsights(
     }
 
     for (const row of exerciseRows) {
+      const slug = slugById.get(row.exercise_id);
+      if (isCardioExerciseSlug(slug)) {
+        continue;
+      }
       exercises.push({
         sessionId: row.session_id,
         targetSets: row.target_sets,

@@ -38,6 +38,7 @@ function parseExerciseDraftRowLoose(item: unknown): ExerciseDraftRow | null {
     targetReps: asTrimmedString(r.targetReps),
     targetRepsMax: asTrimmedString(r.targetRepsMax),
     targetWeightKg: asTrimmedString(r.targetWeightKg),
+    targetDurationMinutes: asTrimmedString(r.targetDurationMinutes),
     notes: asTrimmedString(r.notes),
   };
 }

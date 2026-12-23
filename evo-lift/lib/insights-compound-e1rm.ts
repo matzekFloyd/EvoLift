@@ -2,6 +2,7 @@ import {
   buildExerciseSessionE1rmChartPoints,
   type ExerciseSessionE1rmChartPoint,
 } from "@/lib/exercise-session-e1rm-chart";
+import { omitCardioInsightSamples } from "@/lib/cardio-exercise";
 import type { ExerciseWorkingSetSample } from "@/lib/insights-data";
 
 /** ExRx public-standard compounds, alphabetical by exercise name. */
@@ -27,9 +28,10 @@ export function buildInsightsCompoundE1rmSeries(
   samples: readonly ExerciseWorkingSetSample[],
 ): InsightsCompoundE1rmSeries[] {
   const series: InsightsCompoundE1rmSeries[] = [];
+  const strengthSamples = omitCardioInsightSamples(samples);
 
   for (const lift of INSIGHTS_COMPOUND_E1RM_LIFTS) {
-    const liftSamples = samples.filter((sample) => sample.slug === lift.slug);
+    const liftSamples = strengthSamples.filter((sample) => sample.slug === lift.slug);
     if (liftSamples.length === 0) {
       continue;
     }

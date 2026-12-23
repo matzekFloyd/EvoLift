@@ -1,6 +1,9 @@
+import { parseOptionalTargetDurationMinutes } from "@/lib/cardio-exercise";
+
 type TemplateExerciseRow = {
   exerciseId: string;
   baseWeightKg: string;
+  targetDurationMinutes?: string;
 };
 
 type TemplateDraftComparable = {
@@ -12,6 +15,7 @@ type TemplateDraftComparable = {
     targetSets: string;
     targetReps: string;
     targetWeightKg: string;
+    targetDurationMinutes: string;
     notes: string;
   }>;
 };
@@ -23,6 +27,7 @@ function comparableExercise(row: TemplateDraftComparable["exerciseRows"][number]
     targetSets: row.targetSets.trim(),
     targetReps: row.targetReps.trim(),
     targetWeightKg: row.targetWeightKg.trim(),
+    targetDurationMinutes: row.targetDurationMinutes.trim(),
     notes: row.notes.trim(),
   };
 }
@@ -51,6 +56,7 @@ export function templateDraftChanged(
       left.targetSets !== right.targetSets ||
       left.targetReps !== right.targetReps ||
       left.targetWeightKg !== right.targetWeightKg ||
+      left.targetDurationMinutes !== right.targetDurationMinutes ||
       left.notes !== right.notes
     );
   });
@@ -87,6 +93,14 @@ export function templateSaveError(input: {
     })
   ) {
     return "Please enter a valid base weight for each exercise.";
+  }
+  if (
+    input.exerciseRows.some((row) => {
+      const parsed = parseOptionalTargetDurationMinutes(row.targetDurationMinutes ?? "");
+      return !parsed.ok;
+    })
+  ) {
+    return "Please enter a valid target duration.";
   }
   return null;
 }

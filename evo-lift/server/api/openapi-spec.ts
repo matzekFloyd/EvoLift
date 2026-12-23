@@ -70,6 +70,7 @@ const sessionExerciseInput = {
     target_weight_kg: { type: "number", minimum: 0, nullable: true },
     base_weight_kg: { type: "number", minimum: 0, nullable: true },
     notes: { type: "string", maxLength: 500, nullable: true },
+    target_duration_seconds: { type: "integer", minimum: 1, maximum: 86400, nullable: true },
   },
 };
 
@@ -156,6 +157,7 @@ export function buildOpenApiSpec(baseUrl: string) {
             target_weight_kg: { type: "number", nullable: true },
             notes: { type: "string", nullable: true },
             not_done: { type: "boolean" },
+            target_duration_seconds: { type: "integer", nullable: true },
             created_at: { type: "string" },
             cardio: { nullable: true, allOf: [{ $ref: "#/components/schemas/CardioEntry" }] },
             sets: {
@@ -209,6 +211,7 @@ export function buildOpenApiSpec(baseUrl: string) {
             target_weight_kg: { type: "number", nullable: true },
             base_weight_kg: { type: "number", nullable: true },
             notes: { type: "string", nullable: true },
+            target_duration_seconds: { type: "integer", nullable: true },
             created_at: { type: "string" },
           },
         },

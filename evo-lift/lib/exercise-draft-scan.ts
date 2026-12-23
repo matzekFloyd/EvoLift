@@ -8,6 +8,7 @@ export type ExerciseDraftScanInput = {
   usesAssistance: boolean;
   /** Cardio has no weight or reps targets. */
   cardio?: boolean;
+  targetDurationMinutes?: string;
 };
 
 export type ExerciseDraftScan = {
@@ -24,7 +25,8 @@ function present(value: string): string | null {
 export function exerciseDraftScan(input: ExerciseDraftScanInput): ExerciseDraftScan {
   const name = input.label?.trim() || "Exercise";
   if (input.cardio) {
-    return { name, details: "Cardio" };
+    const minutes = present(input.targetDurationMinutes ?? "");
+    return { name, details: minutes ? `Target ${minutes} min` : "Cardio" };
   }
   const parts: string[] = [];
   const base = present(input.baseWeightKg);

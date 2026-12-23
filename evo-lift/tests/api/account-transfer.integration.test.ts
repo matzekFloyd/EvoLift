@@ -295,6 +295,7 @@ describe("account export and import on local Supabase", () => {
       targetWeightKg: null,
       baseWeightKg: null,
       notes: null,
+      targetDurationSeconds: null,
       notDone: false,
       sets: [],
     });

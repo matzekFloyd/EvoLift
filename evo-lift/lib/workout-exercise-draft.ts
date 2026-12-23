@@ -1,5 +1,9 @@
 import { isAssistanceExercise } from "@/lib/assistance-exercise";
-import { isCardioExerciseSlug } from "@/lib/cardio-exercise";
+import {
+  isCardioExerciseSlug,
+  parseOptionalTargetDurationMinutes,
+  targetDurationMinutesFromSeconds,
+} from "@/lib/cardio-exercise";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type ExerciseDraftRow = {
@@ -10,6 +14,8 @@ export type ExerciseDraftRow = {
   targetReps: string;
   targetRepsMax: string;
   targetWeightKg: string;
+  /** Cardio only. Whole minutes. Blank means no target. */
+  targetDurationMinutes: string;
   notes: string;
 };
 
@@ -36,6 +42,7 @@ export function applyExerciseDraftSelection(
       targetReps: "",
       targetRepsMax: "",
       targetWeightKg: "",
+      targetDurationMinutes: row.targetDurationMinutes,
       notes: "",
     };
   }
@@ -44,11 +51,13 @@ export function applyExerciseDraftSelection(
       ...row,
       exerciseId,
       baseWeightKg: assistance ? "" : row.baseWeightKg,
+      targetDurationMinutes: "",
     };
   }
   return {
     ...row,
     exerciseId,
+    targetDurationMinutes: "",
     baseWeightKg: assistance
       ? ""
       : row.baseWeightKg || defaults.default_base_weight_kg == null
@@ -84,8 +93,10 @@ export function sessionExerciseInsertFromDraft(
   target_reps: number | null;
   target_weight_kg: number | null;
   notes: string | null;
+  target_duration_seconds: number | null;
 } {
   if (isCardioExerciseSlug(slug)) {
+    const duration = parseOptionalTargetDurationMinutes(row.targetDurationMinutes);
     return {
       session_id: sessionId,
       exercise_id: row.exerciseId,
@@ -95,6 +106,7 @@ export function sessionExerciseInsertFromDraft(
       target_reps: null,
       target_weight_kg: null,
       notes: null,
+      target_duration_seconds: duration.ok ? duration.seconds : null,
     };
   }
   const parsedSets = row.targetSets ? Number(row.targetSets) : null;
@@ -110,7 +122,44 @@ export function sessionExerciseInsertFromDraft(
     target_reps: Number.isFinite(parsedReps) ? parsedReps : null,
     target_weight_kg: Number.isFinite(parsedWeight) ? parsedWeight : null,
     notes: row.notes.trim() ? row.notes.trim() : null,
+    target_duration_seconds: null,
   };
+}
+
+/** Copy planned lines into a session, keeping cardio in the same position. */
+export function sessionExercisesFromPlannedLines(
+  lines: Array<{
+    exercise_id: string;
+    position: number;
+    base_weight_kg: number | null;
+    target_sets: number | null;
+    target_reps: number | null;
+    target_weight_kg: number | null;
+    notes: string | null;
+    target_duration_seconds?: number | null;
+  }>,
+): Array<{
+  exercise_id: string;
+  position: number;
+  base_weight_kg: number | null;
+  target_sets: number | null;
+  target_reps: number | null;
+  target_weight_kg: number | null;
+  notes: string | null;
+  target_duration_seconds: number | null;
+}> {
+  return [...lines]
+    .sort((a, b) => a.position - b.position)
+    .map((row) => ({
+      exercise_id: row.exercise_id,
+      position: row.position,
+      base_weight_kg: row.base_weight_kg,
+      target_sets: row.target_sets,
+      target_reps: row.target_reps,
+      target_weight_kg: row.target_weight_kg,
+      notes: row.notes,
+      target_duration_seconds: row.target_duration_seconds ?? null,
+    }));
 }
 
 let nextExerciseRowId = 1;
@@ -139,6 +188,7 @@ export function createEmptyExerciseRow(): ExerciseDraftRow {
     targetReps: "",
     targetRepsMax: "",
     targetWeightKg: "",
+    targetDurationMinutes: "",
     notes: "",
   };
 }
@@ -152,6 +202,7 @@ type TemplateExerciseLike = {
   target_reps_max?: number | null;
   target_weight_kg: number | null;
   notes: string | null;
+  target_duration_seconds?: number | null;
 };
 
 /** Build draft rows from saved template lines (ordered by `position`). */
@@ -181,5 +232,6 @@ export function exerciseDraftRowsFromTemplateLines(
         ? String(line.target_weight_kg)
         : "",
     notes: line.notes?.trim() ? line.notes : "",
+    targetDurationMinutes: targetDurationMinutesFromSeconds(line.target_duration_seconds),
   }));
 }

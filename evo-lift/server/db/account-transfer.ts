@@ -308,7 +308,7 @@ async function loadTemplates(
   const exercises = await fetchInChunks(templates.map((template) => template.id), (ids, from, to) =>
     client
       .from("workout_template_exercises")
-      .select("template_id, exercise_id, position, target_sets, target_reps, target_weight_kg, base_weight_kg, notes")
+      .select("template_id, exercise_id, position, target_sets, target_reps, target_weight_kg, base_weight_kg, notes, target_duration_seconds")
       .in("template_id", ids)
       .order("position", { ascending: true })
       .range(from, to),
@@ -363,7 +363,7 @@ async function loadPlans(
   const dayExercises = await fetchInChunks(dayRows.map((day) => day.id), (ids, from, to) =>
     client
       .from("workout_plan_day_exercises")
-      .select("plan_day_id, exercise_id, position, target_sets, target_reps, target_reps_max, target_weight_kg, base_weight_kg, notes")
+      .select("plan_day_id, exercise_id, position, target_sets, target_reps, target_reps_max, target_weight_kg, base_weight_kg, notes, target_duration_seconds")
       .in("plan_day_id", ids)
       .order("position", { ascending: true })
       .range(from, to),
@@ -422,7 +422,7 @@ async function loadSessions(
     client
       .from("workout_session_exercises")
       .select(
-        "id, session_id, exercise_id, position, base_weight_kg, target_sets, target_reps, target_weight_kg, notes, not_done",
+        "id, session_id, exercise_id, position, base_weight_kg, target_sets, target_reps, target_weight_kg, notes, not_done, target_duration_seconds",
       )
       .in("session_id", ids)
       .order("position", { ascending: true })
@@ -538,6 +538,7 @@ function prescription(
     target_weight_kg: number | null;
     base_weight_kg: number | null;
     notes: string | null;
+    target_duration_seconds?: number | null;
   },
 ) {
   return {
@@ -548,6 +549,7 @@ function prescription(
     targetWeightKg: kg(row.target_weight_kg),
     baseWeightKg: kg(row.base_weight_kg),
     notes: row.notes,
+    targetDurationSeconds: row.target_duration_seconds ?? null,
   };
 }
 

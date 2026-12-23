@@ -45,6 +45,16 @@ describe("profileOverallLevel", () => {
     assert.equal(rated.ageIsApproximate, false);
     assert.equal(rated.bodyweightKg, 75);
 
+    const withCardio = profileOverallLevel({
+      samples: [...samples, lift("treadmill", "Treadmill", 999, "2026-02-01")],
+      hiddenExerciseIds: new Set(),
+      profile: PROFILE,
+      today: "2026-03-01",
+    });
+    assert.equal(withCardio.overall?.badge, rated.overall?.badge);
+    assert.equal(withCardio.overall?.progress.nextLabel, rated.overall?.progress.nextLabel);
+    assert.equal(withCardio.overall?.detail, rated.overall?.detail);
+
     const hiddenSquat = profileOverallLevel({
       samples,
       hiddenExerciseIds: new Set(["ex-back-squat"]),

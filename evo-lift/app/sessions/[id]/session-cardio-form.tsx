@@ -13,6 +13,7 @@ import type { SessionLogPrimary } from "./session-log-primary";
 type SessionCardioFormProps = {
   exerciseLabel: string;
   summary: string | null;
+  targetDuration: string | null;
   note: string | null;
   draft: CardioFormDraft;
   canEdit: boolean;
@@ -27,6 +28,7 @@ type SessionCardioFormProps = {
 export function SessionCardioForm({
   exerciseLabel,
   summary,
+  targetDuration,
   note,
   draft,
   canEdit,
@@ -42,6 +44,7 @@ export function SessionCardioForm({
       {summary ? (
         <p className="text-sm font-medium text-zinc-900">{summary}</p>
       ) : null}
+      {targetDuration ? <p className="text-sm text-zinc-600">{targetDuration}</p> : null}
       {!canEdit && note ? <p className="text-sm text-zinc-600">{note}</p> : null}
       {!canEdit && !summary ? (
         <p className="text-sm text-zinc-600">No cardio logged for {exerciseLabel}.</p>

@@ -80,7 +80,7 @@ export async function loadSessionSnapshot(input: {
       supabaseBrowserClient
         .from("workout_session_exercises")
         .select(
-          "id, session_id, exercise_id, position, base_weight_kg, target_sets, target_reps, target_weight_kg, notes, not_done, created_at",
+          "id, session_id, exercise_id, position, base_weight_kg, target_sets, target_reps, target_weight_kg, notes, not_done, target_duration_seconds, created_at",
         )
         .eq("session_id", sessionId)
         .order("position", { ascending: true }),

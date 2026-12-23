@@ -329,6 +329,7 @@ export type Database = {
           target_weight_kg: number | null;
           notes: string | null;
           not_done: boolean;
+          target_duration_seconds: number | null;
           created_at: string;
         };
         Insert: {
@@ -342,6 +343,7 @@ export type Database = {
           target_weight_kg?: number | null;
           notes?: string | null;
           not_done?: boolean;
+          target_duration_seconds?: number | null;
           created_at?: string;
         };
         Update: {
@@ -355,6 +357,7 @@ export type Database = {
           target_weight_kg?: number | null;
           notes?: string | null;
           not_done?: boolean;
+          target_duration_seconds?: number | null;
           created_at?: string;
         };
         Relationships: [];
@@ -547,6 +550,7 @@ export type Database = {
           target_weight_kg: number | null;
           base_weight_kg: number | null;
           notes: string | null;
+          target_duration_seconds: number | null;
           created_at: string;
         };
         Insert: {
@@ -559,6 +563,7 @@ export type Database = {
           target_weight_kg?: number | null;
           base_weight_kg?: number | null;
           notes?: string | null;
+          target_duration_seconds?: number | null;
           created_at?: string;
         };
         Update: {
@@ -571,6 +576,7 @@ export type Database = {
           target_weight_kg?: number | null;
           base_weight_kg?: number | null;
           notes?: string | null;
+          target_duration_seconds?: number | null;
           created_at?: string;
         };
         Relationships: [];
@@ -722,6 +728,7 @@ export type Database = {
           target_weight_kg: number | null;
           base_weight_kg: number | null;
           notes: string | null;
+          target_duration_seconds: number | null;
           created_at: string;
         };
         Insert: {
@@ -735,6 +742,7 @@ export type Database = {
           target_weight_kg?: number | null;
           base_weight_kg?: number | null;
           notes?: string | null;
+          target_duration_seconds?: number | null;
           created_at?: string;
         };
         Update: {
@@ -748,6 +756,7 @@ export type Database = {
           target_weight_kg?: number | null;
           base_weight_kg?: number | null;
           notes?: string | null;
+          target_duration_seconds?: number | null;
           created_at?: string;
         };
         Relationships: [

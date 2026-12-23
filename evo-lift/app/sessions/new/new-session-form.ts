@@ -1,6 +1,9 @@
+import { parseOptionalTargetDurationMinutes } from "@/lib/cardio-exercise";
+
 type NewSessionExerciseRow = {
   exerciseId: string;
   baseWeightKg: string;
+  targetDurationMinutes?: string;
 };
 
 export function newSessionCreateError(input: {
@@ -30,6 +33,14 @@ export function newSessionCreateError(input: {
     })
   ) {
     return "Please enter a valid base weight for each exercise.";
+  }
+  if (
+    input.exerciseRows.some((row) => {
+      const parsed = parseOptionalTargetDurationMinutes(row.targetDurationMinutes ?? "");
+      return !parsed.ok;
+    })
+  ) {
+    return "Please enter a valid target duration.";
   }
   return null;
 }

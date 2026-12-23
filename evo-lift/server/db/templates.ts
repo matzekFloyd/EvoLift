@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { ApiHttpError } from "@/server/api/http";
+import { sessionExercisesFromPlannedLines } from "@/lib/workout-exercise-draft";
 import {
   createWorkoutSession,
   requireWorkoutSessionDetail,
@@ -14,6 +15,7 @@ type TemplateExerciseInput = {
   targetWeightKg: number | null;
   baseWeightKg: number | null;
   notes: string | null;
+  targetDurationSeconds?: number | null;
 };
 
 export type WorkoutTemplateListItem = {
@@ -143,6 +145,7 @@ export async function createTemplate(
       target_weight_kg: row.targetWeightKg,
       base_weight_kg: row.baseWeightKg,
       notes: row.notes,
+      target_duration_seconds: row.targetDurationSeconds ?? null,
     }));
 
   const { error: exercisesError } = await client
@@ -215,6 +218,7 @@ export async function updateTemplate(
       target_weight_kg: row.targetWeightKg,
       base_weight_kg: row.baseWeightKg,
       notes: row.notes,
+      target_duration_seconds: row.targetDurationSeconds ?? null,
     }));
 
   const { error: insertError } = await client
@@ -290,15 +294,9 @@ export async function instantiateTemplateSession(
   });
 
   const exerciseRows: Database["public"]["Tables"]["workout_session_exercises"]["Insert"][] =
-    template.exercises.map((row) => ({
+    sessionExercisesFromPlannedLines(template.exercises).map((row) => ({
       session_id: session.id,
-      exercise_id: row.exercise_id,
-      position: row.position,
-      target_sets: row.target_sets,
-      target_reps: row.target_reps,
-      target_weight_kg: row.target_weight_kg,
-      base_weight_kg: row.base_weight_kg,
-      notes: row.notes,
+      ...row,
     }));
 
   const { error: exercisesError } = await client

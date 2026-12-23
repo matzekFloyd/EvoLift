@@ -1,4 +1,5 @@
 import { isAssistanceExercise } from "@/lib/assistance-exercise";
+import { omitCardioInsightSamples } from "@/lib/cardio-exercise";
 import type { ProfileSex } from "@/lib/body-metrics";
 import { bodyweightOnOrBefore, type BodyweightLogEntry } from "@/lib/bodyweight-log";
 import type { ExerciseWorkingSetSample } from "@/lib/insights-data";
@@ -744,7 +745,7 @@ export function buildExerciseProgressReport(
   range: { from: string; to: string },
   profile: LifterProfile,
 ): ExerciseProgressReport {
-  const filtered = samples.filter((sample) => {
+  const filtered = omitCardioInsightSamples(samples).filter((sample) => {
     if (range.from && sample.performedOn < range.from) {
       return false;
     }

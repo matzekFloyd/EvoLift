@@ -1,3 +1,4 @@
+import { parseOptionalTargetDurationMinutes } from "@/lib/cardio-exercise";
 import type { ExerciseDraftRow } from "@/lib/workout-exercise-draft";
 
 const UUID_RE =
@@ -24,6 +25,7 @@ export type PlanExerciseInput = {
   targetWeightKg: number | null;
   baseWeightKg: number | null;
   notes: string | null;
+  targetDurationSeconds: number | null;
 };
 
 export type PlanDaySaveInput = {
@@ -60,6 +62,7 @@ function isBlankExerciseRow(row: ExerciseDraftRow): boolean {
     !row.targetReps.trim() &&
     !row.targetRepsMax.trim() &&
     !row.targetWeightKg.trim() &&
+    !row.targetDurationMinutes.trim() &&
     !row.notes.trim()
   );
 }
@@ -158,6 +161,11 @@ export function parsePlanExerciseDrafts(
       );
     }
 
+    const duration = parseOptionalTargetDurationMinutes(row.targetDurationMinutes);
+    if (!duration.ok) {
+      return fail(duration.message);
+    }
+
     exercises.push({
       exerciseId: row.exerciseId,
       targetSets,
@@ -166,6 +174,7 @@ export function parsePlanExerciseDrafts(
       targetWeightKg,
       baseWeightKg,
       notes: notes.length > 0 ? notes : null,
+      targetDurationSeconds: duration.seconds,
     });
   }
 
@@ -255,6 +264,14 @@ export function validatePlanSave(input: PlanSaveInput): string | null {
       }
       if (exercise.notes && exercise.notes.length > MAX_EXERCISE_NOTES_LENGTH) {
         return `Exercise notes cannot be longer than ${MAX_EXERCISE_NOTES_LENGTH} characters.`;
+      }
+      if (
+        exercise.targetDurationSeconds != null &&
+        (!Number.isInteger(exercise.targetDurationSeconds) ||
+          exercise.targetDurationSeconds <= 0 ||
+          exercise.targetDurationSeconds > 86400)
+      ) {
+        return "Please enter a valid target duration.";
       }
     }
   }

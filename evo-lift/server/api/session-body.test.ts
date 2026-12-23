@@ -52,6 +52,7 @@ describe("parseSessionExerciseList", () => {
         targetWeightKg: null,
         baseWeightKg: null,
         notes: null,
+        targetDurationSeconds: null,
       },
     ]);
     assert.deepEqual(
@@ -73,6 +74,7 @@ describe("parseSessionExerciseList", () => {
           targetWeightKg: 60,
           baseWeightKg: 0,
           notes: "pause",
+          targetDurationSeconds: null,
         },
       ],
     );

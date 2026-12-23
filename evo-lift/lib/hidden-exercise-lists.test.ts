@@ -83,6 +83,34 @@ describe("visible insight exercise sets", () => {
   it("keeps every sample when nothing is hidden", () => {
     assert.equal(visibleInsightExerciseSets(samples, new Set()).length, 2);
   });
+
+  it("leaves progress, comparisons, and estimated 1RM unchanged when a cardio sample is present", () => {
+    const withCardio = [
+      ...samples,
+      sample({
+        exerciseId: "ex-treadmill",
+        slug: "treadmill",
+        label: "Treadmill",
+        loadedKg: 999,
+        totalKg: 999,
+      }),
+    ];
+    const listed = visibleInsightExerciseSets(withCardio, new Set());
+    assert.deepEqual(
+      listed.map((row) => row.slug),
+      ["back-squat", "barbell-bench-press"],
+    );
+    const progress = buildExerciseProgressReport(listed, { from: "2026-01-01", to: "2026-03-01" }, NO_PROFILE);
+    assert.deepEqual(
+      progress.rows.map((row) => row.slug),
+      ["back-squat", "barbell-bench-press"],
+    );
+    const chart = buildInsightsCompoundE1rmSeries(listed);
+    assert.deepEqual(
+      chart.map((series) => series.shortLabel),
+      ["Barbell Back Squat", "Barbell Bench Press"],
+    );
+  });
 });
 
 describe("exercises list", () => {
