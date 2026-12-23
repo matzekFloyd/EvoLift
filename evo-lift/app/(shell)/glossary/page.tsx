@@ -17,12 +17,12 @@ const terms: Array<{ term: string; definition: ReactNode }> = [
   {
     term: "1RM",
     definition:
-      "A one-rep max: the heaviest weight for a single rep. EvoLift estimates it from working sets of 12 reps or fewer, using Total (kg), which includes base weight. On Assisted Dip and Assisted Pull-Up, the estimate uses bodyweight minus assistance when a bodyweight is logged on or before the session. On Dip, the estimate uses bodyweight plus added load when a bodyweight is logged on or before the session. A blank load counts as no added weight. Without that bodyweight, the session is not plotted. The estimate uses the Epley formula. It is not a tested max.",
+      "A one-rep max: the heaviest weight for a single rep. EvoLift estimates it from working sets of 12 reps or fewer, using Total (kg), which includes base weight. On Assisted Dip and Assisted Pull-Up, the estimate uses bodyweight minus assistance when a bodyweight is logged on or before the session. On Dip, the estimate uses bodyweight plus added load when a bodyweight is logged on or before the session. A blank load counts as no added weight. Without that bodyweight, the session is not plotted, and Insights progress follows assistance without showing an estimated 1RM. The estimate uses the Epley formula. It is not a tested max.",
   },
   {
     term: "Assistance (kg)",
     definition:
-      "On Assisted Dip and Assisted Pull-Up, the counterweight help you used. Enter it as a positive number (for example 7). Blank or 0 means unassisted bodyweight. It is not Loaded (kg). When a bodyweight is logged on or before the session, estimated 1RM and session volume use bodyweight minus assistance. Without that bodyweight, or when assistance is greater than it, those charts are not plotted for the session.",
+      "On Assisted Dip and Assisted Pull-Up, the counterweight help you used. Enter it as a positive number (for example 7). Blank or 0 means unassisted bodyweight. It is not Loaded (kg). When a bodyweight is logged on or before the session, estimated 1RM, session volume, and Insights progress use bodyweight minus assistance. Without that bodyweight, or when assistance is greater than it, those charts are not plotted for the session. Insights then follows assistance: less help, or more reps at the same assistance, counts as progress.",
   },
   {
     term: "Authenticator app",

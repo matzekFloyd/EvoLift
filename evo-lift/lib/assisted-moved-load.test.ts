@@ -31,7 +31,8 @@ describe("Assistance glossary", () => {
       glossary.indexOf('term: "Authenticator app"'),
     );
     assert.match(definition, /bodyweight minus assistance/);
-    assert.match(definition, /estimated 1RM and session volume/);
+    assert.match(definition, /estimated 1RM, session volume, and Insights progress/);
+    assert.match(definition, /less help, or more reps at the same assistance/);
     assert.doesNotMatch(definition, /not used for estimated 1RM or training volume/);
   });
 });

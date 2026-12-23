@@ -119,23 +119,139 @@ describe("buildExerciseProgressReport", () => {
     assert.equal(withCardio.overallLevel?.badge, withoutCardio.overallLevel?.badge);
   });
 
-  it("does not use assisted-dip or assisted-pull-up assistance as a strength estimate", () => {
+  it("scores assisted progress from bodyweight minus assistance", () => {
+    const profile: LifterProfile = {
+      ...NO_PROFILE,
+      bodyweightEntries: [{ loggedOn: "2026-01-01", bodyweightKg: 80 }],
+    };
+    const assisted = (
+      slug: "assisted-dip" | "assisted-pull-up",
+      sessionId: string,
+      performedOn: string,
+      assistanceKg: number,
+      reps: number,
+    ) =>
+      sample({
+        exerciseId: `ex-${slug}`,
+        slug,
+        label: slug === "assisted-dip" ? "Assisted Dip" : "Assisted Pull-Up",
+        sessionId,
+        performedOn,
+        reps,
+        loadedKg: assistanceKg,
+        totalKg: assistanceKg,
+      });
+
     for (const slug of ["assisted-dip", "assisted-pull-up"] as const) {
-      const label = slug === "assisted-dip" ? "Assisted Dip" : "Assisted Pull-Up";
-      const report = buildExerciseProgressReport(
+      const lessAssistance = buildExerciseProgressReport(
         [
-          sample({ slug, label, sessionId: "s0", performedOn: "2026-01-01", totalKg: 0, loadedKg: 0, reps: 8 }),
-          sample({ slug, label, sessionId: "s1", performedOn: "2026-01-01" }),
-          sample({ slug, label, sessionId: "s2", performedOn: "2026-01-20" }),
-          sample({ slug, label, sessionId: "s3", performedOn: "2026-02-10" }),
+          assisted(slug, "s1", "2026-01-01", 40, 8),
+          assisted(slug, "s2", "2026-01-15", 30, 8),
+          assisted(slug, "s3", "2026-02-01", 20, 8),
         ],
         RANGE,
-        NO_PROFILE,
+        profile,
       );
-      assert.equal(report.rows[0]?.read, "early");
-      assert.equal(report.rows[0]?.bestE1rmKg, null);
-      assert.match(report.rows[0]?.detail ?? "", /assistance, not the load/);
+      const latestMoved = estimateEpley1Rm(60, 8);
+      assert.equal(lessAssistance.rows[0]?.read, "ahead");
+      assert.equal(lessAssistance.rows[0]?.latestE1rmKg, latestMoved);
+      assert.notEqual(lessAssistance.rows[0]?.latestE1rmKg, estimateEpley1Rm(20, 8));
+      assert.ok((lessAssistance.rows[0]?.changeKg ?? 0) > 0);
+
+      const moreReps = buildExerciseProgressReport(
+        [
+          assisted(slug, "s1", "2026-01-01", 30, 6),
+          assisted(slug, "s2", "2026-01-15", 30, 8),
+          assisted(slug, "s3", "2026-02-01", 30, 10),
+        ],
+        RANGE,
+        profile,
+      );
+      assert.equal(moreReps.rows[0]?.read, "ahead");
+      assert.equal(moreReps.rows[0]?.latestE1rmKg, estimateEpley1Rm(50, 10));
+      assert.ok((moreReps.rows[0]?.changeKg ?? 0) > 0);
     }
+  });
+
+  it("uses the bodyweight on or before the session, not a later log", () => {
+    const report = buildExerciseProgressReport(
+      [
+        sample({
+          exerciseId: "ex-assisted-dip",
+          slug: "assisted-dip",
+          label: "Assisted Dip",
+          sessionId: "s1",
+          performedOn: "2026-01-01",
+          reps: 8,
+          loadedKg: 20,
+          totalKg: 20,
+        }),
+      ],
+      RANGE,
+      {
+        ...NO_PROFILE,
+        bodyweightEntries: [
+          { loggedOn: "2025-12-15", bodyweightKg: 80 },
+          { loggedOn: "2026-01-10", bodyweightKg: 90 },
+        ],
+      },
+    );
+    assert.equal(report.rows[0]?.latestE1rmKg, estimateEpley1Rm(60, 8));
+    assert.notEqual(report.rows[0]?.latestE1rmKg, estimateEpley1Rm(70, 8));
+  });
+
+  it("tracks assistance when no bodyweight is logged, and does not show that assistance as 1RM", () => {
+    const assisted = (sessionId: string, performedOn: string, assistanceKg: number, reps: number) =>
+      sample({
+        exerciseId: "ex-assisted-dip",
+        slug: "assisted-dip",
+        label: "Assisted Dip",
+        sessionId,
+        performedOn,
+        reps,
+        loadedKg: assistanceKg,
+        totalKg: assistanceKg,
+      });
+
+    const lessAssistance = buildExerciseProgressReport(
+      [
+        assisted("s1", "2026-01-01", 40, 8),
+        assisted("s2", "2026-01-15", 30, 8),
+        assisted("s3", "2026-02-01", 20, 8),
+      ],
+      RANGE,
+      NO_PROFILE,
+    );
+    assert.equal(lessAssistance.rows[0]?.read, "ahead");
+    assert.equal(lessAssistance.rows[0]?.latestE1rmKg, null);
+    assert.equal(lessAssistance.rows[0]?.bestE1rmKg, null);
+    assert.equal(lessAssistance.rows[0]?.changeKg, null);
+    assert.match(lessAssistance.rows[0]?.detail ?? "", /No bodyweight is logged/);
+    assert.match(lessAssistance.rows[0]?.detail ?? "", /pace follows assistance/);
+
+    const moreReps = buildExerciseProgressReport(
+      [
+        assisted("s1", "2026-01-01", 30, 6),
+        assisted("s2", "2026-01-15", 30, 8),
+        assisted("s3", "2026-02-01", 30, 10),
+      ],
+      RANGE,
+      NO_PROFILE,
+    );
+    assert.equal(moreReps.rows[0]?.read, "ahead");
+    assert.equal(moreReps.rows[0]?.latestE1rmKg, null);
+
+    const moreAssistance = buildExerciseProgressReport(
+      [
+        assisted("s1", "2026-01-01", 20, 8),
+        assisted("s2", "2026-01-15", 30, 8),
+        assisted("s3", "2026-02-01", 40, 8),
+      ],
+      RANGE,
+      NO_PROFILE,
+    );
+    assert.equal(moreAssistance.rows[0]?.read, "down");
+    assert.equal(moreAssistance.rows[0]?.latestE1rmKg, null);
   });
 
   it("grades a published lift when sex, age, and bodyweight are present", () => {
