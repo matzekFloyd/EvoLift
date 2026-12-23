@@ -1,4 +1,5 @@
 import { isAssistanceExercise } from "@/lib/assistance-exercise";
+import { assistedMovedLoadKg } from "@/lib/assisted-moved-load";
 import { omitCardioInsightSamples } from "@/lib/cardio-exercise";
 import type { ProfileSex } from "@/lib/body-metrics";
 import { bodyweightOnOrBefore, type BodyweightLogEntry } from "@/lib/bodyweight-log";
@@ -161,6 +162,49 @@ type SessionPeak = {
   performedOn: string;
   e1rmKg: number;
 };
+
+/**
+ * Without a logged bodyweight, invert assistance so less help ranks higher.
+ * 200 kg sits above typical machine stacks. The value is only used for pace, never shown as 1RM.
+ */
+function assistancePaceLoadKg(assistanceKg: number): number {
+  const assistance = Number.isFinite(assistanceKg) && assistanceKg > 0 ? assistanceKg : 0;
+  return Math.max(1, 200 - assistance);
+}
+
+function assistanceKgOnSample(sample: ExerciseWorkingSetSample): number {
+  return Number.isFinite(sample.loadedKg) ? sample.loadedKg : sample.totalKg;
+}
+
+type AssistedProgressSamples = {
+  samples: ExerciseWorkingSetSample[];
+  /** True when no session has a bodyweight on or before its date. */
+  assistanceFallback: boolean;
+};
+
+function samplesForAssistedProgress(
+  exerciseSamples: ExerciseWorkingSetSample[],
+  profile: LifterProfile,
+): AssistedProgressSamples {
+  const effective: ExerciseWorkingSetSample[] = [];
+  for (const sample of exerciseSamples) {
+    const bodyweightKg = bodyweightOnOrBefore(profile.bodyweightEntries, sample.performedOn);
+    const movedKg = assistedMovedLoadKg(bodyweightKg, assistanceKgOnSample(sample));
+    if (movedKg != null && movedKg > 0) {
+      effective.push({ ...sample, totalKg: movedKg });
+    }
+  }
+  if (effective.length > 0) {
+    return { samples: effective, assistanceFallback: false };
+  }
+  return {
+    samples: exerciseSamples.map((sample) => ({
+      ...sample,
+      totalKg: assistancePaceLoadKg(assistanceKgOnSample(sample)),
+    })),
+    assistanceFallback: true,
+  };
+}
 
 function sessionPeaks(samples: ExerciseWorkingSetSample[]): SessionPeak[] {
   const bySession = new Map<string, SessionPeak>();
@@ -765,7 +809,11 @@ export function buildExerciseProgressReport(
   const rows: ExerciseProgressRow[] = [];
   for (const [exerciseId, exerciseSamples] of byExercise) {
     const first = exerciseSamples[0];
-    const peaks = sessionPeaks(exerciseSamples);
+    const assisted = isAssistanceExercise(first.slug);
+    const prepared = assisted
+      ? samplesForAssistedProgress(exerciseSamples, profile)
+      : { samples: exerciseSamples, assistanceFallback: false };
+    const peaks = sessionPeaks(prepared.samples);
     if (peaks.length === 0) {
       continue;
     }
@@ -777,22 +825,6 @@ export function buildExerciseProgressReport(
     const monthly = steadyMonthlyGainKg(first.slug);
     const expectedKg = monthly * (spanDays / 30.44);
     const sessionCount = peaks.length;
-
-    if (isAssistanceExercise(first.slug)) {
-      rows.push({
-        exerciseId,
-        slug: first.slug,
-        label: first.label,
-        sessionCount,
-        latestE1rmKg: latest.e1rmKg,
-        bestE1rmKg: null,
-        bestPerformedOn: null,
-        changeKg: null,
-        read: "early",
-        detail: `${first.label} logs the assistance, not the load, so this weight is not used for progress or comparisons.`,
-      });
-      continue;
-    }
 
     let read: ProgressRead = "early";
     if (sessionCount >= MIN_SESSIONS && spanDays >= MIN_SPAN_DAYS) {
@@ -810,7 +842,14 @@ export function buildExerciseProgressReport(
     const bestClause =
       best.e1rmKg > latest.e1rmKg + 1 ? `Best in this range was ${formatKg(best.e1rmKg)}.` : "";
     let detail: string;
-    if (read === "early") {
+    if (prepared.assistanceFallback) {
+      const fallbackLead =
+        "No bodyweight is logged, so pace follows assistance. Less assistance, or more reps at the same assistance, counts as progress.";
+      detail =
+        read === "early"
+          ? `${sessionCount} session${sessionCount === 1 ? "" : "s"}. ${fallbackLead}`
+          : fallbackLead;
+    } else if (read === "early") {
       detail = `${sessionCount} session${sessionCount === 1 ? "" : "s"} with an estimated 1RM.`;
     } else if (read === "down") {
       detail = bestClause;
@@ -825,10 +864,10 @@ export function buildExerciseProgressReport(
       slug: first.slug,
       label: first.label,
       sessionCount,
-      latestE1rmKg: latest.e1rmKg,
-      bestE1rmKg: best.e1rmKg,
-      bestPerformedOn: best.performedOn,
-      changeKg,
+      latestE1rmKg: prepared.assistanceFallback ? null : latest.e1rmKg,
+      bestE1rmKg: prepared.assistanceFallback ? null : best.e1rmKg,
+      bestPerformedOn: prepared.assistanceFallback ? null : best.performedOn,
+      changeKg: prepared.assistanceFallback ? null : changeKg,
       read,
       detail,
     });
