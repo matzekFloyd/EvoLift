@@ -83,3 +83,9 @@ export const ExerciseSessionVolumeChart = dynamic(
     ),
   { loading: chartPlaceholder(EXERCISE_CHART_HEIGHT_CLASS) },
 );
+
+export const CardioSessionChart = dynamic(
+  () =>
+    import("@/app/components/cardio-session-chart").then((mod) => mod.CardioSessionChart),
+  { loading: chartPlaceholder("h-44 w-full sm:h-56") },
+);
