@@ -7,6 +7,7 @@ import {
   compoundE1rmChartText,
   exerciseE1rmChartText,
   exerciseVolumeChartText,
+  cardioSessionChartText,
   exerciseWeightChartText,
   heatmapActivityChartText,
   insightsWeeklyChartText,
@@ -15,6 +16,7 @@ import {
 import type { ExerciseSessionE1rmChartPoint } from "@/lib/exercise-session-e1rm-chart";
 import type { ExerciseSessionVolumeChartPoint } from "@/lib/exercise-session-volume-chart";
 import type { ExerciseSessionWeightChartPoint } from "@/lib/exercise-session-weight-chart";
+import type { CardioSessionChartPoint } from "@/lib/cardio-session-chart";
 
 const componentsDir = dirname(fileURLToPath(import.meta.url));
 
@@ -147,6 +149,36 @@ describe("exercise chart text alternatives", () => {
     ]);
     assert.equal(volume.caption, "Session volume (kg) by session");
     assert.equal(volume.rows[0]?.cells.volume, "1500.5");
+  });
+
+  it("lists cardio distance with speed and pace", () => {
+    const model = cardioSessionChartText(
+      [
+        {
+          sessionId: "s1",
+          performedOn: "2026-10-14",
+          sessionCreatedAt: "2026-10-14T10:00:00Z",
+          xKey: "2026-10-14T10:00:00Z",
+          xTickLabel: "Oct 14",
+          durationSeconds: 1800,
+          durationMinutes: 30,
+          distanceKm: 5,
+          rpe: null,
+          avgHeartRateBpm: null,
+          speedKmh: 10,
+          paceMinPerKm: 6,
+        } satisfies CardioSessionChartPoint,
+      ],
+      "distance",
+    );
+    assert.equal(model.caption, "Distance (km) by session");
+    assert.deepEqual(
+      model.columns.map((column) => column.label),
+      ["Session", "Distance (km)", "Speed (km/h)", "Pace (min/km)"],
+    );
+    assert.equal(model.rows[0]?.cells.value, "5");
+    assert.equal(model.rows[0]?.cells.speed, "10");
+    assert.equal(model.rows[0]?.cells.pace, "6:00");
   });
 });
 
@@ -293,6 +325,7 @@ describe("chart text alternative wiring", () => {
     "exercise-session-volume-chart.tsx",
     "insights-weekly-volume-chart.tsx",
     "insights-compound-e1rm-chart.tsx",
+    "cardio-session-chart.tsx",
   ];
 
   it("gives each chart a data table and does not use the SVG as the text alternative", () => {

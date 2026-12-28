@@ -19,9 +19,26 @@ export type CardioHistorySessionMeta = {
 export type CardioHistoryRow = {
   sessionId: string;
   performedOn: string;
+  sessionCreatedAt: string;
   line: string;
   notes: string | null;
+  durationSeconds: number;
+  durationMinutes: number;
+  distanceKm: number | null;
+  rpe: number | null;
+  avgHeartRateBpm: number | null;
 };
+
+/** Sessions whose date falls in the inclusive From–To range. */
+export function filterCardioHistoryRows(
+  rows: readonly CardioHistoryRow[],
+  filters: { from: string; to: string },
+): CardioHistoryRow[] {
+  return rows.filter((row) => {
+    const day = row.performedOn.slice(0, 10);
+    return day >= filters.from && day <= filters.to;
+  });
+}
 
 /**
  * Newest sessions first. The session on screen can be left out.
@@ -72,10 +89,27 @@ export function buildCardioHistoryRows(input: {
     rows: visible.map(([sessionId, session]) => ({
       sessionId,
       performedOn: session.performedOn,
+      sessionCreatedAt: session.createdAt,
       line: formatCardioSummary(input.exerciseName, session.entry),
       notes: session.entry.notes?.trim() ? session.entry.notes.trim() : null,
+      durationSeconds: session.entry.durationSeconds,
+      durationMinutes: session.entry.durationSeconds / 60,
+      distanceKm: distanceKmFromMeters(session.entry.distanceMeters),
+      rpe: session.entry.rpe,
+      avgHeartRateBpm: session.entry.avgHeartRateBpm,
     })),
   };
+}
+
+function distanceKmFromMeters(distanceMeters: number | string | null): number | null {
+  if (distanceMeters == null || distanceMeters === "") {
+    return null;
+  }
+  const meters = typeof distanceMeters === "number" ? distanceMeters : Number(distanceMeters);
+  if (!Number.isFinite(meters) || meters <= 0) {
+    return null;
+  }
+  return meters / 1000;
 }
 
 /** Earlier cardio logs for one exercise, newest first. */

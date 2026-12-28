@@ -20,6 +20,8 @@ type ExerciseFiltersSectionProps = {
   /** Same calendar day used for the 12-week opening range, so a preset matches those dates. */
   presetToday: Date;
   onCommit: (patch: ExerciseFiltersPatch) => void;
+  /** Strength counts sets. Cardio counts sessions. */
+  countNoun?: "sets" | "sessions";
 };
 
 export function ExerciseFiltersSection({
@@ -33,12 +35,13 @@ export function ExerciseFiltersSection({
   clearRange,
   presetToday,
   onCommit,
+  countNoun = "sets",
 }: ExerciseFiltersSectionProps) {
   return (
     <div className={panelInsetClass("flex flex-col gap-3 p-3 sm:p-4")}>
       <p className="text-xs text-zinc-600">
         Showing <span className="font-medium text-zinc-800">{shownCount}</span> of{" "}
-        <span className="font-medium text-zinc-800">{totalCount}</span> sets
+        <span className="font-medium text-zinc-800">{totalCount}</span> {countNoun}
       </p>
       <div className="flex flex-col gap-2">
         <DateRangeFields

@@ -2,6 +2,15 @@ import type { ExerciseSessionE1rmChartPoint } from "@/lib/exercise-session-e1rm-
 import type { ExerciseSessionVolumeChartPoint } from "@/lib/exercise-session-volume-chart";
 import type { ExerciseSessionWeightChartPoint } from "@/lib/exercise-session-weight-chart";
 import {
+  CARDIO_CHART_METRIC_LABEL,
+  cardioChartMetricValue,
+  formatCardioChartNumber,
+  formatCardioPace,
+  formatCardioSpeed,
+  type CardioChartMetric,
+  type CardioSessionChartPoint,
+} from "@/lib/cardio-session-chart";
+import {
   activityIntensity,
   activityIntensityLabel,
 } from "@/lib/workout-activity-summary";
@@ -167,6 +176,39 @@ export function exerciseE1rmChartText(
         e1rm: kg(point.e1rmKg),
       },
     })),
+  };
+}
+
+export function cardioSessionChartText(
+  points: readonly CardioSessionChartPoint[],
+  metric: CardioChartMetric,
+): ChartTextAlternativeModel {
+  const valueLabel = CARDIO_CHART_METRIC_LABEL[metric];
+  const includePace = metric === "distance";
+  return {
+    caption: `${valueLabel} by session`,
+    columns: [
+      { key: "session", label: "Session" },
+      { key: "value", label: valueLabel },
+      ...(includePace
+        ? [
+            { key: "speed", label: "Speed (km/h)" },
+            { key: "pace", label: "Pace (min/km)" },
+          ]
+        : []),
+    ],
+    rows: points.map((point) => {
+      const value = cardioChartMetricValue(point, metric);
+      return {
+        key: point.sessionId,
+        cells: {
+          session: point.xTickLabel,
+          value: value == null ? "Not plotted" : formatCardioChartNumber(value),
+          speed: point.speedKmh == null ? "" : formatCardioSpeed(point.speedKmh).replace(" km/h", ""),
+          pace: point.paceMinPerKm == null ? "" : formatCardioPace(point.paceMinPerKm).replace(" min/km", ""),
+        },
+      };
+    }),
   };
 }
 

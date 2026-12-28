@@ -10,8 +10,14 @@ import {
 } from "@/app/components/content-placeholder-layout";
 import { externalLoadFieldLabel, isAssistanceExercise } from "@/lib/assistance-exercise";
 import { exerciseHistoryEmptyMessage, isCardioExerciseSlug } from "@/lib/cardio-exercise";
-import { loadCardioHistoryRows, type CardioHistoryRow } from "@/lib/cardio-history";
+import {
+  filterCardioHistoryRows,
+  loadCardioHistoryRows,
+  type CardioHistoryRow,
+} from "@/lib/cardio-history";
+import { buildCardioSessionChartPoints } from "@/lib/cardio-session-chart";
 import { CardioHistorySection } from "@/app/exercises/[slug]/cardio-history-section";
+import { CardioChartSection } from "@/app/exercises/[slug]/cardio-chart-section-loader";
 import { isBodyweightPlusLoadExercise } from "@/lib/bodyweight-plus-load";
 import {
   historyPageCount,
@@ -167,6 +173,7 @@ function ExerciseDetailPageContent() {
     setTrackedSlug(slug);
     const userId = rememberedUserId();
     const nextHistory = slug && userId ? peekOpenedExerciseHistory(userId, slug) : null;
+    setCardioRows([]);
     if (nextHistory) {
       setExerciseLabel(nextHistory.label);
       setHistoryRows(nextHistory.rows);
@@ -448,7 +455,7 @@ function ExerciseDetailPageContent() {
     let isMounted = true;
 
     async function loadInsight() {
-      if (!slug) {
+      if (!slug || isCardioExerciseSlug(slug)) {
         return;
       }
       const session = await getBrowserAuthSession();
@@ -507,12 +514,16 @@ function ExerciseDetailPageContent() {
 
   /** “Clear filters” uses the full span of loaded sets for this exercise (not the 12-week landing default). */
   const fullHistoryClearDateRange = useMemo(
-    () => computeFullHistoryClearDateRange(historyRows, getTodayYyyyMmDd()),
-    [historyRows],
+    () =>
+      computeFullHistoryClearDateRange(
+        isCardioExerciseSlug(slug) ? cardioRows : historyRows,
+        getTodayYyyyMmDd(),
+      ),
+    [cardioRows, historyRows, slug],
   );
 
   const isExerciseFiltersFullyCleared =
-    !filterState.hideWarmups &&
+    (isCardioExerciseSlug(slug) || !filterState.hideWarmups) &&
     filterState.from === fullHistoryClearDateRange.from &&
     filterState.to === fullHistoryClearDateRange.to;
 
@@ -534,6 +545,20 @@ function ExerciseDetailPageContent() {
         hideWarmups: filterState.hideWarmups,
       }),
     [historyRows, filterState.from, filterState.to, filterState.hideWarmups],
+  );
+
+  const filteredCardioRows = useMemo(
+    () =>
+      filterCardioHistoryRows(cardioRows, {
+        from: filterState.from,
+        to: filterState.to,
+      }),
+    [cardioRows, filterState.from, filterState.to],
+  );
+
+  const cardioChartPoints = useMemo(
+    () => buildCardioSessionChartPoints(filteredCardioRows),
+    [filteredCardioRows],
   );
 
   const hasWarmupSets = useMemo(() => historyRows.some((row) => row.isWarmup), [historyRows]);
@@ -661,7 +686,29 @@ function ExerciseDetailPageContent() {
           cardioRows.length === 0 ? (
             <p className="text-sm text-zinc-600">{exerciseHistoryEmptyMessage(slug ?? "")}</p>
           ) : (
-            <CardioHistorySection rows={cardioRows} />
+            <div className="flex flex-col gap-4">
+              <ExerciseFiltersSection
+                shownCount={filteredCardioRows.length}
+                totalCount={cardioRows.length}
+                from={filterState.from}
+                to={filterState.to}
+                hideWarmups={false}
+                hasWarmupSets={false}
+                isFullyCleared={isExerciseFiltersFullyCleared}
+                clearRange={fullHistoryClearDateRange}
+                presetToday={presetToday}
+                onCommit={commitExerciseFilters}
+                countNoun="sessions"
+              />
+              {filteredCardioRows.length === 0 ? (
+                <p className="text-sm text-zinc-600">No cardio sessions match the current filters.</p>
+              ) : (
+                <>
+                  <CardioChartSection points={cardioChartPoints} />
+                  <CardioHistorySection rows={filteredCardioRows} />
+                </>
+              )}
+            </div>
           )
         ) : historyRows.length === 0 ? (
           <p className="text-sm text-zinc-600">
