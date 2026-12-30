@@ -147,6 +147,43 @@ describe("loadMilestoneWorkingSets", () => {
     ]);
   });
 
+  it("leaves out working sets from a skipped exercise", async () => {
+    const sets = await loadMilestoneWorkingSets(
+      setsClient({
+        exercises: [
+          { id: "se-1", exercise_id: "squat", base_weight_kg: 20, session_id: "session-1", not_done: false },
+          { id: "se-skip", exercise_id: "squat", base_weight_kg: 20, session_id: "session-skip", not_done: true },
+        ],
+        sessions: [
+          { id: "session-1", performed_on: "2026-10-14", created_at: "2026-10-14T09:00:00Z" },
+          { id: "session-skip", performed_on: "2026-10-10", created_at: "2026-10-10T09:00:00Z" },
+        ],
+        sets: [
+          {
+            session_exercise_id: "se-1",
+            reps: 5,
+            weight_kg: 60,
+            is_warmup: false,
+            performed_at: "2026-10-14T12:00:00Z",
+          },
+          {
+            session_exercise_id: "se-skip",
+            reps: 5,
+            weight_kg: 100,
+            is_warmup: false,
+            performed_at: "2026-10-10T12:00:00Z",
+          },
+        ],
+      }) as never,
+      ["squat"],
+      "user-1",
+    );
+    assert.deepEqual(
+      sets.map((set) => set.performedOn),
+      ["2026-10-14"],
+    );
+  });
+
   it("reports a failed read", async () => {
     await assert.rejects(
       () =>

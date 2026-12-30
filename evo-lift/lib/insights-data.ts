@@ -4,6 +4,7 @@ import { latestBodyweightEntry, type BodyweightLogEntry } from "@/lib/bodyweight
 import { getDefaultDateRange } from "@/lib/session-date";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAllPages, fetchInChunks } from "@/lib/supabase/chunked-query";
+import { isSkippedSessionExercise } from "@/lib/skipped-exercise-logs";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type InsightsRange = "4w" | "12w" | "6m" | "all";
@@ -105,6 +106,7 @@ type SessionExerciseDetailRow = {
   session_id: string;
   exercise_id: string;
   base_weight_kg: number | null;
+  not_done: boolean;
 };
 
 type HistorySetRow = {
@@ -260,15 +262,18 @@ export async function loadInsightsHistory(
       (chunk, from, to) =>
         client
           .from("workout_session_exercises")
-          .select("id, session_id, exercise_id, base_weight_kg")
+          .select("id, session_id, exercise_id, base_weight_kg, not_done")
           .in("session_id", chunk)
+          .eq("not_done", false)
           .order("id", { ascending: true })
           .range(from, to),
     );
     if (sessionExercisesError) {
       throw new Error(`Could not load session exercises: ${sessionExercisesError.message}`);
     }
-    const sessionExercises = sessionExercisesData as SessionExerciseDetailRow[];
+    const sessionExercises = (sessionExercisesData as SessionExerciseDetailRow[]).filter(
+      (row) => !isSkippedSessionExercise(row),
+    );
     const sessionExerciseIds = sessionExercises.map((row) => row.id);
     const exerciseBySessionExerciseId = new Map(sessionExercises.map((row) => [row.id, row]));
 
