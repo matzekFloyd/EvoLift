@@ -129,6 +129,7 @@ export async function loadPlanInsights(
       const slug = sessionExercise ? slugById.get(sessionExercise.exercise_id) : undefined;
       if (
         !sessionExercise ||
+        sessionExercise.not_done ||
         !sessionId ||
         !slug ||
         isCardioExerciseSlug(slug) ||

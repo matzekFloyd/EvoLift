@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatMilestoneTarget } from "@/lib/milestone-progress";
 import { fetchAllPages, fetchInChunks } from "@/lib/supabase/chunked-query";
 import type { Database } from "@/lib/supabase/database.types";
+import { isSkippedSessionExercise } from "@/lib/skipped-exercise-logs";
 import { fetchWorkoutSessionsByIds } from "@/lib/workout-sessions-by-ids";
 
 type Client = SupabaseClient<Database>;
@@ -46,8 +47,9 @@ export async function loadExerciseHistory(
   const { data: sessionExercises, error: sessionExercisesError } = await fetchAllPages((from, to) =>
     client
       .from("workout_session_exercises")
-      .select("id, session_id, base_weight_kg, notes")
+      .select("id, session_id, base_weight_kg, notes, not_done")
       .eq("exercise_id", exercise.id)
+      .eq("not_done", false)
       .order("id", { ascending: true })
       .range(from, to),
   );
@@ -55,13 +57,14 @@ export async function loadExerciseHistory(
     throw new Error("Could not load exercise sessions.");
   }
 
-  const sessionIds = [...new Set(sessionExercises.map((row) => row.session_id))];
+  const keptSessionExercises = sessionExercises.filter((row) => !isSkippedSessionExercise(row));
+  const sessionIds = [...new Set(keptSessionExercises.map((row) => row.session_id))];
   const baseBySessionExercise = new Map(
-    sessionExercises.map((row) => [row.id, row.base_weight_kg == null ? 0 : Number(row.base_weight_kg)]),
+    keptSessionExercises.map((row) => [row.id, row.base_weight_kg == null ? 0 : Number(row.base_weight_kg)]),
   );
-  const sessionIdBySessionExercise = new Map(sessionExercises.map((row) => [row.id, row.session_id]));
+  const sessionIdBySessionExercise = new Map(keptSessionExercises.map((row) => [row.id, row.session_id]));
   const noteBySessionExercise = new Map(
-    sessionExercises.map((row) => [row.id, row.notes?.trim() ? row.notes.trim() : null]),
+    keptSessionExercises.map((row) => [row.id, row.notes?.trim() ? row.notes.trim() : null]),
   );
 
   const sessionsResult =
@@ -79,7 +82,7 @@ export async function loadExerciseHistory(
     ]),
   );
 
-  const ownedSessionExerciseIds = sessionExercises
+  const ownedSessionExerciseIds = keptSessionExercises
     .filter((row) => sessionMeta.has(row.session_id))
     .map((row) => row.id);
   const setsResult =

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatMilestoneTarget, type MilestoneType } from "@/lib/milestone-progress";
 import { fetchInChunks } from "@/lib/supabase/chunked-query";
 import type { Database } from "@/lib/supabase/database.types";
+import { isSkippedSessionExercise } from "@/lib/skipped-exercise-logs";
 import { fetchWorkoutSessionsByIds } from "@/lib/workout-sessions-by-ids";
 
 type Client = SupabaseClient<Database>;
@@ -174,8 +175,9 @@ export async function loadGoalReachedSessionDates(
     (chunk, from, to) =>
       client
         .from("workout_session_exercises")
-        .select("id, exercise_id, session_id")
+        .select("id, exercise_id, session_id, not_done")
         .in("id", chunk)
+        .eq("not_done", false)
         .order("id", { ascending: true })
         .range(from, to),
   );
@@ -193,7 +195,11 @@ export async function loadGoalReachedSessionDates(
     return reachedGoalLabelsBySessionDate(goals, []);
   }
 
-  const sessionExerciseById = new Map(sessionExerciseRows.map((row) => [row.id, row]));
+  const sessionExerciseById = new Map(
+    sessionExerciseRows
+      .filter((row) => !isSkippedSessionExercise(row))
+      .map((row) => [row.id, row]),
+  );
   const performedOnBySessionId = new Map(
     sessionRows.map((row) => [row.id, row.performed_on.slice(0, 10)]),
   );

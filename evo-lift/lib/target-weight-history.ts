@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TargetWeightHistorySet } from "@/lib/target-weight-suggestion";
 import { fetchAllPages, fetchInChunks } from "@/lib/supabase/chunked-query";
 import type { Database } from "@/lib/supabase/database.types";
+import { isSkippedSessionExercise } from "@/lib/skipped-exercise-logs";
 import { fetchWorkoutSessionsByIds } from "@/lib/workout-sessions-by-ids";
 
 type Client = SupabaseClient<Database>;
@@ -11,6 +12,7 @@ type SessionExerciseHistoryRow = {
   session_id: string;
   target_weight_kg: number | null;
   target_reps: number | null;
+  not_done: boolean;
 };
 
 type SetHistoryRow = {
@@ -43,19 +45,21 @@ export async function loadTargetWeightHistory(
     (from, to) =>
       client
         .from("workout_session_exercises")
-        .select("id, session_id, target_weight_kg, target_reps")
+        .select("id, session_id, target_weight_kg, target_reps, not_done")
         .eq("exercise_id", exerciseId)
+        .eq("not_done", false)
         .order("id", { ascending: true })
         .range(from, to),
   );
   if (sessionExercisesError) {
     throw new Error("Could not load recent working sets.");
   }
-  if (sessionExerciseRows.length === 0) {
+  const keptExercises = sessionExerciseRows.filter((row) => !isSkippedSessionExercise(row));
+  if (keptExercises.length === 0) {
     return [];
   }
 
-  const sessionIds = [...new Set(sessionExerciseRows.map((row) => row.session_id))];
+  const sessionIds = [...new Set(keptExercises.map((row) => row.session_id))];
   const { data: sessionRows, error: sessionsError } = await fetchWorkoutSessionsByIds(
     client,
     sessionIds,
@@ -66,7 +70,7 @@ export async function loadTargetWeightHistory(
   }
 
   const sessionById = new Map(sessionRows.map((row) => [row.id, row]));
-  const ownedExercises = sessionExerciseRows.filter((row) => sessionById.has(row.session_id));
+  const ownedExercises = keptExercises.filter((row) => sessionById.has(row.session_id));
   if (ownedExercises.length === 0) {
     return [];
   }
