@@ -106,4 +106,45 @@ describe("loadGoalReachedSessionDates", () => {
       "2026-10-13": "Barbell Back Squat (100 kg × 5 reps)",
     });
   });
+
+  it("does not use a skipped exercise to date a reached goal", async () => {
+    const client = queryClient({
+      strength_milestones: {
+        data: [
+          {
+            exercise_id: "squat",
+            milestone_type: "absolute",
+            target_weight_kg: 100,
+            bodyweight_multiple: null,
+            min_reps: 5,
+            achieved_at: "2026-10-14T12:00:00Z",
+          },
+        ],
+        error: null,
+      },
+      workout_sets: {
+        data: [{ performed_at: "2026-10-14T12:00:00Z", session_exercise_id: "se-skip" }],
+        error: null,
+      },
+      workout_session_exercises: {
+        data: [{ id: "se-skip", exercise_id: "squat", session_id: "session-1", not_done: true }],
+        error: null,
+      },
+      workout_sessions: {
+        data: [{ id: "session-1", performed_on: "2026-10-13" }],
+        error: null,
+      },
+      exercises: {
+        data: [{ id: "squat", slug: "back-squat" }],
+        error: null,
+      },
+      exercise_translations: {
+        data: [{ exercise_id: "squat", name: "Barbell Back Squat" }],
+        error: null,
+      },
+    });
+    assert.deepEqual(await loadGoalReachedSessionDates(client as never, "user-1"), {
+      "2026-10-14": "Barbell Back Squat (100 kg × 5 reps)",
+    });
+  });
 });

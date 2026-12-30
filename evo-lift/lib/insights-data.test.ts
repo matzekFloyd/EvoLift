@@ -51,7 +51,7 @@ function historyTables() {
       error: null,
     },
     workout_session_exercises: {
-      data: [{ id: "se-1", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20 }],
+      data: [{ id: "se-1", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20, not_done: false }],
       error: null,
     },
     workout_sets: {
@@ -128,8 +128,8 @@ describe("insights history", () => {
     };
     tables.workout_session_exercises = {
       data: [
-        { id: "se-1", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20 },
-        { id: "se-earlier", session_id: "session-earlier", exercise_id: "ex-1", base_weight_kg: 20 },
+        { id: "se-1", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20, not_done: false },
+        { id: "se-earlier", session_id: "session-earlier", exercise_id: "ex-1", base_weight_kg: 20, not_done: false },
       ],
       error: null,
     };
@@ -183,8 +183,8 @@ describe("insights history", () => {
     const tables = historyTables();
     tables.workout_session_exercises = {
       data: [
-        { id: "se-1", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20 },
-        { id: "se-cardio", session_id: "session-1", exercise_id: "ex-cardio", base_weight_kg: 0 },
+        { id: "se-1", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20, not_done: false },
+        { id: "se-cardio", session_id: "session-1", exercise_id: "ex-cardio", base_weight_kg: 0, not_done: false },
       ],
       error: null,
     };
@@ -221,6 +221,31 @@ describe("insights history", () => {
       history.exerciseSets.map((sample) => sample.slug),
       ["deadlift"],
     );
+  });
+
+  it("leaves skipped exercises out of volume and set counts", async () => {
+    const tables = historyTables();
+    tables.workout_session_exercises = {
+      data: [
+        { id: "se-1", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20, not_done: false },
+        { id: "se-skip", session_id: "session-1", exercise_id: "ex-1", base_weight_kg: 20, not_done: true },
+      ],
+      error: null,
+    };
+    tables.workout_sets = {
+      data: [
+        { session_exercise_id: "se-1", reps: 5, weight_kg: 40, is_warmup: true },
+        { session_exercise_id: "se-1", reps: 5, weight_kg: 60, is_warmup: false },
+        { session_exercise_id: "se-skip", reps: 5, weight_kg: 100, is_warmup: false },
+      ],
+      error: null,
+    };
+    const { client } = queryClient(tables);
+    const history = await loadInsightsHistory(client as never, "user-1", WINDOW);
+    assert.deepEqual(history.activity, [
+      { date: "2026-10-12", workouts: 1, sets: 2, loadedKg: 500 },
+    ]);
+    assert.equal(history.exerciseSets.length, 1);
   });
 
   it("names the failed query", async () => {

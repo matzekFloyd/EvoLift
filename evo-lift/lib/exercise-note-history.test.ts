@@ -1,6 +1,35 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { latestPreviousExerciseNote, type ExerciseNoteHistoryRow } from "./exercise-note-history";
+import {
+  latestPreviousExerciseNote,
+  loadExerciseNoteHistory,
+  type ExerciseNoteHistoryRow,
+} from "./exercise-note-history";
+
+function noteHistoryClient(options: {
+  auth?: { data: { user: { id: string } | null }; error: { message: string } | null };
+  tables?: Record<string, { data: unknown; error: { message: string } | null }>;
+}) {
+  return {
+    auth: {
+      getUser: () => Promise.resolve(options.auth ?? { data: { user: null }, error: null }),
+    },
+    from(table: string) {
+      const result = options.tables?.[table] ?? { data: [], error: null };
+      const builder: Record<string, unknown> = {};
+      const chain = () => builder;
+      for (const name of ["select", "eq", "order", "in", "range"]) {
+        builder[name] = chain;
+      }
+      builder.then = (onFulfilled: (value: unknown) => unknown) => Promise.resolve(result).then(onFulfilled);
+      return builder;
+    },
+    rpc(name: string) {
+      assert.equal(name, "workout_sessions_by_ids");
+      return Promise.resolve(options.tables?.workout_sessions ?? { data: [], error: null });
+    },
+  };
+}
 
 function row(
   overrides: Partial<ExerciseNoteHistoryRow> & Pick<ExerciseNoteHistoryRow, "sessionId" | "notes">,
@@ -96,6 +125,37 @@ describe("latestPreviousExerciseNote", () => {
         current,
       ),
       null,
+    );
+  });
+});
+
+describe("loadExerciseNoteHistory", () => {
+  it("leaves out the note from a skipped exercise", async () => {
+    const rows = await loadExerciseNoteHistory(
+      noteHistoryClient({
+        auth: { data: { user: { id: "user-1" } }, error: null },
+        tables: {
+          workout_session_exercises: {
+            data: [
+              { session_id: "session-1", notes: "Seat 4", not_done: false },
+              { session_id: "session-skip", notes: "Should stay hidden", not_done: true },
+            ],
+            error: null,
+          },
+          workout_sessions: {
+            data: [
+              { id: "session-1", performed_on: "2026-10-14", created_at: "2026-10-14T09:00:00Z" },
+              { id: "session-skip", performed_on: "2026-10-10", created_at: "2026-10-10T09:00:00Z" },
+            ],
+            error: null,
+          },
+        },
+      }) as never,
+      "squat",
+    );
+    assert.deepEqual(
+      rows.map((row) => row.notes),
+      ["Seat 4"],
     );
   });
 });
