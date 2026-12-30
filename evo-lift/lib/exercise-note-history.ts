@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAllPages } from "@/lib/supabase/chunked-query";
 import type { Database } from "@/lib/supabase/database.types";
+import { isSkippedSessionExercise } from "@/lib/skipped-exercise-logs";
 import { fetchWorkoutSessionsByIds } from "@/lib/workout-sessions-by-ids";
 
 type Client = SupabaseClient<Database>;
@@ -15,6 +16,7 @@ export type ExerciseNoteHistoryRow = {
 type SessionExerciseNoteRow = {
   session_id: string;
   notes: string | null;
+  not_done: boolean;
 };
 
 /**
@@ -111,19 +113,21 @@ export async function loadExerciseNoteHistory(
     (from, to) =>
       client
         .from("workout_session_exercises")
-        .select("session_id, notes")
+        .select("session_id, notes, not_done")
         .eq("exercise_id", exerciseId)
+        .eq("not_done", false)
         .order("id", { ascending: true })
         .range(from, to),
   );
   if (exercisesError) {
     throw new Error("Could not load exercise notes.");
   }
-  if (exerciseRows.length === 0) {
+  const keptRows = exerciseRows.filter((row) => !isSkippedSessionExercise(row));
+  if (keptRows.length === 0) {
     return [];
   }
 
-  const sessionIds = [...new Set(exerciseRows.map((row) => row.session_id))];
+  const sessionIds = [...new Set(keptRows.map((row) => row.session_id))];
   const { data: sessionRows, error: sessionsError } = await fetchWorkoutSessionsByIds(
     client,
     sessionIds,
@@ -135,7 +139,7 @@ export async function loadExerciseNoteHistory(
 
   const sessionById = new Map(sessionRows.map((row) => [row.id, row]));
   const history: ExerciseNoteHistoryRow[] = [];
-  for (const row of exerciseRows) {
+  for (const row of keptRows) {
     const session = sessionById.get(row.session_id);
     if (!session) {
       continue;

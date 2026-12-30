@@ -3,11 +3,16 @@ import { describe, it } from "vitest";
 import type { CardioHistoryRow } from "./cardio-history";
 import {
   availableCardioChartMetrics,
+  availableCardioDurationBuckets,
   buildCardioChartChangeSentence,
   buildCardioSessionChartPoints,
+  cardioChartPointsForDurationBucket,
   cardioChartPointsForMetric,
   cardioChartTooltipLines,
+  cardioDurationBucketFilterVisible,
+  cardioDurationBucketForMinutes,
   formatCardioPace,
+  resolveCardioDurationBucket,
 } from "./cardio-session-chart";
 
 function row(overrides: Partial<CardioHistoryRow> = {}): CardioHistoryRow {
@@ -103,5 +108,95 @@ describe("buildCardioSessionChartPoints", () => {
       buildCardioChartChangeSentence(points, "duration"),
       "Last session: 12 min. Log another session to see the change.",
     );
+  });
+});
+
+describe("cardio duration buckets", () => {
+  it("keeps 15 min and 30 min in the shorter bucket", () => {
+    assert.equal(cardioDurationBucketForMinutes(15), "lte15");
+    assert.equal(cardioDurationBucketForMinutes(15 + 1 / 60), "from15to30");
+    assert.equal(cardioDurationBucketForMinutes(30), "from15to30");
+    assert.equal(cardioDurationBucketForMinutes(30 + 1 / 60), "gt30");
+  });
+
+  it("lists All plus only the buckets that have sessions", () => {
+    const oneBucket = buildCardioSessionChartPoints([
+      row({ durationSeconds: 600, durationMinutes: 10 }),
+      row({
+        sessionId: "s2",
+        performedOn: "2026-06-03",
+        sessionCreatedAt: "2026-06-03T10:00:00Z",
+        durationSeconds: 900,
+        durationMinutes: 15,
+      }),
+    ]);
+    assert.deepEqual(availableCardioDurationBuckets(oneBucket), ["all", "lte15"]);
+    assert.equal(cardioDurationBucketFilterVisible(oneBucket), false);
+
+    const mixed = buildCardioSessionChartPoints([
+      row({ durationSeconds: 600, durationMinutes: 10 }),
+      row({
+        sessionId: "s2",
+        performedOn: "2026-06-03",
+        sessionCreatedAt: "2026-06-03T10:00:00Z",
+        durationSeconds: 1800,
+        durationMinutes: 30,
+        distanceKm: 5,
+      }),
+      row({
+        sessionId: "s3",
+        performedOn: "2026-06-04",
+        sessionCreatedAt: "2026-06-04T10:00:00Z",
+        durationSeconds: 2400,
+        durationMinutes: 40,
+      }),
+    ]);
+    assert.deepEqual(availableCardioDurationBuckets(mixed), [
+      "all",
+      "lte15",
+      "from15to30",
+      "gt30",
+    ]);
+    assert.equal(cardioDurationBucketFilterVisible(mixed), true);
+  });
+
+  it("filters plotted points and the change sentence to the selected bucket", () => {
+    const points = buildCardioSessionChartPoints([
+      row({
+        sessionId: "short-old",
+        performedOn: "2026-06-01",
+        sessionCreatedAt: "2026-06-01T09:00:00Z",
+        durationSeconds: 600,
+        durationMinutes: 10,
+      }),
+      row({
+        sessionId: "long",
+        performedOn: "2026-06-02",
+        sessionCreatedAt: "2026-06-02T09:00:00Z",
+        durationSeconds: 2400,
+        durationMinutes: 40,
+        distanceKm: 6,
+      }),
+      row({
+        sessionId: "short-new",
+        performedOn: "2026-06-03",
+        sessionCreatedAt: "2026-06-03T09:00:00Z",
+        durationSeconds: 720,
+        durationMinutes: 12,
+      }),
+    ]);
+
+    const shortSessions = cardioChartPointsForDurationBucket(points, "lte15");
+    assert.deepEqual(
+      shortSessions.map((point) => point.sessionId),
+      ["short-old", "short-new"],
+    );
+    assert.deepEqual(availableCardioChartMetrics(shortSessions), ["duration"]);
+    assert.equal(
+      buildCardioChartChangeSentence(shortSessions, "duration"),
+      "Last session: 12 min, 2 min more than the session before.",
+    );
+    assert.equal(resolveCardioDurationBucket("gt30", shortSessions), "all");
+    assert.equal(resolveCardioDurationBucket("lte15", points), "lte15");
   });
 });
