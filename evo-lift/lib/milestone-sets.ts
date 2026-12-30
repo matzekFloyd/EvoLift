@@ -7,6 +7,7 @@ import {
 } from "@/lib/milestone-progress";
 import { fetchInChunks } from "@/lib/supabase/chunked-query";
 import type { Database } from "@/lib/supabase/database.types";
+import { isSkippedSessionExercise } from "@/lib/skipped-exercise-logs";
 import { fetchWorkoutSessionsByIds } from "@/lib/workout-sessions-by-ids";
 
 type Client = SupabaseClient<Database>;
@@ -16,6 +17,7 @@ type SessionExerciseRow = {
   exercise_id: string;
   base_weight_kg: number | null;
   session_id: string;
+  not_done: boolean;
 };
 
 type SetRow = {
@@ -45,8 +47,9 @@ export async function loadMilestoneWorkingSets(
     (chunk, from, to) =>
       client
         .from("workout_session_exercises")
-        .select("id, exercise_id, base_weight_kg, session_id")
+        .select("id, exercise_id, base_weight_kg, session_id, not_done")
         .in("exercise_id", chunk)
+        .eq("not_done", false)
         .order("id", { ascending: true })
         .range(from, to),
   );
@@ -54,7 +57,9 @@ export async function loadMilestoneWorkingSets(
     throw new Error("Could not load workout sets.");
   }
 
-  const exercises = sessionExercises as SessionExerciseRow[];
+  const exercises = (sessionExercises as SessionExerciseRow[]).filter(
+    (row) => !isSkippedSessionExercise(row),
+  );
   const exerciseBySessionExerciseId = new Map(exercises.map((row) => [row.id, row]));
   const assistanceExerciseIds = await loadAssistanceExerciseIds(client, uniqueIds);
   const sessionExerciseIds = exercises.map((row) => row.id);

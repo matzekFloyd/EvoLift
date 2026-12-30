@@ -321,6 +321,7 @@ function ExerciseDetailPageContent() {
               .from("workout_session_exercises")
               .select("id, session_id, base_weight_kg, notes")
               .eq("exercise_id", exercise.id)
+              .eq("not_done", false)
               .order("id", { ascending: true })
               .range(from, to),
           ),

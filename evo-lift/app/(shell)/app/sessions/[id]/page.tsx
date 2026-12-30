@@ -315,6 +315,10 @@ function SessionDetailPageContent() {
   });
   const { savingNotDoneId, toggleExerciseNotDone } = useToggleExerciseNotDone({
     setSessionExercises,
+    workoutSets,
+    setWorkoutSets,
+    cardioEntries,
+    setCardioEntries,
     showError,
   });
 

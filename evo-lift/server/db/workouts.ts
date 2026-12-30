@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CARDIO_SET_MESSAGE, type CardioEntryFields } from "@/lib/cardio-exercise";
+import { deleteLogsForSkippedSessionExercises } from "@/lib/skipped-exercise-logs";
 import type { Database } from "@/lib/supabase/database.types";
 import { isFutureSessionDate } from "@/lib/session-date";
 import { ApiHttpError } from "@/server/api/http";
@@ -496,6 +497,10 @@ export async function updateSessionExercise(
     throw new ApiHttpError(404, "Session exercise not found.");
   }
 
+  if (input.notDone === true) {
+    await deleteLogsForSkippedSessionExercises(client, [sessionExerciseId]);
+  }
+
   return requireWorkoutSessionDetail(client, userId, sessionId);
 }
 
@@ -536,6 +541,9 @@ export async function addWorkoutSet(
   const sessionExercise = detail.exercises.find((row) => row.id === sessionExerciseId);
   if (!sessionExercise) {
     throw new ApiHttpError(404, "Session exercise not found.");
+  }
+  if (sessionExercise.not_done) {
+    throw new ApiHttpError(400, "Clear Skipped before logging a set.");
   }
   const kind = await exerciseKindForSessionExercise(client, sessionExercise.exercise_id);
   if (kind === "cardio") {
@@ -683,6 +691,9 @@ export async function saveCardioEntry(
   const sessionExercise = detail.exercises.find((row) => row.id === sessionExerciseId);
   if (!sessionExercise) {
     throw new ApiHttpError(404, "Session exercise not found.");
+  }
+  if (sessionExercise.not_done) {
+    throw new ApiHttpError(400, "Clear Skipped before logging cardio.");
   }
   const kind = await exerciseKindForSessionExercise(client, sessionExercise.exercise_id);
   if (kind !== "cardio") {

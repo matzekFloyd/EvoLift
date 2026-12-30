@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatCardioSummary, type CardioDisplayFields } from "@/lib/cardio-exercise";
 import { fetchAllPages, fetchInChunks } from "@/lib/supabase/chunked-query";
 import type { Database } from "@/lib/supabase/database.types";
+import { isSkippedSessionExercise } from "@/lib/skipped-exercise-logs";
 import { fetchWorkoutSessionsByIds } from "@/lib/workout-sessions-by-ids";
 
 type Client = SupabaseClient<Database>;
@@ -132,22 +133,25 @@ export async function loadCardioHistoryRows(
   const { data: sessionExerciseRows, error: sessionExercisesError } = await fetchAllPages<{
     id: string;
     session_id: string;
+    not_done: boolean;
   }>((from, to) =>
     client
       .from("workout_session_exercises")
-      .select("id, session_id")
+      .select("id, session_id, not_done")
       .eq("exercise_id", exerciseId)
+      .eq("not_done", false)
       .order("id", { ascending: true })
       .range(from, to),
   );
   if (sessionExercisesError) {
     throw new Error("Could not load cardio history.");
   }
-  if (sessionExerciseRows.length === 0) {
+  const keptExercises = sessionExerciseRows.filter((row) => !isSkippedSessionExercise(row));
+  if (keptExercises.length === 0) {
     return empty;
   }
 
-  const sessionIds = [...new Set(sessionExerciseRows.map((row) => row.session_id))];
+  const sessionIds = [...new Set(keptExercises.map((row) => row.session_id))];
   const { data: sessionRows, error: sessionsError } = await fetchWorkoutSessionsByIds(
     client,
     sessionIds,
@@ -157,7 +161,7 @@ export async function loadCardioHistoryRows(
     throw new Error("Could not load cardio history.");
   }
   const sessionById = new Map(sessionRows.map((row) => [row.id, row]));
-  const owned = sessionExerciseRows.filter((row) => sessionById.has(row.session_id));
+  const owned = keptExercises.filter((row) => sessionById.has(row.session_id));
   if (owned.length === 0) {
     return empty;
   }

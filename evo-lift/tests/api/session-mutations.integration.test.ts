@@ -192,6 +192,19 @@ describe("session mutations, plan duplicate, openapi, security events", () => {
       false,
     );
 
+    const loggedDeadlift = await readJson(
+      await addSet(
+        buildRequest(
+          `/api/sessions/${session.id}/exercises/${deadliftExercise.id}/sets`,
+          "POST",
+          ownerToken,
+          { reps: 3, weight_kg: 100 },
+        ),
+        { params: Promise.resolve({ id: session.id, sessionExerciseId: deadliftExercise.id }) },
+      ),
+    );
+    assertHttpStatus(loggedDeadlift.status, 201, loggedDeadlift.body.error);
+
     const patchedExercise = await readJson(
       await patchSessionExercise(
         buildRequest(
@@ -208,6 +221,7 @@ describe("session mutations, plan duplicate, openapi, security events", () => {
     const patchedRow = afterExercisePatch.exercises.find((row) => row.id === deadliftExercise.id);
     assert.equal(patchedRow?.target_reps, 8);
     assert.equal(patchedRow?.not_done, true);
+    assert.deepEqual(patchedRow?.sets, []);
 
     const deletedExercise = await readJson(
       await deleteSessionExercise(

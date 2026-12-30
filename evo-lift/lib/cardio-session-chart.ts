@@ -37,6 +37,85 @@ export const CARDIO_CHART_METRIC_TAB: Record<CardioChartMetric, string> = {
   rpe: "RPE",
 };
 
+export const CARDIO_DURATION_BUCKETS = ["all", "lte15", "from15to30", "gt30"] as const;
+
+export type CardioDurationBucket = (typeof CARDIO_DURATION_BUCKETS)[number];
+
+export type CardioDurationBucketId = Exclude<CardioDurationBucket, "all">;
+
+export const CARDIO_DURATION_BUCKET_LABEL: Record<CardioDurationBucket, string> = {
+  all: "All",
+  lte15: "≤15 min",
+  from15to30: "15–30 min",
+  gt30: ">30 min",
+};
+
+const CARDIO_DURATION_BUCKET_ORDER: readonly CardioDurationBucketId[] = [
+  "lte15",
+  "from15to30",
+  "gt30",
+];
+
+const SHORT_SESSION_MAX_MINUTES = 15;
+const MEDIUM_SESSION_MAX_MINUTES = 30;
+
+/** Classify a session by logged duration. 15 min and 30 min stay in the shorter bucket. */
+export function cardioDurationBucketForMinutes(durationMinutes: number): CardioDurationBucketId {
+  if (durationMinutes <= SHORT_SESSION_MAX_MINUTES) {
+    return "lte15";
+  }
+  if (durationMinutes <= MEDIUM_SESSION_MAX_MINUTES) {
+    return "from15to30";
+  }
+  return "gt30";
+}
+
+/** All, plus each duration bucket that has at least one session in view. */
+export function availableCardioDurationBuckets(
+  points: readonly CardioSessionChartPoint[],
+): CardioDurationBucket[] {
+  const present = new Set(
+    points.map((point) => cardioDurationBucketForMinutes(point.durationMinutes)),
+  );
+  const buckets: CardioDurationBucket[] = ["all"];
+  for (const bucket of CARDIO_DURATION_BUCKET_ORDER) {
+    if (present.has(bucket)) {
+      buckets.push(bucket);
+    }
+  }
+  return buckets;
+}
+
+/** Show the filter only when sessions in view fall into at least two duration buckets. */
+export function cardioDurationBucketFilterVisible(
+  points: readonly CardioSessionChartPoint[],
+): boolean {
+  return availableCardioDurationBuckets(points).length >= 3;
+}
+
+export function cardioChartPointsForDurationBucket(
+  points: readonly CardioSessionChartPoint[],
+  bucket: CardioDurationBucket,
+): CardioSessionChartPoint[] {
+  if (bucket === "all") {
+    return [...points];
+  }
+  return points.filter(
+    (point) => cardioDurationBucketForMinutes(point.durationMinutes) === bucket,
+  );
+}
+
+/** Keep the selected bucket when it still has sessions; otherwise fall back to All. */
+export function resolveCardioDurationBucket(
+  selected: CardioDurationBucket,
+  points: readonly CardioSessionChartPoint[],
+): CardioDurationBucket {
+  if (!cardioDurationBucketFilterVisible(points)) {
+    return "all";
+  }
+  return availableCardioDurationBuckets(points).includes(selected) ? selected : "all";
+}
+
 /** Oldest session first, with derived speed and pace when distance is logged. */
 export function buildCardioSessionChartPoints(
   rows: readonly CardioHistoryRow[],
