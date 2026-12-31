@@ -97,6 +97,27 @@ test("chart screens and API docs load those libraries with next/dynamic", () => 
   const pace = readFileSync(join(appRoot, "app/components/exercise-progress-panel.tsx"), "utf8");
   const publicHome = readFileSync(join(appRoot, "app/public-home-figure.tsx"), "utf8");
   const docs = readFileSync(join(appRoot, "app/(shell)/app/docs/page.tsx"), "utf8");
+  const sessionHistoryLoader = readFileSync(
+    join(appRoot, "app/sessions/[id]/session-exercise-history-dialog-loader.tsx"),
+    "utf8",
+  );
+  const sessionExerciseBlock = readFileSync(
+    join(appRoot, "app/sessions/[id]/session-exercise-block.tsx"),
+    "utf8",
+  );
+  const sessionPage = readFileSync(join(appRoot, "app/(shell)/app/sessions/[id]/page.tsx"), "utf8");
+  const sessionTargetsLoader = readFileSync(
+    join(appRoot, "app/sessions/[id]/session-targets-sheet-loader.tsx"),
+    "utf8",
+  );
+  const sessionAddExerciseLoader = readFileSync(
+    join(appRoot, "app/sessions/[id]/session-add-exercise-sheet-loader.tsx"),
+    "utf8",
+  );
+  const sessionNoteLoader = readFileSync(
+    join(appRoot, "app/sessions/[id]/session-exercise-note-dialog-loader.tsx"),
+    "utf8",
+  );
 
   assert.match(chartLoader, /from "next\/dynamic"/);
   assert.doesNotMatch(chartLoader, /from "recharts"/);
@@ -118,4 +139,17 @@ test("chart screens and API docs load those libraries with next/dynamic", () => 
   assert.match(exercise, /detailPanelTab === "charts"/);
   assert.match(docs, /from "@\/app\/docs\/api-docs-explorer-loader"/);
   assert.doesNotMatch(docs, /api-docs-explorer"/);
+  assert.match(sessionHistoryLoader, /lazy\(/);
+  assert.match(sessionHistoryLoader, /session-exercise-history-dialog"/);
+  assert.doesNotMatch(sessionExerciseBlock, /session-exercise-history-dialog"/);
+  assert.match(sessionExerciseBlock, /session-exercise-history-dialog-loader"/);
+  assert.match(sessionTargetsLoader, /lazy\(/);
+  assert.match(sessionAddExerciseLoader, /lazy\(/);
+  assert.match(sessionPage, /session-targets-sheet-loader"/);
+  assert.match(sessionPage, /session-add-exercise-sheet-loader"/);
+  assert.doesNotMatch(sessionPage, /session-targets-sheet"/);
+  assert.doesNotMatch(sessionPage, /session-add-exercise-sheet"/);
+  assert.match(sessionNoteLoader, /lazy\(/);
+  assert.match(sessionExerciseBlock, /session-exercise-note-dialog-loader"/);
+  assert.doesNotMatch(sessionExerciseBlock, /from "\.\/session-exercise-note-dialog"/);
 });

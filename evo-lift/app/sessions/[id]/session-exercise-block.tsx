@@ -23,10 +23,10 @@ import {
 } from "./session-exercise-status";
 import { SkipExerciseButton } from "./skip-exercise-button";
 import type { SessionLogPrimary } from "./session-log-primary";
-import { SessionExerciseHistoryDialog } from "./session-exercise-history-dialog";
+import { SessionExerciseHistoryDialog } from "./session-exercise-history-dialog-loader";
+import { SessionExerciseNoteDialog } from "./session-exercise-note-dialog-loader";
 import {
   SessionExerciseNoteActions,
-  SessionExerciseNoteDialog,
   SessionExerciseNoteField,
   SessionExerciseNoteReadout,
   useSessionExerciseNote,

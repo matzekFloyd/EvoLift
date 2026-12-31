@@ -24,7 +24,7 @@ import {
   type ShortExerciseHistorySession,
 } from "./session-exercise-history";
 
-type SessionExerciseHistoryDialogProps = {
+export type SessionExerciseHistoryDialogProps = {
   exerciseId: string;
   exerciseLabel: string;
   exerciseSlug: string;
