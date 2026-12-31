@@ -11,7 +11,7 @@ import { targetSuggestionsEnabled } from "@/lib/target-weight-suggestion";
 import { SessionBottomSheet } from "./session-bottom-sheet";
 import { SetTargetsFields } from "./set-targets-fields";
 
-type SessionTargetsSheetProps = {
+export type SessionTargetsSheetProps = {
   exerciseLabel: string;
   exerciseId: string;
   exerciseSlug: string | undefined;

@@ -63,10 +63,8 @@ import {
   type AddExerciseDraft,
   type MessageTone,
 } from "@/app/sessions/[id]/session-detail-model";
-import {
-  SessionAddExercisePanel,
-  SessionAddExerciseSheet,
-} from "@/app/sessions/[id]/session-add-exercise";
+import { SessionAddExercisePanel } from "@/app/sessions/[id]/session-add-exercise";
+import { SessionAddExerciseSheet } from "@/app/sessions/[id]/session-add-exercise-sheet-loader";
 import { SessionCompactBar } from "@/app/sessions/[id]/session-compact-bar";
 import {
   addSetComposerVisible,
@@ -80,7 +78,7 @@ import { SessionDetailsPanel } from "@/app/sessions/[id]/session-details-panel";
 import { SessionExerciseBlock } from "@/app/sessions/[id]/session-exercise-block";
 import { SessionHeader } from "@/app/sessions/[id]/session-header";
 import { upcomingSessionLogMessage } from "@/app/sessions/[id]/session-input";
-import { SessionTargetsSheet } from "@/app/sessions/[id]/session-targets-sheet";
+import { SessionTargetsSheet } from "@/app/sessions/[id]/session-targets-sheet-loader";
 import type { SessionSetDraft as SetDraft } from "@/app/sessions/[id]/session-set-draft";
 import { useActiveExerciseReset } from "@/app/sessions/[id]/use-active-exercise-reset";
 import { useActiveExerciseUrl } from "@/app/sessions/[id]/use-active-exercise-url";

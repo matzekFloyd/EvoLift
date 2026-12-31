@@ -12,7 +12,7 @@ describe("session logging keyboard and screen-reader graph", () => {
     const sheet = readFileSync(join(sessionDir, "session-bottom-sheet.tsx"), "utf8");
     const focus = readFileSync(join(sessionDir, "session-bottom-sheet-focus.ts"), "utf8");
     const targets = readFileSync(join(sessionDir, "session-targets-sheet.tsx"), "utf8");
-    const addExercise = readFileSync(join(sessionDir, "session-add-exercise.tsx"), "utf8");
+    const addExercise = readFileSync(join(sessionDir, "session-add-exercise-sheet.tsx"), "utf8");
 
     assert.match(sheet, /role="dialog"/);
     assert.match(sheet, /aria-modal="true"/);
