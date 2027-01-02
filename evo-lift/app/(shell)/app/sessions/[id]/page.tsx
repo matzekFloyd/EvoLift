@@ -371,6 +371,8 @@ function SessionDetailPageContent() {
     performedOnDraft,
     notesDraft,
     isCompactView: isSmallPhone,
+    pathname,
+    searchParams,
     exerciseLabels,
     exerciseSlugById,
     showError,

@@ -12,6 +12,7 @@ import {
   lastLoggedSet,
   resolvedAddDraft,
   resolveTargetsExercise,
+  sessionExercisesAfterAdd,
   sessionLifecycleBadgeClass,
   setsForSessionExercise,
   showSessionNotesPanel,
@@ -198,6 +199,38 @@ describe("applyAddExerciseSelection", () => {
       targetReps: "",
       targetWeightKg: "",
     });
+  });
+});
+
+describe("sessionExercisesAfterAdd", () => {
+  it("sorts by position and returns the new exercise index", () => {
+    const next = sessionExercisesAfterAdd(
+      [
+        { id: "squat", position: 1 },
+        { id: "bench", position: 2 },
+      ],
+      { id: "treadmill", position: 3 },
+    );
+    assert.deepEqual(
+      next.sessionExercises.map((row) => row.id),
+      ["squat", "bench", "treadmill"],
+    );
+    assert.equal(next.activeIndex, 2);
+  });
+
+  it("finds the added exercise when it is not last after sorting", () => {
+    const next = sessionExercisesAfterAdd(
+      [
+        { id: "squat", position: 1 },
+        { id: "bench", position: 3 },
+      ],
+      { id: "row", position: 2 },
+    );
+    assert.deepEqual(
+      next.sessionExercises.map((row) => row.id),
+      ["squat", "row", "bench"],
+    );
+    assert.equal(next.activeIndex, 1);
   });
 });
 

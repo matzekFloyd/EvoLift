@@ -77,3 +77,19 @@ export function activeExerciseIndexForParam(input: {
   }
   return next.index;
 }
+
+/**
+ * True when the current index points at an exercise that was just added.
+ * The URL can still name the previous exercise until `?ex=` catches up.
+ */
+export function keepsFreshlySelectedExerciseAfterListChange(input: {
+  previousExerciseIds: readonly string[];
+  exerciseIds: readonly string[];
+  activeExerciseIndex: number;
+}): boolean {
+  if (input.previousExerciseIds.length === 0) {
+    return false;
+  }
+  const currentId = input.exerciseIds[input.activeExerciseIndex];
+  return Boolean(currentId && !input.previousExerciseIds.includes(currentId));
+}
