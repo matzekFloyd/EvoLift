@@ -164,6 +164,19 @@ export function stickyNextLabel(input: {
     : "Next";
 }
 
+/** Appends a session exercise, sorts by position, and returns the new row's index. */
+export function sessionExercisesAfterAdd<T extends { id: string; position: number }>(
+  sessionExercises: readonly T[],
+  added: T,
+): { sessionExercises: T[]; activeIndex: number } {
+  const next = [...sessionExercises, added].sort((a, b) => a.position - b.position);
+  const activeIndex = next.findIndex((row) => row.id === added.id);
+  return {
+    sessionExercises: next,
+    activeIndex: activeIndex >= 0 ? activeIndex : Math.max(0, next.length - 1),
+  };
+}
+
 /** Exercises to render: only the active one in the compact single-exercise flow, otherwise all. */
 export function visibleExerciseEntries<T>(
   sessionExercises: T[],
