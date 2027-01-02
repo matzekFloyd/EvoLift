@@ -35,11 +35,13 @@ import {
   exerciseNoteForSave,
   maxSessionNotesLength,
   resolvedAddDraft,
+  sessionExercisesAfterAdd,
   setsForSessionExercise,
   type AddExerciseDraft,
 } from "./session-detail-model";
 import { parseCardioForm, type CardioFormDraft } from "./session-cardio";
 import { compactComposerAfterSavedSet } from "./session-log-primary";
+import { activeExerciseQueryString } from "./session-active-exercise-url";
 import {
   parseYyyyMmDdDateOnly,
   SESSION_DATE_HAS_SETS,
@@ -55,7 +57,7 @@ export type WorkoutSetRow = Database["public"]["Tables"]["workout_sets"]["Row"];
 export type WorkoutCardioEntryRow = Database["public"]["Tables"]["workout_cardio_entries"]["Row"];
 
 type RouterReplace = {
-  replace: (href: string) => void;
+  replace: (href: string, options?: { scroll?: boolean }) => void;
 };
 
 export type SessionDetailActionDeps = {
@@ -74,6 +76,8 @@ export type SessionDetailActionDeps = {
   performedOnDraft: string;
   notesDraft: string;
   isCompactView: boolean;
+  pathname: string;
+  searchParams: { toString: () => string };
   exerciseLabels: Map<string, string>;
   exerciseSlugById: Map<string, string>;
   showError: (messageText: string) => void;
@@ -138,6 +142,8 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     performedOnDraft,
     notesDraft,
     isCompactView,
+    pathname,
+    searchParams,
     exerciseLabels,
     exerciseSlugById,
     showError,
@@ -680,9 +686,18 @@ export function createSessionDetailActions(deps: SessionDetailActionDeps) {
     }
 
     invalidateLoggedHistoryCaches();
-    setSessionExercises((prev) => [...prev, data].sort((a, b) => a.position - b.position));
+    const nextExercises = sessionExercisesAfterAdd(sessionExercises, data);
+    setSessionExercises(nextExercises.sessionExercises);
     if (isCompactView) {
-      setActiveExerciseIndex(sessionExercises.length);
+      setActiveExerciseIndex(nextExercises.activeIndex);
+      const qs = activeExerciseQueryString({
+        searchString: searchParams.toString(),
+        activeExerciseIndex: nextExercises.activeIndex,
+        activeExerciseId: data.id,
+      });
+      if (qs !== null) {
+        router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
+      }
       setIsAddExerciseSheetOpen(false);
     }
     clearMessage();

@@ -3,6 +3,7 @@ import { describe, it } from "vitest";
 import {
   activeExerciseIndexForParam,
   activeExerciseQueryString,
+  keepsFreshlySelectedExerciseAfterListChange,
   resolveActiveExerciseFromUrl,
 } from "./session-active-exercise-url";
 
@@ -98,6 +99,41 @@ describe("activeExerciseIndexForParam", () => {
     assert.equal(
       activeExerciseIndexForParam({ exerciseIds, exerciseParam: null, activeExerciseIndex: 0 }),
       null,
+    );
+  });
+});
+
+describe("keepsFreshlySelectedExerciseAfterListChange", () => {
+  it("keeps a newly added exercise when ?ex= still names an earlier one", () => {
+    assert.equal(
+      keepsFreshlySelectedExerciseAfterListChange({
+        previousExerciseIds: ["squat", "bench"],
+        exerciseIds: ["squat", "bench", "treadmill"],
+        activeExerciseIndex: 2,
+      }),
+      true,
+    );
+  });
+
+  it("still applies ?ex= on the first load of a session", () => {
+    assert.equal(
+      keepsFreshlySelectedExerciseAfterListChange({
+        previousExerciseIds: [],
+        exerciseIds: ["squat", "bench", "treadmill"],
+        activeExerciseIndex: 0,
+      }),
+      false,
+    );
+  });
+
+  it("does not keep the selection when the current exercise was already in the list", () => {
+    assert.equal(
+      keepsFreshlySelectedExerciseAfterListChange({
+        previousExerciseIds: ["squat", "bench"],
+        exerciseIds: ["squat", "bench", "treadmill"],
+        activeExerciseIndex: 1,
+      }),
+      false,
     );
   });
 });

@@ -6,6 +6,7 @@ import type { useRouter } from "next/navigation";
 import {
   activeExerciseIndexForParam,
   activeExerciseQueryString,
+  keepsFreshlySelectedExerciseAfterListChange,
   resolveActiveExerciseFromUrl,
 } from "./session-active-exercise-url";
 import { SESSION_DETAIL_EXERCISE_QUERY, sessionDetailHref } from "./session-detail-query";
@@ -36,32 +37,47 @@ export function useActiveExerciseUrl(input: {
   } = input;
   const activeExerciseIndexChangeSourceRef = useRef<"user" | "url">("user");
   const lastSessionExerciseIdsKeyRef = useRef<string>("");
+  const lastSessionExerciseIdsRef = useRef<string[]>([]);
   const exerciseIds = sessionExercises.map((exercise) => exercise.id);
   const exerciseParam = searchParams.get(SESSION_DETAIL_EXERCISE_QUERY);
   const activeExerciseUrlKey = `${sessionId ?? ""}:${exerciseIds.join(",")}:${exerciseParam ?? ""}`;
-  const [appliedActiveExerciseUrlKey, setAppliedActiveExerciseUrlKey] = useState<string | null>(null);
+  const [appliedActiveExerciseUrl, setAppliedActiveExerciseUrl] = useState<{
+    key: string;
+    sessionId: string;
+    exerciseIds: string[];
+  } | null>(null);
 
   // Apply `ex` before paint so Continue session does not flash the first exercise.
   if (
     !isChecking &&
     sessionId &&
     loadedSessionId === sessionId &&
-    appliedActiveExerciseUrlKey !== activeExerciseUrlKey
+    appliedActiveExerciseUrl?.key !== activeExerciseUrlKey
   ) {
-    setAppliedActiveExerciseUrlKey(activeExerciseUrlKey);
-    const nextIndex = activeExerciseIndexForParam({
+    const previousExerciseIds =
+      appliedActiveExerciseUrl?.sessionId === sessionId ? appliedActiveExerciseUrl.exerciseIds : [];
+    const keepFreshSelection = keepsFreshlySelectedExerciseAfterListChange({
+      previousExerciseIds,
       exerciseIds,
-      exerciseParam,
       activeExerciseIndex,
     });
-    if (nextIndex != null) {
-      activeExerciseIndexChangeSourceRef.current = "url";
-      setActiveExerciseIndex(nextIndex);
+    setAppliedActiveExerciseUrl({ key: activeExerciseUrlKey, sessionId, exerciseIds });
+    if (!keepFreshSelection) {
+      const nextIndex = activeExerciseIndexForParam({
+        exerciseIds,
+        exerciseParam,
+        activeExerciseIndex,
+      });
+      if (nextIndex != null) {
+        activeExerciseIndexChangeSourceRef.current = "url";
+        setActiveExerciseIndex(nextIndex);
+      }
     }
   }
 
   useEffect(() => {
     lastSessionExerciseIdsKeyRef.current = "";
+    lastSessionExerciseIdsRef.current = [];
   }, [sessionId]);
 
   useEffect(() => {
@@ -71,8 +87,21 @@ export function useActiveExerciseUrl(input: {
 
     const exerciseIds = sessionExercises.map((e) => e.id);
     const idsKey = exerciseIds.join(",");
+    const previousExerciseIds = lastSessionExerciseIdsRef.current;
     const listChanged = lastSessionExerciseIdsKeyRef.current !== idsKey;
     lastSessionExerciseIdsKeyRef.current = idsKey;
+    lastSessionExerciseIdsRef.current = exerciseIds;
+
+    if (
+      listChanged &&
+      keepsFreshlySelectedExerciseAfterListChange({
+        previousExerciseIds,
+        exerciseIds,
+        activeExerciseIndex,
+      })
+    ) {
+      return;
+    }
 
     const next = resolveActiveExerciseFromUrl({
       exerciseIds,
@@ -92,7 +121,17 @@ export function useActiveExerciseUrl(input: {
         { scroll: false },
       );
     }
-  }, [isChecking, pathname, router, searchParams, loadedSessionId, sessionExercises, sessionId, setActiveExerciseIndex]);
+  }, [
+    activeExerciseIndex,
+    isChecking,
+    pathname,
+    router,
+    searchParams,
+    loadedSessionId,
+    sessionExercises,
+    sessionId,
+    setActiveExerciseIndex,
+  ]);
 
   useEffect(() => {
     if (isChecking || !sessionId || loadedSessionId !== sessionId || sessionExercises.length === 0) {
